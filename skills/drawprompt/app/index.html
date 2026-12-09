@@ -307,12 +307,12 @@ zh: {
   copied:'图片已复制，粘贴到 Claude Code / Codex 对话里就行', copyFail:'浏览器不让复制图片，已改为下载', mdCopied:'文字说明已复制',
   sendFail:'没送出去：{0}。草稿没丢，可以先用「复制图片」', quota:'浏览器暂存空间满了（图片较大），草稿仍会存到磁盘',
   imgAdded:'图片已放上来，可以直接在上面圈画标注', listToMap:'已把列表变成思维导图', tplTip:'双击任意文字就能改；选中节点按 Tab 加子项',
-  tidied:'已整理', seeded:'Agent 先画了个草稿，随便改', penSeen:'检测到手写笔：手指改为移动画布，笔来画',
+  tidied:'已整理', seeded:'Agent 先画了个草稿，随便改', chg:'你的改动 {0} 处，会一起告诉 Agent', chgZero:'还没改动；原样交回 = 确认这张图', mapAsk:'这是我理解的项目地图。哪里不对直接改：改名、拖动、连线、圈出来都行，改完交给我。', penSeen:'检测到手写笔：手指改为移动画布，笔来画',
   outlineApplied:'大纲已应用到画布', outlineEmpty:'大纲是空的',
   savedAt:'已自动保存 {0}', saving:'保存中…', untitled:'未命名草稿', newDraft:'＋ 新草稿', draftsHead:'我的草稿（自动保存在本机）', sentTag:'已发送', draftDeleted:'草稿已删除', nItems:'{0} 个元素',
   draftsTip:'草稿存在本机的 ~/.drawprompt/drafts，删除的会先进 .trash 文件夹。', draftsTipLocal:'草稿存在这个浏览器里。通过 Agent 打开画板时会同时存到磁盘。',
   help:[['V', '选择 / 拖动（拖空白处框选）'], ['P H', '画笔 / 荧光笔'], ['R O A', '方框 / 圆圈 / 箭头（从图形拖到图形自动连上）'], ['T M', '文字 / 思维导图节点'], ['E I', '橡皮 / 插入图片'], ['Tab Enter', '选中节点：加子项 / 加同级'], ['←↑↓→', '在导图节点之间移动'], ['双击 F2', '改文字（方框、圆圈、箭头也能写字）'], ['1–6', '换颜色（选中时直接改色）'], ['空格拖动', '平移；Ctrl+滚轮缩放；双指捏合'], ['手写笔', '有压感；笔尾橡皮可擦；手掌不会误触'], ['Ctrl ↵', '交给 Agent']], helpTitle:'快捷键与手势',
-  md:{ h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
+  md:{ chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
     boxes:'## 方框 / 圆圈（位置以整张图为参照）', box:'方框', circle:'圆圈', boxLine:'- {0} {1}，在画面{2}{3}', inside:'，位于 {0} 里面', texts:'## 散落的文字标注', textLine:'- 「{0}」（画面{1}）',
     visual:'## 只能看图理解的部分', strokes:'- 手绘笔画 {0} 笔', marks:'，荧光笔 {0} 笔（通常表示强调）', images:'- 用户贴进来的图片 {0} 张（上面的圈画多半是在指具体位置）', colors:'- 用到的颜色：{0}（不同颜色可能代表不同含义）',
     foot:'文字以本文件为准；空间位置、手绘和标注请看同目录的 sketch.png。', q:'「{0}」', noText:'（无字{0}）', empty:'（空）',
@@ -359,12 +359,12 @@ en: {
   copied:'Image copied. Paste it into your Claude Code / Codex chat', copyFail:'Browser blocked image copy; downloaded instead', mdCopied:'Text copied',
   sendFail:'Could not send: {0}. Your draft is safe; use Copy image for now', quota:'Browser storage is full (large images); the draft is still saved to disk',
   imgAdded:'Image placed. Draw right on top of it to annotate', listToMap:'Turned your list into a mind map', tplTip:'Double-click any text to edit; select a node and press Tab for a child',
-  tidied:'Tidied', seeded:'Your agent drafted this first. Change anything', penSeen:'Pen detected: finger now pans, pen draws',
+  tidied:'Tidied', seeded:'Your agent drafted this first. Change anything', chg:'{0} edit(s) of yours will be reported to the agent', chgZero:'No edits yet. Handing it back as is = confirming it', mapAsk:'This is the project as I understand it. Fix whatever is wrong: rename, drag, connect, circle things. Hand it back when done.', penSeen:'Pen detected: finger now pans, pen draws',
   outlineApplied:'Outline applied to canvas', outlineEmpty:'Outline is empty',
   savedAt:'Auto-saved {0}', saving:'Saving…', untitled:'Untitled draft', newDraft:'+ New draft', draftsHead:'My drafts (auto-saved on this machine)', sentTag:'sent', draftDeleted:'Draft deleted', nItems:'{0} items',
   draftsTip:'Drafts live in ~/.drawprompt/drafts on this machine. Deleted ones go to a .trash folder first.', draftsTipLocal:'Drafts live in this browser. When opened by an agent they are also saved to disk.',
   help:[['V', 'Select / move (drag empty space to box-select)'], ['P H', 'Pen / highlighter'], ['R O A', 'Box / circle / arrow (drag shape to shape to connect)'], ['T M', 'Text / mind-map node'], ['E I', 'Eraser / insert image'], ['Tab Enter', 'With a node selected: add child / sibling'], ['←↑↓→', 'Move between map nodes'], ['Dbl-click F2', 'Edit text (boxes, circles, arrows take text too)'], ['1–6', 'Colour (recolours the selection)'], ['Space-drag', 'Pan; Ctrl+wheel zoom; two-finger pinch'], ['Stylus', 'Pressure, tail eraser, palm rejection'], ['Ctrl ↵', 'Hand to agent']], helpTitle:'Shortcuts & gestures',
-  md:{ h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
+  md:{ chgAgent:'## What the user changed (compared with the agent\'s version)', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
     boxes:'## Boxes / circles (position relative to the whole sketch)', box:'Box', circle:'Circle', boxLine:'- {0} {1}, at {2}{3}', inside:', inside {0}', texts:'## Loose text labels', textLine:'- "{0}" ({1})',
     visual:'## Parts you must look at the image for', strokes:'- {0} freehand strokes', marks:', {0} highlighter strokes (usually emphasis)', images:'- {0} image(s) pasted by the user (marks on top usually point at specific spots)', colors:'- Colours used: {0} (different colours may carry different meaning)',
     foot:'Treat this file as the source for text; see sketch.png in the same folder for layout, freehand and annotations.', q:'"{0}"', noText:'(unlabelled {0})', empty:'(empty)',
@@ -493,7 +493,7 @@ function autoTitle() {
 function draftData() {
   const used = new Set(S.els.filter(e => e.type === 'image').map(e => e.asset)), assets = {};
   for (const k of Object.keys(S.assets)) if (used.has(k)) assets[k] = S.assets[k];
-  return { app:'drawprompt', version:1, id:D.id, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam } };
+  return { app:'drawprompt', version:1, id:D.id, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam }, base:D.base || null };
 }
 let saveT = 0, dirty = false, quotaWarned = false;
 function save() { dirty = true; D.updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
@@ -524,7 +524,7 @@ function resetDoc() {
 async function openDraft(id) {
   await saveNow();
   const d = await store.get(id); if (!d) return false;
-  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true };
+  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true, base:d.base || null };
   S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' };
   if (d.cam) Object.assign(cam, d.cam); resetDoc(); store.lset('cur', D.id);
   if (store.server) store.api('POST', '/api/state', { current:D.id }).catch(() => {});
@@ -1256,6 +1256,57 @@ function applySeed(raw) {
 // =====================================================================
 // export: PNG + agent-readable text
 // =====================================================================
+// ---------------------------------------------------------------------
+// two-way: remember what the agent drew (or last received) and report the user's edits as a message
+// ---------------------------------------------------------------------
+function makeBase(by) {
+  const items = {}, strokes = [];
+  for (const e of S.els) {
+    if (e.type === 'stroke') { strokes.push(e.id); continue; }
+    const it = { k:e.type };
+    if (e.type === 'arrow') { it.f = e.from || ''; it.o = e.to || ''; it.t = e.label || ''; }
+    else if (e.type !== 'image') { it.t = e.text || ''; if (e.type === 'node') it.p = e.parent || ''; }
+    items[e.id] = it;
+  }
+  return { by, at:Date.now(), items, strokes, notes:S.notes };
+}
+function diffBase() {
+  const B = D.base; if (!B || !B.items) return null;
+  const M = L.md, out = [], cur = new Map(S.els.map(e => [e.id, e]));
+  const old = b => flat(b.t) ? fmt(M.q, flat(b.t)) : fmt(M.noText, M.kinds[b.k] || b.k);
+  const nm = id => { const e = cur.get(id); if (e) return label(e); const b = B.items[id]; return b ? old(b) : M.blank; };
+  const par = id => id && (cur.has(id) || B.items[id]) ? nm(id) : M.cTop, lab = s => flat(s) ? fmt(M.relLabel, flat(s)) : '';
+  let imgs = 0;
+  for (const e of S.els) {
+    if (e.type === 'stroke') continue; const b = B.items[e.id];
+    if (!b) {
+      if (e.type === 'arrow') out.push(fmt(M.cLinkAdd, nm(e.from), nm(e.to), lab(e.label)));
+      else if (e.type === 'image') imgs++;
+      else out.push(fmt(M.cAdd, label(e), e.type === 'node' && e.parent && cur.has(e.parent) ? fmt(M.cUnder, nm(e.parent)) : ''));
+      continue;
+    }
+    if (e.type === 'arrow') { if ((e.from || '') !== b.f || (e.to || '') !== b.o || flat(e.label) !== flat(b.t)) out.push(fmt(M.cLinkChg, nm(b.f), nm(b.o), nm(e.from), nm(e.to), lab(e.label))); continue; }
+    if (e.type === 'image') continue;
+    if (flat(e.text) !== flat(b.t)) out.push(fmt(M.cRen, old(b), label(e)));
+    if (e.type === 'node' && (e.parent || '') !== (b.p || '')) out.push(fmt(M.cMove, label(e), par(b.p), par(e.parent)));
+  }
+  for (const id of Object.keys(B.items)) { if (cur.has(id)) continue; const b = B.items[id]; if (b.k === 'arrow') out.push(fmt(M.cLinkDel, nm(b.f), nm(b.o), lab(b.t))); else if (b.k !== 'image') out.push(fmt(M.cDel, old(b))); }
+  if (imgs) out.push(fmt(M.cImg, imgs));
+  const had = new Set(B.strokes || []), fresh = S.els.filter(e => e.type === 'stroke' && !had.has(e.id)), gone = (B.strokes || []).filter(id => !cur.has(id)).length;
+  if (fresh.length) {   // say what each scribble is next to, so a circle or a cross lands on the right thing
+    const named = S.els.filter(e => e.type !== 'stroke' && e.type !== 'arrow' && e.type !== 'image' && flat(e.text)).map(e => ({ e, b:bounds(e) })), near = new Map(); let free = 0;
+    for (const s of fresh) {
+      const sb = bounds(s), sc = center(sb); let best = null, bd = 1e9;
+      for (const { e, b } of named) { if (sb.x > b.x + b.w + 40 || sb.x + sb.w < b.x - 40 || sb.y > b.y + b.h + 40 || sb.y + sb.h < b.y - 40) continue; const c = center(b), d = Math.hypot(c.x - sc.x, c.y - sc.y); if (d < bd) { bd = d; best = e; } }
+      if (best) near.set(best, (near.get(best) || 0) + 1); else free++;
+    }
+    for (const [e, k] of near) out.push(fmt(M.cDraw, label(e), k));
+    if (free) out.push(fmt(M.cDrawFree, free));
+  }
+  if (gone) out.push(fmt(M.cErase, gone));
+  if (S.notes.trim() !== String(B.notes || '').trim()) out.push(M.cNotes);
+  return { by:B.by === 'agent' ? 'agent' : 'sent', lines:out };
+}
 async function exportCanvas(scale = 2) {
   const b = contentBox(); if (!b) return null;
   await Promise.all(S.els.filter(e => e.type === 'image').map(e => { const im = getImg(e.asset); return im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }); }));
@@ -1271,6 +1322,7 @@ function toMarkdown() {
   const M = L.md, out = [], all = contentBox() || { x:0, y:0, w:1, h:1 };
   out.push(M.h, '');
   if (session.prompt) out.push(fmt(M.ask, session.prompt), '');
+  const df = diffBase(); if (df) out.push(df.by === 'agent' ? M.chgAgent : M.chgSent, '', ...(df.lines.length ? [M.chgTip, '', ...df.lines] : [M.chgNone]), '');
   out.push(M.notes, '', S.notes.trim() || M.none);
   const roots = S.els.filter(n => n.type === 'node' && (!n.parent || !byId(n.parent)));
   if (roots.length) { out.push('', M.tree, ''); const walk = (n, d) => { out.push('  '.repeat(d) + '- ' + (flat(n.text) || M.empty)); kids(n.id).forEach(k => walk(k, d + 1)); }; roots.forEach(r => walk(r, 0)); }
@@ -1309,17 +1361,18 @@ async function submit() {
   if (editing) endEdit();
   if (!S.els.length && !S.notes.trim()) { toast(t('empty')); return; }
   if (!store.server || session.mode === 'file' || (session.mode === 'agent' && justSent)) { await copyImage(); return; }
+  const prevBase = D.base; let md = '';
   const btn = $('#send'); btn.classList.add('busy'); $('#sendLabel').textContent = t('sending');
   try {
-    D.sentAt = Date.now(); dirty = true; await saveNow();
+    md = toMarkdown(); D.base = makeBase('sent'); D.sentAt = Date.now(); dirty = true; await saveNow();
     const c = await exportCanvas(2);
-    const j = await store.api('POST', '/api/submit', { png:c ? c.toDataURL('image/png') : null, markdown:toMarkdown(), scene:draftData(), draftId:D.id, title:autoTitle() });
+    const j = await store.api('POST', '/api/submit', { png:c ? c.toDataURL('image/png') : null, markdown:md, scene:draftData(), draftId:D.id, title:autoTitle() });
     if (!j.ok) throw new Error(j.error || '?');
     const agent = session.mode === 'agent';
     $('#sentT').textContent = t(agent ? 'sentT' : 'savedT'); $('#sentS').textContent = t(agent ? 'sentS' : 'savedS'); $('#sentPath').textContent = j.dir || ''; $('#sent').classList.add('show');
     if (agent) { justSent = true; store.server = false; }
     updateMode();
-  } catch (err) { toast(t('sendFail', err.message)); }
+  } catch (err) { D.base = prevBase; hudSig = ''; save(); toast(t('sendFail', err.message)); }
   finally { btn.classList.remove('busy'); updateMode(); }
 }
 async function copyImage() {
@@ -1482,10 +1535,11 @@ function hud() {
   $('#bUndo').disabled = !H.undo.length; $('#bRedo').disabled = !H.redo.length;
   buildStyles(); updateFab();
   const cnt = k => S.els.filter(e => k.includes(e.type)).length, n = cnt(['node']), st = cnt(['stroke']), ar = cnt(['arrow']), sh = cnt(['rect', 'ellipse']), im = cnt(['image']), tx = cnt(['text']), nc = S.notes.trim().length;
-  const sig = [n, st, ar, sh, im, tx, nc, lang, lastSnap.length].join(); if (sig === hudSig) return; hudSig = sig;
+  const sig = [n, st, ar, sh, im, tx, nc, lang, lastSnap.length, H.undo.length, D.base ? D.base.at : 0].join(); if (sig === hudSig) return; hudSig = sig;
   const parts = [], add = (k, v) => v && parts.push(fmt(L.sum[k], v));
   add('node', n); add('shape', sh); add('arrow', ar); add('text', tx); add('stroke', st); add('image', im); add('notes', nc);
-  $('#summary').innerHTML = parts.length ? L.sum.head + '<br>' + parts.join(' · ') : L.sum.empty;
+  const df = diffBase();
+  $('#summary').innerHTML = (parts.length ? L.sum.head + '<br>' + parts.join(' · ') : L.sum.empty) + (df && (df.lines.length || df.by === 'agent') ? `<br><b style="color:var(--seal);font-weight:600">${esc(df.lines.length ? t('chg', df.lines.length) : t('chgZero'))}</b>` : '');
   $('#hint').style.display = S.els.length || editing ? 'none' : '';
   if (tab === 'preview') $('#preview').textContent = toMarkdown();
   if (tab === 'outline' && !outlineDirty && document.activeElement !== ol) ol.value = outlineText();
@@ -1524,10 +1578,11 @@ async function boot() {
   setLang(store.lget('lang') || session.lang || ((navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en'));
   if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0) showFinger();
   await store.syncUp();
+  if (!session.prompt && session.map) session.prompt = t('mapAsk');
   if (session.prompt) { $('#ask').style.display = 'block'; $('#askq').textContent = session.prompt; }
   const list = await store.list(), cur = session.current || store.lget('cur');
   let opened = false;
-  if (session.seed) { newDraft(); opened = true; if (applySeed(session.seed)) toast(t('seeded')); }
+  if (session.seed) { newDraft(); opened = true; if (applySeed(session.seed)) { D.base = makeBase('agent'); hudSig = ''; save(); toast(t('seeded')); } }
   else if (session.resume) { const id = session.resume === 'last' ? (list[0] && list[0].id) : session.resume; if (id) opened = await openDraft(id); }
   else if (cur) { const m = list.find(d => d.id === cur); if (m && !(session.mode === 'agent' && m.sentAt && session.fresh !== false)) opened = await openDraft(cur); }
   if (!opened) newDraft();
@@ -1536,7 +1591,7 @@ async function boot() {
   updateMode(); hud();
 }
 addEventListener('resize', resize);
-window.drawprompt = { get state() { return S; }, get draft() { return D; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow };
+window.drawprompt = { get state() { return S; }, get draft() { return D; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase };
 boot();
 })();
 </script>

@@ -1,6 +1,6 @@
 ---
 name: drawprompt
-description: Opens a local sketch board in the user's browser so they can draw, mind-map, annotate a screenshot, type or dictate what they mean, then hands you the result as a PNG plus structured text. Use it when the user says things like "let me draw it", "I'll sketch it", "open the board/canvas", "画给你看", "我画一下", "打开画板", "思维导图", "看我的草图", when they struggle to describe a layout, structure, flow or a large project in words, or when you want to show them a structure (mind map / flow) and let them correct it visually instead of reading a long text.
+description: Opens a local sketch board in the user's browser so they can draw, mind-map, annotate a screenshot, type or dictate what they mean, then hands you the result as a PNG plus structured text. Use it when the user says things like "let me draw it", "I'll sketch it", "open the board/canvas", "画给你看", "我画一下", "打开画板", "思维导图", "看我的草图", "项目地图", "show me the project map", when they struggle to describe a layout, structure, flow or a large project in words, or when you want to show them something as a picture (the project map, a plan, how modules connect) and let them answer by editing it instead of reading and writing long text.
 ---
 
 # DrawPrompt
@@ -22,7 +22,7 @@ node "<skill-dir>/scripts/drawprompt.mjs" --agent "<your name>" --ask "<one shor
 
 ## 2. Read the result
 
-stdout starts with `DRAWPROMPT_RESULT`, then `image:`, `brief:` and `scene:` paths, then the brief text itself.
+stdout starts with `DRAWPROMPT_RESULT`, then `image:`, `brief:`, `scene:` paths and the `draft:` id, then the brief text itself.
 
 1. Read the brief (already in stdout).
 2. **Open the image with your image/file reading tool.** Freehand strokes, layout, arrows drawn by hand and marks on pasted screenshots exist only in the picture. If you cannot view images, say so and work from the brief alone.
@@ -57,12 +57,36 @@ node "<skill-dir>/scripts/drawprompt.mjs" --agent "<your name>" --ask "我理解
 
 For a large new project, seed the outline with what you know and leave obvious blanks, or just ask the user to insert the built-in **Project brief** template (goal, users, must-have / later / not, look and feel, tech limits, definition of done).
 
-## 4. Revise and resend
+## 4. Talk through the picture (project map, plans, any structure)
+
+The board is a two-way channel. You show a picture; the user answers by editing it; their edits come back to you as a list.
+
+**Show the project map.** Write the map yourself from what you know of the project: modules and what each is for, how they connect (`flow` / `links`), and optionally state as a text prefix (`✓ done`, `… in progress`, `? unsure`). Then:
+
+```bash
+node "<skill-dir>/scripts/drawprompt.mjs" --agent "<your name>" --map --seed map.json --ask "<what you want checked, in the user's language>"
+```
+
+- `--map` without `--seed` draws a plain folder tree of the current directory (`--map <dir>`, `--depth <n>`). It is only a skeleton; prefer your own map, because folders do not say what things are for.
+- Without `--ask`, the board shows a default "this is the project as I understand it, fix whatever is wrong".
+- Keep a map to roughly 30 nodes or fewer. Split a large project into several maps rather than one wall of boxes.
+
+**Read the answer.** Whenever you pre-drew (`--seed` / `--map`), the brief starts with **"What the user changed"**: renamed, added, removed and moved nodes, connectors added / removed / re-pointed, and freehand marks with the item they are next to. Read that section first; it is the user's message. "No changes" means they confirmed your picture as it is. Always open the image too when freehand marks are reported (a circle, a cross and a question mark mean different things).
+
+**Reply on the same picture.** The result prints `draft: <id>`. To continue the conversation on the picture the user just edited:
+
+```bash
+node "<skill-dir>/scripts/drawprompt.mjs" --resume <id> --ask "<your reply or next question>"
+```
+
+The next brief then lists only what changed since the last hand-over. If your understanding changed a lot, draw a fresh map with `--seed` instead.
+
+## 5. Revise and resend
 
 - `--resume` reopens the last draft; `--resume <id>` a specific one (`--list` shows ids). Use this when the user says "let me change the drawing".
 - Drafts auto-save to `~/.drawprompt/drafts` while the user draws. They survive closing the tab, and deleting one only moves it to `.trash`. Never delete those folders.
 
-## 5. The user already drew something
+## 6. The user already drew something
 
 If the user says "look at my sketch" / "看我的草图" without you having opened the board:
 

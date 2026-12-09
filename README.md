@@ -30,6 +30,7 @@
 - **贴截图来标注**：粘贴或拖入图片，直接在上面圈画。
 - **图变成文字**：导图变成缩进大纲，连线变成 `A → B（关系）` 和一段 Mermaid，方框带上大致位置。面板里的「Agent 读到的」可以随时预览。
 - **Agent 先画，你来改**：Agent 可以用同一套导图和连线先把它理解的结构画出来，你只改不对的地方。
+- **用图对话**：Agent 可以把它理解的项目地图画给你看；你改名、拖动、连线、圈一下，这些改动会自动列成「用户改了什么」交回给它，原样交回就等于确认。可以在同一张图上来回多轮。
 - **草稿不会丢**：边画边自动保存到本机 `~/.drawprompt/drafts`，关掉页面也在；发过的草稿可以再打开、修改、重新发送；删除只是移进 `.trash`。
 - **中文 / English 界面**，一键切换。
 - **零依赖、全本地**：一个 HTML 文件加一个 Node 脚本，只监听 `127.0.0.1`，不联网。
@@ -62,6 +63,7 @@ node install.mjs
 
 - 「打开画板」「我画给你看」：Agent 打开画板，等你画完。点 **交给 Agent**（或 `Ctrl+Enter`），它就收到了。
 - 「你先把你理解的结构画出来」：Agent 先画一版，你改完再交回去。
+- 「把项目地图画给我看」：Agent 画出它理解的项目结构，你直接在图上纠正，它读到的是你改了哪几处。
 - 「我改一下刚才那张图」：重新打开同一张草稿。
 - 「看我的草图」：读取这个项目里最近保存的一张。
 
@@ -124,6 +126,7 @@ MIT
 - Templates that get you understood in one go: Project brief, Add a feature, Fix a problem, System layout, User journey, plus flowchart, wireframe, timeline, compare
 - Type an indented outline to generate the map, or dictate notes
 - The agent can pre-draw its understanding (`--seed`) and you correct it
+- Talk through the picture: the agent shows its project map (`--map`), you edit it, and it reads a list of exactly what you changed; repeat on the same picture with `--resume <id>`
 - Drafts auto-save to `~/.drawprompt/drafts`; reopen, revise and resend any time
 - 中文 / English UI, zero dependencies, local only
 

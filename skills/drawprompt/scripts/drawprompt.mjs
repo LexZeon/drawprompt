@@ -27,6 +27,9 @@ Usage: node drawprompt.mjs [options]
                             "flow":[["A","B","calls"]],"links":[["A","B","depends on"]],
                             "notes":"..."}
   --seed-text "<text>"   Same as --seed, inline
+  --map [dir]            Show the user a project map to correct. With --seed: your own map
+                         (best). Without: a folder-tree skeleton of dir (default: cwd)
+  --depth <n>            Folder depth for the --map skeleton (default 2)
   --resume [id|last]     Reopen a saved draft so the user can revise and resend
   --serve                Stay open; every "Save to project" writes a new result (no exit)
   --latest               Print the most recent result for this project and exit (no board)
@@ -38,8 +41,9 @@ Usage: node drawprompt.mjs [options]
   --lang <zh|en>         Board language for first-time users
   --no-open              Do not open a browser (prints the URL)
 
-Result (stdout) starts with DRAWPROMPT_RESULT and lists image / brief / scene paths,
-followed by the brief itself. Exit codes: 0 delivered, 2 timed out, 1 error.`;
+Result (stdout) starts with DRAWPROMPT_RESULT and lists image / brief / scene paths and
+the draft id, followed by the brief itself. When you pre-drew (--seed / --map) or the
+draft was handed over before, the brief starts with what the user changed. Exit codes: 0 delivered, 2 timed out, 1 error.`;
 
 function parseArgs(argv) {
   const o = { port: 4747, timeout: 30, out: path.join(process.cwd(), '.drawprompt'), open: true };
@@ -49,6 +53,8 @@ function parseArgs(argv) {
       case '--ask': o.ask = next(); break;
       case '--seed': o.seedFile = next(); break;
       case '--seed-text': o.seed = next(); break;
+      case '--map': o.map = argv[i + 1] && !argv[i + 1].startsWith('--') ? path.resolve(next()) : process.cwd(); break;
+      case '--depth': o.depth = +next() || 2; break;
       case '--resume': o.resume = argv[i + 1] && !argv[i + 1].startsWith('--') ? next() : 'last'; break;
       case '--serve': o.serve = true; break;
       case '--latest': o.latest = true; break;
@@ -92,11 +98,28 @@ function trashDraft(id) {   // never hard-delete the user's work
   for (const f of [id + '.json', id + '.meta.json']) { const p = path.join(DRAFTS, f); if (fs.existsSync(p)) fs.renameSync(p, path.join(TRASH, Date.now() + '-' + f)); }
 }
 
+// Folder-tree skeleton for --map. Only a starting point: an agent that knows the project should pass its own --seed.
+const SKIP = new Set(['node_modules', 'dist', 'build', 'out', 'target', 'vendor', 'venv', 'coverage', '__pycache__', 'bin', 'obj']);
+function folderMap(root, depth = 2, cap = 12) {
+  const lines = [path.basename(root) || root];
+  const walk = (dir, d) => {
+    let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    ents = ents.filter(e => !e.name.startsWith('.') && !SKIP.has(e.name)).sort((a, b) => (b.isDirectory() - a.isDirectory()) || a.name.localeCompare(b.name));
+    for (const e of ents.slice(0, cap)) { lines.push('  '.repeat(d) + e.name + (e.isDirectory() ? '/' : '')); if (e.isDirectory() && d < depth) walk(path.join(dir, e.name), d + 1); }
+    if (ents.length > cap) lines.push('  '.repeat(d) + `… +${ents.length - cap}`);
+  };
+  walk(root, 1);
+  return JSON.stringify({ mindmap: lines.join('\n'), layout: 'right' });
+}
+
 function printResult(dir) {
   const brief = path.join(dir, 'sketch.md'), image = path.join(dir, 'sketch.png'), scene = path.join(dir, 'scene.json');
   const lines = ['DRAWPROMPT_RESULT'];
   if (fs.existsSync(image)) lines.push('image: ' + image);
-  lines.push('brief: ' + brief, 'scene: ' + scene, '', '----- brief (same as sketch.md) -----', fs.existsSync(brief) ? fs.readFileSync(brief, 'utf8') : '(missing)');
+  lines.push('brief: ' + brief, 'scene: ' + scene);
+  const id = readJson(scene, {}).id;
+  if (okId(id)) lines.push('draft: ' + id + '   (same picture again, with your reply as --ask: --resume ' + id + ')');
+  lines.push('', '----- brief (same as sketch.md) -----', fs.existsSync(brief) ? fs.readFileSync(brief, 'utf8') : '(missing)');
   if (fs.existsSync(image)) lines.push('', '----- next step -----', 'Open the image above with your file/image reading tool before acting: layout, freehand marks and annotations are only in the picture.');
   console.log(lines.join('\n'));
 }
@@ -130,11 +153,12 @@ async function main() {
     printResult(dir); return;
   }
   if (o.seedFile) o.seed = o.seedFile === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(o.seedFile), 'utf8');
+  if (o.map && !o.seed) { if (!fs.existsSync(o.map)) { console.error('No such folder: ' + o.map); process.exit(1); } o.seed = folderMap(o.map, o.depth || 2); }
   if (!fs.existsSync(APP)) { console.error('Board file missing: ' + APP); process.exit(1); }
   fs.mkdirSync(DRAFTS, { recursive: true });
 
   let port = o.port, done = false;
-  const session = () => ({ mode: o.serve ? 'serve' : 'agent', agent: o.agent || '', prompt: o.ask || '', seed: o.seed || '', layout: o.layout || '', resume: o.resume || '', lang: o.lang || '', current: readJson(STATE, {}).current || '' });
+  const session = () => ({ mode: o.serve ? 'serve' : 'agent', agent: o.agent || '', prompt: o.ask || '', seed: o.seed || '', map: !!o.map, layout: o.layout || '', resume: o.resume || '', lang: o.lang || '', current: readJson(STATE, {}).current || '' });
   const send = (res, code, obj) => { const b = Buffer.from(JSON.stringify(obj)); res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'content-length': b.length, 'cache-control': 'no-store' }); res.end(b); };
   const readBody = req => new Promise((ok, bad) => { const chunks = []; let n = 0; req.on('data', c => { n += c.length; if (n > MAX_BODY) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { bad(e); } }); req.on('error', bad); });
 
