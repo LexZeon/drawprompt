@@ -1,0 +1,14 @@
+{
+  "name": "drawprompt",
+  "version": "0.1.0",
+  "description": "Sketch, mind-map or type what you mean, then hand it to your coding agent. A zero-dependency skill for Claude Code, Codex, OpenCode and friends.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "drawprompt": "skills/drawprompt/scripts/drawprompt.mjs" },
+  "scripts": {
+    "board": "node skills/drawprompt/scripts/drawprompt.mjs --serve",
+    "install-skill": "node install.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["agent-skill", "claude-code", "codex", "opencode", "sketch", "mind-map", "whiteboard", "prompt"]
+}
