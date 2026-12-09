@@ -3,9 +3,9 @@
 <h1 align="center">DrawPrompt</h1>
 <p align="center"><strong>有些意思画出来比说出来快。你画，你的 coding agent 来读。</strong></p>
 
-DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打开一块画板，你随手画、拉个思维导图、在截图上圈一圈，或者打字、说话。点一下，Agent 拿到一张图，加一份它能逐行读的文字。反过来也行：Agent 把它理解的项目画给你看，你直接在图上改，就是回答。
+DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打开一块画板，你随手画、拉个思维导图、在截图上圈一圈，或者打字、说话。点一下，Agent 拿到一张图，加一份它能逐行读的文字。反过来也行：Agent 把它理解的项目画给你看，你直接在图上改，就是回答。而且画板会一直开着：Agent 干活的时候，会在上面维护一张你项目的活地图，节点还能点进去看更细的一层。
 
-<p align="center"><a href="#start"><b>🌱 第一次用？从这里开始</b></a> · <a href="#install">🚀 安装</a> · <a href="#both-ways">🔁 用图对话</a> · <a href="#features">✨ 它能做什么</a> · <a href="#privacy">🔒 隐私</a> · <a href="#status">🧪 测过什么</a></p>
+<p align="center"><a href="#start"><b>🌱 第一次用？从这里开始</b></a> · <a href="#install">🚀 安装</a> · <a href="#both-ways">🔁 用图对话</a> · <a href="#live-map">🗺️ 活地图</a> · <a href="#features">✨ 它能做什么</a> · <a href="#privacy">🔒 隐私</a> · <a href="#status">🧪 测过什么</a></p>
 
 <p align="center"><img src="docs/media/hero.zh.gif" alt="画板的录屏：用键盘搭出一张思维导图，两个方框用一条标着“调用”的箭头连起来，手绘圈出一项，右侧面板显示 Agent 将读到的文字，最后把草图交出去" width="860"></p>
 
@@ -21,6 +21,10 @@ DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打�
 <tr>
 <td align="center"><img src="docs/media/stamp.zh.gif" alt="录屏：用户在 Agent 的地图上盖了问号、叉和感叹号，给一个节点贴了便签，并在方案 B 上打了勾"><br><b>盖章就是回答，也可以贴一张便签</b></td>
 <td align="center"><img src="docs/media/changed.zh.png" alt="面板列出用户改了什么：三个印章、一条留言和选中的方案"><br><b>Agent 读到的正是你改了什么</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/maps.zh.gif" alt="录屏：项目地图的「后端」节点上有一个蓝色箭头标记，点它进入后端地图，再点「登录服务」上的标记进入第三张地图，左上角的深色按钮返回上一层"><br><b>活的项目地图：点节点进到更细的一层，一键回到上一层</b></td>
+<td align="center"><img src="docs/media/maps-tree.zh.png" alt="「地图 · 草稿」菜单里是三张地图组成的树：recipe-app、后端、登录，上方有一个写着实时地图已开的开关"><br><b>所有地图在一棵树里，还有一个关掉活地图的开关</b></td>
 </tr>
 </table>
 
@@ -116,7 +120,16 @@ coding agent 是能在你自己电脑上干活的 AI：读文件、改文件、�
 
 > 请按照 https://github.com/LexZeon/drawprompt 仓库里的 AGENTS.md 安装 DrawPrompt。
 
-也可以自己装。只需要 [Node.js](https://nodejs.org) 18 或更高版本。
+也可以用你手头工具自带的方式：
+
+| 用什么 | 运行 |
+| --- | --- |
+| Claude Code（插件） | `/plugin install drawprompt --marketplace LexZeon/drawprompt` |
+| 2.1.275 之前的 Claude Code | `/plugin marketplace add LexZeon/drawprompt`，再 `/plugin install drawprompt@drawprompt` |
+| `skills` 命令行（支持很多 agent） | `npx skills add LexZeon/drawprompt` |
+| 只有 Node.js | 下面这三行 |
+
+自己手动装只需要 [Node.js](https://nodejs.org) 18 或更高版本。
 
 ```bash
 git clone https://github.com/LexZeon/drawprompt
@@ -141,7 +154,9 @@ node install.mjs
 | **「打开画板」**「我画给你看」 | 画板打开。画完点 **交给 Agent**（或 `Ctrl+Enter`）。 |
 | **「把项目地图画给我看」** | Agent 画出它理解的项目，你在图上纠正。 |
 | 「把你的计划画出来」「给我几个方案选」 | 你在图上划掉、调顺序、盖章，或者勾一个。 |
-| 「开着画板干活」 | Agent 一边做一边在地图上更新进度，你随时可以盖「停」或留言。 |
+| 什么都不用说，这是默认的 | 画板打开之后就一直开着。Agent 一边做一边更新项目地图，你随时可以盖「停」、加节点或留言。 |
+| 「把后端画细一点」 | Agent 加一张更细的地图。那个节点上会出现蓝色 ↳，点它进去。 |
+| 「别更新地图了」 | 或者在 **地图 · 草稿** 菜单里关掉开关。之后只有 Agent 问你问题时才打开画板。 |
 | 「我改一下刚才那张图」 | 重新打开同一张草稿。 |
 
 <a id="both-ways"></a>
@@ -166,6 +181,20 @@ Agent 从这张图上读到的是（示例是英文界面；中文界面下这�
 
 原样交回去，就等于「对，就是这样」。同一张图可以来回改很多轮。
 
+<a id="live-map"></a>
+## 🗺️ 一直陪着你的地图
+
+在一个项目里打开过画板之后，它就留在浏览器的一个标签页里，Agent 会在上面维护一张项目地图。不用你开口要。
+
+<p align="center"><img src="docs/media/maps-deep.zh.png" alt="画板进到第二层：左上角的深色按钮写着返回后端，面包屑是 recipe-app、后端、登录，顶部写着 Agent 说：正在做登录，登录地图里注册已做完、登录正在做、令牌和找回密码还没动" width="860"></p>
+
+- **永远有一张主地图。** Agent 在上面标出正在做的（◐）、做完的（●）和还没动的（○），有要紧的事时在顶部说一句话。
+- **地图里还有地图。** 带蓝色 ↳ 的节点后面有一张更细的地图。点 ↳ 进去（或者选中节点按 <kbd>Alt</kbd>+<kbd>↓</kbd>）。左上角的深色按钮回到上一层（<kbd>Alt</kbd>+<kbd>↑</kbd>，浏览器的后退键也行）。面包屑告诉你现在在哪，**地图 · 草稿** 菜单里把所有地图列成一棵树。
+- **你随时可以加东西。** 加节点、盖章、写留言、在上面画。几秒钟后 Agent 就看得到，不用你点交图；它需要的时候也可以随时看任何一张地图。
+- **当场要更多细节。** 选中一个节点，点 **子地图**：打开一张以它为中心的新地图。你可以自己画，也可以放着，让 Agent 来补。
+- **到处都能撤销。** <kbd>Ctrl</kbd>+<kbd>Z</kbd> 和 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>，或者左下角的两个箭头。每张地图有自己的撤销记录，Agent 刚改的内容也算一步，可以撤回。
+- **你说了算。** **地图 · 草稿** 菜单里的开关可以关掉活地图，之后只有 Agent 问你问题时才打开画板。从列表里移除一张地图，画的内容还会留在草稿里。
+
 <a id="features"></a>
 ## ✨ 它能做什么
 
@@ -183,7 +212,8 @@ Agent 从这张图上读到的是（示例是英文界面；中文界面下这�
 - 🗺️ **项目地图**：Agent 把它心里的结构画出来，节点可以连到具体文件。
 - ✅ **盖章和留言**：选中任何东西，点一下盖上 ✓ ✕ ? ! 或「停」，也可以贴一张便签（打字或语音）。
 - 🧭 **计划和方案**：Agent 摆出步骤，或者两到四个方案，你在图上回答。
-- 📡 **活地图**：画板一直开着。Agent 干活时在图上标进度，你盖的章它不用等你交图就能读到。
+- 📡 **活地图，默认开着**：画板一直开着。Agent 干活时在图上标进度，你盖的章、写的留言、加的节点，它不用等你交图就能读到。
+- 🪜 **地图套地图**：任何节点都可以点开一张更细的地图。有面包屑、返回上一层的按钮、所有地图的树，每张地图各自撤销。
 - 🎬 **带你看一遍**：Agent 按顺序点亮节点，每个配一句话。
 
 **其他**
@@ -205,6 +235,7 @@ Agent 从这张图上读到的是（示例是英文界面；中文界面下这�
 | `1`–`6` | 换颜色 |
 | 空格拖动、`Ctrl`+滚轮 | 平移 / 缩放 |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | 撤销 / 重做 |
+| `Alt+↑` / `Alt+↓` | 回到上一层地图 / 进入选中节点的地图 |
 | `Ctrl+Enter` | 交给 Agent |
 
 ## 🧩 不通过 Agent 也能用
@@ -229,12 +260,15 @@ Agent ──运行──▶ drawprompt.mjs ──打开──▶ 浏览器里的
 
 脚本会一直等到你点 **交给 Agent**，然后把结果打印出来并退出，所以 Agent 不需要反复查询。结果写在项目的 `.drawprompt/` 文件夹里，这个文件夹自带 `.gitignore`，草图不会被误提交。
 
+画板本身是一个很小的后台进程，每个项目一个，Agent 第一次用它时启动。这样地图才能在两次提问之间一直开着。它只监听 `127.0.0.1`，把项目的地图记在 `.drawprompt/atlas.json` 里，连续八小时没有浏览器也没有 Agent 连着就自己退出。想现在就关掉，用 `--stop` 运行脚本（草稿和地图都会保留）。`--viz off` 回到原来的方式：画板只为一个问题打开，交图后关闭。
+
 [skills/drawprompt/SKILL.md](skills/drawprompt/SKILL.md) 是给 Agent 读的说明。`node skills/drawprompt/scripts/drawprompt.mjs --help` 列出全部选项。
 
 <a id="privacy"></a>
 ## 🔒 隐私
 
 - 画板只在你的电脑上运行。脚本只接受来自 `127.0.0.1` 的请求，不上传任何东西。
+- 活地图开着的时候，Agent 随时可以读画板上的内容，不只是在你点 **交给 Agent** 的时候。按钮旁边写着这一点。如果你希望它只在你交图时才看到，在 **地图 · 草稿** 菜单里把开关关掉。
 - `--lan` 默认关闭。打开后，别的设备需要链接里的密钥才能进来。
 - 语音输入用的是浏览器自带的语音识别，只在你点话筒时启动。部分浏览器会把音频发到它自己的云端服务。介意的话用系统听写（Windows 按 `Win+H`，Mac 按两下 `Fn`）或直接打字。
 - 草图会进入 Agent 的上下文，和你发给它的任何图片一样。
@@ -245,6 +279,7 @@ Agent ──运行──▶ drawprompt.mjs ──打开──▶ 浏览器里的
 这是第一个版本，和 Claude 一起做的，在一台 Windows 11 电脑的桌面浏览器里检查过。
 
 - **在浏览器里亲手试过：** 画笔、方框、箭头、文字、思维导图、模板、盖章和留言、方案选择、交给 Agent、刷新后改动还在、Agent 的地图和改动清单、活地图，以及窄窗口和手机宽度。
+- **活地图和地图套地图（0.2 新增）：** 在桌面浏览器里试过，画板由命令行启动：进入子地图和返回（标记、按钮、快捷键、浏览器后退）、地图树、开关、跨地图的撤销和重做、页面开着时 Agent 加地图和节点、Agent 不等交图直接读地图。`claude plugin validate` 通过。没试过：`/plugin install` 和 `npx skills add` 这两行从头到尾走一遍、会杀掉后台进程的 agent（那种情况用 `--live --foreground`）、两个浏览器标签页同时改同一张地图。
 - **上面的新手步骤：** 方法一在 Windows 的 Edge 里照着走过一遍，画板是直接从磁盘上的仓库副本打开的。方法二里，安装脚本和画板是用命令行直接运行验证的。没试过：Firefox 和 Safari 直接打开文件、Mac，以及一个全新的 agent 从那句安装的话开始走完全程。
 - **还没试过：** 语音输入、真实的触屏和手写笔、真实平板走 `--lan`、「打开文件」按钮、macOS 和 Linux。
 - **翻译：** 日本語、한국어、Español 是 Claude 翻译的，没有母语者校对过，欢迎纠正。

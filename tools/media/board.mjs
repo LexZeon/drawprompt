@@ -18,7 +18,7 @@ export async function openBoard({ args = [], seed, width = 1280, height = 720, s
   // file: open index.html straight from disk, the way a double-click does (no script, no server)
   let out = '', err = '', srv = null, url = file;
   if (!file) {
-  const a = [SCRIPT, '--agent', 'Claude', '--lang', lang, '--no-open', '--port', String(port), '--timeout', '900', ...args];
+  const a = [SCRIPT, '--once', '--agent', 'Claude', '--lang', lang, '--no-open', '--port', String(port), '--timeout', '900', ...args];
   if (seed) { const f = join(root, 'seed.json'); writeFileSync(f, typeof seed === 'string' ? seed : JSON.stringify(seed)); a.push('--seed', f); }
   srv = spawn(process.execPath, a, { cwd: proj, env: { ...process.env, DRAWPROMPT_HOME: home } });
   srv.stdout.on('data', (d) => (out += d)); srv.stderr.on('data', (d) => (err += d));

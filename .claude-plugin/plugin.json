@@ -1,0 +1,10 @@
+{
+  "name": "drawprompt",
+  "description": "A local sketch board you share with your coding agent. Draw, mind-map, annotate screenshots or stamp the agent's own picture; the agent keeps a live, clickable project map on it while it works.",
+  "version": "0.2.0",
+  "author": { "name": "LexZeon", "url": "https://github.com/LexZeon" },
+  "homepage": "https://github.com/LexZeon/drawprompt",
+  "repository": "https://github.com/LexZeon/drawprompt",
+  "license": "MIT",
+  "keywords": ["sketch", "whiteboard", "mind-map", "project-map", "visualization", "prompt", "agent-skill"]
+}

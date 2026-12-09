@@ -47,6 +47,7 @@ const snippet = dir => `## DrawPrompt (sketch board)
 When I say "let me draw it", "open the board", "画给你看", "打开画板", or when a layout, structure or large project is hard to put in words, run:
 \`node "${path.join(dir, 'drawprompt', 'scripts', 'drawprompt.mjs')}" --agent "<your name>" --ask "<what to draw>"\`
 It opens a local sketch board, waits until I hand the sketch over, then prints an image path and a text brief. Read the brief, open the image, restate what you understood, then act.
+The board then stays open: keep a map of the project on it while you work (\`--live --map --seed <file>\`, \`--update <json>\`, \`--submap "A/B" --seed <file>\`), and check \`--inbox\` before each major step for what I stamped or added.
 When I say "look at my sketch" / "看我的草图", run the same script with \`--latest\`. Full instructions: ${path.join(dir, 'drawprompt', 'SKILL.md')}`;
 
 if (has('--snippet')) { console.log(snippet(AGENTS.agents[1])); process.exit(0); }

@@ -3,9 +3,9 @@
 <h1 align="center">DrawPrompt</h1>
 <p align="center"><strong>Some things are easier to draw than to say. Sketch it, and your coding agent reads it.</strong></p>
 
-DrawPrompt is a skill for coding agents. It opens a sketch board in your browser. You draw, build a mind map, circle things on a screenshot, type or talk. One click hands your agent a picture plus a text version it can read line by line. It also works the other way: the agent draws how it sees your project, and you answer by fixing the picture.
+DrawPrompt is a skill for coding agents. It opens a sketch board in your browser. You draw, build a mind map, circle things on a screenshot, type or talk. One click hands your agent a picture plus a text version it can read line by line. It also works the other way: the agent draws how it sees your project, and you answer by fixing the picture. And the board stays open: while the agent works it keeps a live map of your project there, with nodes you can click to go deeper.
 
-<p align="center"><a href="#start"><b>🌱 First time? Start here</b></a> · <a href="#install">🚀 Install</a> · <a href="#both-ways">🔁 Talk through the picture</a> · <a href="#features">✨ What it can do</a> · <a href="#privacy">🔒 Privacy</a> · <a href="#status">🧪 What has been tested</a></p>
+<p align="center"><a href="#start"><b>🌱 First time? Start here</b></a> · <a href="#install">🚀 Install</a> · <a href="#both-ways">🔁 Talk through the picture</a> · <a href="#live-map">🗺️ Live map</a> · <a href="#features">✨ What it can do</a> · <a href="#privacy">🔒 Privacy</a> · <a href="#status">🧪 What has been tested</a></p>
 
 <p align="center"><img src="docs/media/hero.gif" alt="A recording of the board: a mind map is built with the keyboard, two boxes are joined by an arrow labelled 'calls', one item is circled by hand, the panel shows the text the agent will read, and the sketch is handed over" width="860"></p>
 
@@ -21,6 +21,10 @@ DrawPrompt is a skill for coding agents. It opens a sketch board in your browser
 <tr>
 <td align="center"><img src="docs/media/stamp.gif" alt="A recording: the user stamps a question mark, a cross and an exclamation mark on nodes of the agent's map, sticks a note on one, and ticks option B"><br><b>Answer by stamping, or stick a note on it</b></td>
 <td align="center"><img src="docs/media/changed.png" alt="The panel listing what the user changed: three stamps, one note and the chosen option"><br><b>The agent reads exactly what you changed</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/maps.gif" alt="A recording: the project map has a blue arrow badge on the Backend node; clicking it opens the Backend map, clicking the badge on Auth service opens a third map, and the dark button at the top left goes back up"><br><b>A live project map: click a node to go deeper, one click to come back</b></td>
+<td align="center"><img src="docs/media/maps-tree.png" alt="The Maps and Drafts menu showing a tree of three maps, recipe-app, Backend and Auth, with a switch labelled Live map is on"><br><b>Every map in one tree, and a switch to turn the live map off</b></td>
 </tr>
 </table>
 
@@ -116,7 +120,16 @@ Send your agent (Claude Code, Codex, Cursor, OpenCode, Gemini CLI ...) this sent
 
 > Please install DrawPrompt from https://github.com/LexZeon/drawprompt by following the repository's AGENTS.md.
 
-Or do it yourself. You need [Node.js](https://nodejs.org) 18 or newer, nothing else.
+Or pick the way your tools already use:
+
+| With | Run |
+| --- | --- |
+| Claude Code (plugin) | `/plugin install drawprompt --marketplace LexZeon/drawprompt` |
+| Claude Code before 2.1.275 | `/plugin marketplace add LexZeon/drawprompt`, then `/plugin install drawprompt@drawprompt` |
+| The `skills` CLI (many agents) | `npx skills add LexZeon/drawprompt` |
+| Nothing but Node.js | the three lines below |
+
+To do it by hand you need [Node.js](https://nodejs.org) 18 or newer, nothing else.
 
 ```bash
 git clone https://github.com/LexZeon/drawprompt
@@ -141,7 +154,9 @@ Restart your agent, then just say what you want:
 | **"Open the sketch board"** · "Let me draw it" | The board opens. Draw, then click **Hand to agent** (or `Ctrl+Enter`). |
 | **"Draw me the project map"** | The agent draws how it sees the project. You fix it on the picture. |
 | "Draw your plan" · "Give me options to pick from" | You cross out, reorder, stamp, or tick one. |
-| "Keep the board open while you work" | The agent updates progress on the map. You can stamp **Hold** or leave a note at any time. |
+| Nothing: it is the default | Once the board is open it stays open. The agent keeps the project map current while it works; you can stamp **Hold**, add a node or leave a note at any time. |
+| "Draw the backend in more detail" | The agent adds a deeper map. The node gets a blue ↳; click it to go in. |
+| "Stop updating the map" | Or flip the switch in the **Maps · Drafts** menu. The board then opens only when the agent asks you something. |
 | "Let me change that last sketch" | The same draft opens again. |
 
 <a id="both-ways"></a>
@@ -166,6 +181,20 @@ What the agent reads back from that picture:
 
 Handing the picture back unchanged means "yes, that is right". You can go back and forth on the same picture for as many rounds as you need.
 
+<a id="live-map"></a>
+## 🗺️ A map that stays with you
+
+Once the board has been opened in a project, it stays open in a browser tab and the agent keeps a map of the project on it. You do not have to ask.
+
+<p align="center"><img src="docs/media/maps-deep.png" alt="The board two levels deep: a dark button says back to Backend, a breadcrumb reads recipe-app, Backend, Auth, the top card says Agent says: Working on Login now, and the Auth map shows Sign up done, Login in progress, Tokens and Password reset not started" width="860"></p>
+
+- **There is always one home map.** The agent marks what it is working on (◐), what is done (●) and what it has not touched (○), and says one line at the top when something matters.
+- **Maps open into maps.** A node with a blue ↳ has a deeper map behind it. Click the ↳ (or select the node and press <kbd>Alt</kbd>+<kbd>↓</kbd>). The dark button at the top left takes you back to the parent (<kbd>Alt</kbd>+<kbd>↑</kbd>, or your browser's Back button). The breadcrumb shows where you are, and the **Maps · Drafts** menu lists every map as a tree.
+- **You can add at any time.** Add a node, stamp one, write a note, draw on it. The agent sees it a few seconds later, without you handing anything over, and it can look at any map whenever it needs to.
+- **Ask for more detail on the spot.** Select a node and click **Deeper map**: a new map opens with that node at its centre. Draw it yourself, or leave it and the agent fills it in.
+- **Undo works everywhere.** <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>, or the arrows at the bottom left. Each map keeps its own history, and something the agent just changed is one undo step like any other.
+- **You are in charge of it.** The switch in the **Maps · Drafts** menu turns the live map off; the board then opens only when the agent asks you something. Removing a map from the list keeps the drawing as a draft.
+
 <a id="features"></a>
 ## ✨ What it can do
 
@@ -183,7 +212,8 @@ Handing the picture back unchanged means "yes, that is right". You can go back a
 - 🗺️ **Project map.** The agent shows the structure it has in mind. Nodes can point at real files.
 - ✅ **Stamps and notes.** Select anything and tap ✓ ✕ ? ! or **Hold**, or stick a note on it (typed or spoken).
 - 🧭 **Plans and options.** The agent lays out steps or two to four choices. You answer on the picture.
-- 📡 **Live board.** The board stays open while the agent works. It marks progress, and it reads your stamps without waiting for a full hand-over.
+- 📡 **Live map, on by default.** The board stays open while the agent works. It marks progress, and it reads your stamps, notes and new nodes without waiting for a full hand-over.
+- 🪜 **Maps inside maps.** Any node can open a deeper map. Breadcrumb, a back-to-parent button, a tree of all maps, and per-map undo.
 - 🎬 **Walkthrough.** The agent lights up nodes one by one with a sentence each.
 
 **Around it**
@@ -205,6 +235,7 @@ Handing the picture back unchanged means "yes, that is right". You can go back a
 | `1`–`6` | Colour |
 | Space-drag, `Ctrl`+wheel | Pan / zoom |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
+| `Alt+↑` / `Alt+↓` | Back to the parent map / into the selected node's map |
 | `Ctrl+Enter` | Hand to agent |
 
 ## 🧩 Use it without an agent
@@ -229,12 +260,15 @@ agent ──runs──▶ drawprompt.mjs ──opens──▶ the board in your 
 
 The script waits until you click **Hand to agent**, prints the result and exits, so the agent does not poll. Results go into the project's `.drawprompt/` folder, which carries its own `.gitignore` so sketches are not committed by accident.
 
+The board itself is a small background process, one per project, started the first time the agent uses it. That is what lets the map stay open between questions. It listens on `127.0.0.1` only, remembers the project's maps in `.drawprompt/atlas.json`, and exits by itself after eight hours with no browser and no agent. To close it now, run the script with `--stop` (your drafts and maps are kept). `--viz off` goes back to a board that opens for one question and closes.
+
 [skills/drawprompt/SKILL.md](skills/drawprompt/SKILL.md) is what the agent reads. `node skills/drawprompt/scripts/drawprompt.mjs --help` lists every option.
 
 <a id="privacy"></a>
 ## 🔒 Privacy
 
 - The board runs on your computer. The script only answers requests from `127.0.0.1`, and nothing is uploaded.
+- While the live map is on, the agent can read what is on the board at any time, not only when you click **Hand to agent**. The board says so next to the button. Turn the switch off in the **Maps · Drafts** menu if you want it to see a picture only when you hand it over.
 - `--lan` is off unless you ask for it. When on, other devices need the secret key in the link.
 - Voice input uses your browser's built-in speech recognition and starts only when you tap the microphone. Some browsers send the audio to their own cloud service. If that matters to you, use system dictation (`Win+H` on Windows, `Fn` twice on a Mac) or type.
 - A sketch enters the agent's context like any picture you send it.
@@ -245,6 +279,7 @@ The script waits until you click **Hand to agent**, prints the result and exits,
 This is a first release, built with Claude and checked on one Windows 11 computer in a desktop browser.
 
 - **Tried by hand in a browser:** drawing, boxes, arrows, text, mind maps, templates, stamps and notes, options, hand-over, reload keeping your edits, the agent's map and the change list, the live board, and narrow and phone-width windows.
+- **The live map and maps inside maps (new in 0.2):** tried in a desktop browser against a board started from the command line: going into a map and back (badge, button, keys, browser Back), the map tree, the on/off switch, undo and redo across maps, the agent adding maps and nodes while the page is open, and the agent reading a map without a hand-over. `claude plugin validate` passes. Not tried: the `/plugin install` and `npx skills add` lines end to end, an agent that kills background processes (use `--live --foreground` there), and two browser tabs editing the same map at once.
 - **The beginner steps above:** Way 1 was walked through in Edge on Windows, with the board opened straight from a copy of this repository on disk. For Way 2, the installer and the board were run from the command line. Not tried: Firefox and Safari opened from disk, a Mac, and a brand-new agent following the install sentence from start to finish.
 - **Not tried yet:** voice input, a real touch screen or stylus, a real tablet over `--lan`, the "open file" button, macOS and Linux.
 - **Translations:** 日本語, 한국어 and Español were translated by Claude and have not been reviewed by native speakers. Corrections are welcome.

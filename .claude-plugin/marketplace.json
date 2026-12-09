@@ -1,0 +1,12 @@
+{
+  "name": "drawprompt",
+  "owner": { "name": "LexZeon", "url": "https://github.com/LexZeon" },
+  "metadata": { "description": "DrawPrompt: sketch it, and your coding agent reads it." },
+  "plugins": [
+    {
+      "name": "drawprompt",
+      "source": "./",
+      "description": "A local sketch board you share with your coding agent, with a live project map. Zero dependencies, nothing leaves your machine."
+    }
+  ]
+}
