@@ -61,7 +61,8 @@ Other
   --port <n>             Preferred port (default 4747; next free one is used if busy)
   --timeout <minutes>    Give up waiting (default 30; drafts are still saved). 0 = wait forever
   --agent "<name>"       Shown on the board ("Connected to <name>")
-  --lang <zh|en>         Board language for first-time users
+  --lang <code>          Board language for first-time users: zh, en, ja, ko, es
+                         (otherwise it follows the browser language)
   --lan                  Also allow other devices on the local network (a tablet with a pen)
                          through a one-time secret link. Off by default. Only use it when
                          the user asked for it.

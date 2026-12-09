@@ -38,7 +38,7 @@
 - **项目地图常驻**：每个项目记住自己的地图，下次打开还是你改过的那张；节点可以连到具体文件。
 - **换设备画**：加 `--lan` 后，同一网络里的平板可以用一条带密钥的链接打开画板。默认关闭。
 - **草稿不会丢**：边画边自动保存到本机 `~/.drawprompt/drafts`，关掉页面也在；发过的草稿可以再打开、修改、重新发送；删除只是移进 `.trash`。
-- **中文 / English 界面**，一键切换。
+- **多语言界面**：简体中文、English、日本語、한국어、Español，跟随浏览器语言，也可以在画板上切换。新功能的文案和交给 Agent 的文字都跟着语言走。加一种语言只要复制一份 `en` 文案，漏翻的会自动显示英文；`node tools/check-i18n.mjs` 会列出漏了哪些。
 - **零依赖、全本地**：一个 HTML 文件加一个 Node 脚本，只监听 `127.0.0.1`，不联网。
 
 ## 安装
@@ -140,7 +140,7 @@ MIT
 - Live board (`--live`): the agent updates progress on the map while it works and reads your stamps without a full hand-over
 - Each project remembers its map; nodes can point at files; `--lan` (off by default) lets a tablet on the same network join through a secret link
 - Drafts auto-save to `~/.drawprompt/drafts`; reopen, revise and resend any time
-- 中文 / English UI, zero dependencies, local only
+- UI in 简体中文, English, 日本語, 한국어 and Español (follows the browser, switchable on the board; untranslated strings fall back to English; `node tools/check-i18n.mjs` checks completeness), zero dependencies, local only
 
 ```bash
 git clone https://github.com/<you>/drawprompt && cd drawprompt

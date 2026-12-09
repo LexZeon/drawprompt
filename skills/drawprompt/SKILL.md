@@ -136,7 +136,7 @@ This prints the most recent result saved for the current project (`./.drawprompt
 - Results are written to `./.drawprompt/<timestamp>-<title>/` and mirrored to `./.drawprompt/latest/`. That folder gets its own `.gitignore` so sketches are not committed by accident.
 - `--serve` keeps the board open without blocking you (each "Save to project" writes a new result). Only use it when the user asks to keep the board around.
 - `--no-open` prints the URL instead of opening a browser (remote / headless machines: forward the port, default 4747).
-- The board UI follows the browser language (中文 / English); `--lang zh|en` sets it for first-time users.
+- The board UI follows the browser language (简体中文, English, 日本語, 한국어, Español; anything else shows English) and the user can switch it on the board. `--lang <code>` sets it for first-time users. The brief you receive is written in the board's language; write `--ask`, `--say` and seed text in the user's language yourself.
 - Voice input on the board uses the browser's built-in speech recognition and only starts when the user taps the mic. Do not ask them to enable it.
 - `--lan` lets another device on the same network (a tablet with a pen) open the board through a secret link printed on stderr. It is off by default and widens access to the user's drafts: use it only when the user asks to draw on another device, and give them the link.
 - Do not use `--image` for pictures the user has not agreed to show; a screenshot of their own running app that you took for this task is fine.
