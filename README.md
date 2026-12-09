@@ -46,7 +46,7 @@
 需要 [Node.js](https://nodejs.org) 18 或更高版本。
 
 ```bash
-git clone https://github.com/<you>/drawprompt
+git clone https://github.com/LexZeon/drawprompt
 cd drawprompt
 node install.mjs
 ```
@@ -143,7 +143,7 @@ MIT
 - UI in 简体中文, English, 日本語, 한국어 and Español (follows the browser, switchable on the board; untranslated strings fall back to English; `node tools/check-i18n.mjs` checks completeness), zero dependencies, local only
 
 ```bash
-git clone https://github.com/<you>/drawprompt && cd drawprompt
+git clone https://github.com/LexZeon/drawprompt && cd drawprompt
 node install.mjs            # installs for every agent it finds
 ```
 

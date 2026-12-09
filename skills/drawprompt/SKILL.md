@@ -67,7 +67,7 @@ The board is a two-way channel. You show a picture; the user answers by editing 
 | --- | --- | --- |
 | `mindmap` + `flow` / `links` | The project map: modules, what each is for, how they connect | Renaming, moving, adding, deleting, connecting |
 | `plan: {"title": "...", "steps": ["...", {"text": "...", "sub": ["..."]}]}` | "This is what I intend to do", before you start | Stamping steps ✕ / ! / Hold, reordering, deleting, adding |
-| `options: [{"title": "A: ...", "points": ["...", "..."]}]` | A choice between 2 to 4 approaches | Stamping one ✓ (or ✕ on the ones they reject) |
+| `options: [{"title": "A: ...", "points": ["...", "..."]}]` (plain strings work too) | A choice between 2 to 4 approaches | Stamping one ✓ (or ✕ on the ones they reject) |
 | `tour: [["Node text", "one sentence about it"], ...]` | Walking the user through a map or a finished change, step by step | Reading; then editing as usual |
 | `--image shot.png` (CLI flag, repeatable) | A screenshot you took of the running app | Circling and writing on it |
 

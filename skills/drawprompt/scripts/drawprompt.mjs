@@ -270,7 +270,7 @@ async function main() {
   let port = o.port, done = false, mapSaved = !(o.map && o.seed), seedUsed = false;
   const key = crypto.randomBytes(12).toString('hex'), clients = new Set(), pending = [];
   const mode = o.live ? 'live' : o.serve ? 'serve' : 'agent';
-  const session = local => ({ mode, agent: o.agent || '', prompt: o.ask || (o.live && o.say) || '', seed: seedUsed && mode !== 'agent' ? '' : o.seed || '', map: !!o.map, layout: o.layout || '', resume: seedUsed && mode !== 'agent' ? (readJson(STATE, {}).current || '') : o.resume || '', lang: o.lang || '', cwd: local ? process.cwd() : '', current: readJson(STATE, {}).current || '' });
+  const session = local => ({ mode, agent: o.agent || '', prompt: o.ask || (o.live && o.say) || '', seed: seedUsed ? '' : o.seed || '', map: !!o.map, layout: o.layout || '', resume: seedUsed ? (readJson(STATE, {}).current || '') : o.resume || '', lang: o.lang || '', cwd: local ? process.cwd() : '', current: readJson(STATE, {}).current || '' });
   const send = (res, code, obj) => { const b = Buffer.from(JSON.stringify(obj)); res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'content-length': b.length, 'cache-control': 'no-store' }); res.end(b); };
   const readBody = req => new Promise((ok, bad) => { const chunks = []; let n = 0; req.on('data', c => { n += c.length; if (n > MAX_BODY) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { bad(e); } }); req.on('error', bad); });
   const quit = code => { try { if (o.live) fs.rmSync(liveFile(o.out), { force: true }); } catch {} process.exit(code); };
