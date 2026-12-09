@@ -5,7 +5,7 @@
 
 DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打开一块画板，你随手画、拉个思维导图、在截图上圈一圈，或者打字、说话。点一下，Agent 拿到一张图，加一份它能逐行读的文字。反过来也行：Agent 把它理解的项目画给你看，你直接在图上改，就是回答。
 
-<p align="center"><a href="#install"><b>🚀 安装</b></a> · <a href="#both-ways">🔁 用图对话</a> · <a href="#features">✨ 它能做什么</a> · <a href="#privacy">🔒 隐私</a> · <a href="#status">🧪 测过什么</a></p>
+<p align="center"><a href="#start"><b>🌱 第一次用？从这里开始</b></a> · <a href="#install">🚀 安装</a> · <a href="#both-ways">🔁 用图对话</a> · <a href="#features">✨ 它能做什么</a> · <a href="#privacy">🔒 隐私</a> · <a href="#status">🧪 测过什么</a></p>
 
 <p align="center"><img src="docs/media/hero.zh.gif" alt="画板的录屏：用键盘搭出一张思维导图，两个方框用一条标着“调用”的箭头连起来，手绘圈出一项，右侧面板显示 Agent 将读到的文字，最后把草图交出去" width="860"></p>
 
@@ -43,6 +43,71 @@ DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打�
 - "Phone" → "API" (calls)
 - "Add by photo" → "OCR service" (depends on)
 ```
+
+<a id="start"></a>
+## 🌱 第一次用？从这里开始
+
+第一种方法不需要懂任何编程。两种方法选一种。
+
+### 方法一：先试试画板（什么都不用装）
+
+1. 打开 [DrawPrompt 的 GitHub 页面](https://github.com/LexZeon/drawprompt)，点绿色的 **Code** 按钮，再点 **Download ZIP**。“下载”文件夹里会多出一个 `drawprompt-main.zip`。
+2. 解压它。Windows：在文件上点右键，选“全部解压缩”。Mac：双击它。你会得到一个叫 `drawprompt-main` 的文件夹。
+3. 打开这个文件夹，依次进入 `skills`、`drawprompt`、`app`，双击 **index.html**。浏览器会打开一个米色的页面，左边一排工具，右边一块面板。这就是画板。它只是你电脑上的一个文件，不会联网上传任何东西。
+
+   <img src="docs/media/step-open.zh.png" alt="刚打开的空白画板：左边是工具，右边面板里有一个深色大按钮" width="640">
+4. 画点东西。最基本的五个动作就在[下面](#basics)。
+5. 点右边那个深色大按钮“**复制图片给 Agent**”。页面上会出现一行小字“图片已复制”。
+6. 打开任何一个能看图的 AI 对话（ChatGPT、Claude、Gemini、豆包、Kimi 等），点一下输入框，粘贴：Windows 按 `Ctrl+V`，Mac 按 `Cmd+V`。你的草图会以图片的形式出现。再写一句你想要什么，发出去。
+
+如果浏览器不允许复制图片，画板会改成保存一个 `sketch.png` 文件。把这个文件作为附件发到对话里就行。
+
+### 方法二：让你的 coding agent 替你打开画板
+
+coding agent 是能在你自己电脑上干活的 AI：读文件、改文件、运行程序。Claude Code、Codex、Cursor 都是。如果你已经在用其中一个，这种方法更顺手：需要图的时候它自己打开画板，你画完它自己就收到了。
+
+1. 像平时一样打开你的 agent。
+2. 把下面这句话原样发给它：
+
+   > Please install DrawPrompt from https://github.com/LexZeon/drawprompt by following the repository's AGENTS.md.
+
+   agent 会把 DrawPrompt 下载下来并装好。这一步需要 [Node.js](https://nodejs.org)，它是一个免费的程序，有了它电脑才能运行打开画板的那个小脚本。如果 agent 说没有 Node.js，到 nodejs.org 下载标着 **LTS** 的版本，一路点“下一步”装完，再把那句话发一遍。
+3. 把 agent 关掉再打开，让它发现新装的 skill。
+4. 对它说“**打开画板**”。浏览器会打开画板，最上面显示 agent 想让你画什么。
+5. 开始画。画完点右边的深色大按钮“**交给 Agent**”，页面上会盖出一个红色的“已送达”印章。
+
+   <img src="docs/media/sent.zh.png" alt="交出去之后的画板：一个红色印章和“已交给 Agent”的字样" width="640">
+6. 回到 agent 的对话。它已经拿到你的图，会先告诉你它看懂了什么。
+
+不确定有没有装 Node.js？打开“终端”，也就是输入命令的那个窗口（Windows：按一下 Windows 键，输入 `PowerShell`，回车。Mac：按 `Cmd+空格`，输入 `Terminal`，回车），输入 `node --version` 再回车。如果它回一个像 `v22.11.0` 这样的版本号（18 或更高），就是装好了。
+
+<a id="basics"></a>
+### 画板上只要会这五件事
+
+<table>
+<tr>
+<td width="55%"><img src="docs/media/step-draw.zh.gif" alt="用鼠标在画板上画出一条波浪线"></td>
+<td><b>1. 画一笔</b><br>画板一打开，选中的就是画笔。在页面上按住鼠标，拖动，松开。触屏上用手指或手写笔应该也是一样的。</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-box.zh.gif" alt="点方框工具，拖出一个方框，双击它，在里面打出“登录”"></td>
+<td><b>2. 加一个框，在里面写字</b><br>点左边工具栏里的方形。在页面上拖一下，框就出来了。在框里双击，打字，再点一下空白处。</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-map.zh.gif" alt="点思维导图工具，打出中心主题，再用键盘加出两个分支"></td>
+<td><b>3. 建一张思维导图</b><br>点左边工具栏里三个圆点连在一起的图标。在页面上点一下，打出中心主题。按 <kbd>Tab</kbd> 加一个分支，打上名字。连按两下 <kbd>Enter</kbd>，在旁边再加一个分支。弄完按 <kbd>Esc</kbd>。</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-undo.zh.gif" alt="点两下左下角的撤销箭头，东西消失；再点旁边的箭头，它们又回来了"></td>
+<td><b>4. 画错了？撤销</b><br>点左下角那个弯箭头，或者按 <kbd>Ctrl</kbd>+<kbd>Z</kbd>（Mac 是 <kbd>Cmd</kbd>+<kbd>Z</kbd>）。它旁边的箭头可以把刚撤掉的东西拿回来。</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-copy.zh.gif" alt="点右边的深色按钮，页面提示图片已复制"></td>
+<td><b>5. 交出去</b><br>点右边的深色大按钮。方法一里它叫“<b>复制图片给 Agent</b>”：到对话里粘贴。方法二里它叫“<b>交给 Agent</b>”：回到对话就行。</td>
+</tr>
+</table>
+
+关掉页面也不会丢：画板会自己保存，下次打开还是这张图。这一页往下是给想了解细节的人查的。
 
 <a id="install"></a>
 ## 🚀 安装
@@ -180,6 +245,7 @@ Agent ──运行──▶ drawprompt.mjs ──打开──▶ 浏览器里的
 这是第一个版本，和 Claude 一起做的，在一台 Windows 11 电脑的桌面浏览器里检查过。
 
 - **在浏览器里亲手试过：** 画笔、方框、箭头、文字、思维导图、模板、盖章和留言、方案选择、交给 Agent、刷新后改动还在、Agent 的地图和改动清单、活地图，以及窄窗口和手机宽度。
+- **上面的新手步骤：** 方法一在 Windows 的 Edge 里照着走过一遍，画板是直接从磁盘上的仓库副本打开的。方法二里，安装脚本和画板是用命令行直接运行验证的。没试过：Firefox 和 Safari 直接打开文件、Mac，以及一个全新的 agent 从那句安装的话开始走完全程。
 - **还没试过：** 语音输入、真实的触屏和手写笔、真实平板走 `--lan`、「打开文件」按钮、macOS 和 Linux。
 - **翻译：** 日本語、한국어、Español 是 Claude 翻译的，没有母语者校对过，欢迎纠正。
 

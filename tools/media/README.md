@@ -8,6 +8,7 @@ Everything is recorded from the real board: a headless Edge or Chrome is driven 
 node tools/media/scenes.mjs footage en        # record the three scenes (about 1.5 GB of frames, a few minutes)
 node tools/media/scenes.mjs footage zh
 node tools/media/readme-media.mjs footage docs/media
+node tools/media/basics.mjs footage docs/media en   # the beginner step pictures (then again with zh)
 node tools/media/promo.mjs footage docs/media/promo
 ```
 
@@ -19,6 +20,7 @@ Delete the `footage` folder afterwards; it is not meant to be committed.
 | `board.mjs` | Starts a throwaway board (own drafts folder, own project folder) and finds things on the canvas |
 | `record.mjs` | Takes one screenshot per step and keeps the list of frames, captions and marks |
 | `scenes.mjs` | The three scenes: you draw, the agent draws and you stamp, a template |
+| `basics.mjs` | The beginner steps, recorded from `index.html` opened straight from disk, the way a first-time visitor opens it |
 | `gif.mjs` | Writes the GIFs and the small 255-colour PNGs |
 | `compose.mjs`, `mp4.mjs` | Lays frames, captions and text cards on a canvas, encodes H.264 in the browser, writes the MP4 |
 | `promo.mjs` | The video's timeline, subtitles and thumbnail |

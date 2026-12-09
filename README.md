@@ -5,7 +5,7 @@
 
 DrawPrompt is a skill for coding agents. It opens a sketch board in your browser. You draw, build a mind map, circle things on a screenshot, type or talk. One click hands your agent a picture plus a text version it can read line by line. It also works the other way: the agent draws how it sees your project, and you answer by fixing the picture.
 
-<p align="center"><a href="#install"><b>🚀 Install</b></a> · <a href="#both-ways">🔁 Talk through the picture</a> · <a href="#features">✨ What it can do</a> · <a href="#privacy">🔒 Privacy</a> · <a href="#status">🧪 What has been tested</a></p>
+<p align="center"><a href="#start"><b>🌱 First time? Start here</b></a> · <a href="#install">🚀 Install</a> · <a href="#both-ways">🔁 Talk through the picture</a> · <a href="#features">✨ What it can do</a> · <a href="#privacy">🔒 Privacy</a> · <a href="#status">🧪 What has been tested</a></p>
 
 <p align="center"><img src="docs/media/hero.gif" alt="A recording of the board: a mind map is built with the keyboard, two boxes are joined by an arrow labelled 'calls', one item is circled by hand, the panel shows the text the agent will read, and the sketch is handed over" width="860"></p>
 
@@ -43,6 +43,71 @@ together with text like this (from [docs/demo-brief.md](docs/demo-brief.md)):
 - "Phone" → "API" (calls)
 - "Add by photo" → "OCR service" (depends on)
 ```
+
+<a id="start"></a>
+## 🌱 First time? Start here
+
+You do not need to know anything about programming for the first way. Pick one.
+
+### Way 1: just try the board (nothing to install)
+
+1. On the [DrawPrompt page on GitHub](https://github.com/LexZeon/drawprompt), click the green **Code** button, then **Download ZIP**. A file called `drawprompt-main.zip` lands in your Downloads folder.
+2. Unpack it. On Windows: right-click the file and choose **Extract All**. On a Mac: double-click it. You get a folder called `drawprompt-main`.
+3. Open that folder, then `skills`, then `drawprompt`, then `app`, and double-click **index.html**. Your web browser opens a cream-coloured page with a tool bar on the left and a panel on the right. That page is the board. It is a file on your own computer; nothing goes online.
+
+   <img src="docs/media/step-open.png" alt="The empty board right after opening: tools on the left, a panel with a dark button on the right" width="640">
+4. Draw something. The five basic moves are shown [just below](#basics).
+5. Click the big dark button on the right, **Copy image for agent**. A small message says "Image copied".
+6. Go to any AI chat that can look at pictures (ChatGPT, Claude, Gemini ...), click in the message box and paste: `Ctrl+V` on Windows, `Cmd+V` on a Mac. Your sketch appears as a picture. Add a sentence saying what you want and send.
+
+If your browser does not allow copying a picture, the board saves a file called `sketch.png` instead. Attach that file to the chat.
+
+### Way 2: let your coding agent open the board for you
+
+A coding agent is an AI that can work on your own computer: read and change files, run programs. Claude Code, Codex and Cursor are examples. If you already use one, this way is nicer: the agent opens the board when a picture would help, and receives your sketch by itself.
+
+1. Open your agent as you normally do.
+2. Send it this sentence, exactly:
+
+   > Please install DrawPrompt from https://github.com/LexZeon/drawprompt by following the repository's AGENTS.md.
+
+   The agent downloads DrawPrompt and installs it. It needs [Node.js](https://nodejs.org) for this, a free program that lets your computer run the small script that opens the board. If the agent says Node.js is missing, download the version marked **LTS** from nodejs.org, install it by clicking Next until it finishes, and send the sentence again.
+3. Close the agent and open it again, so it notices the new skill.
+4. Say **"Open the sketch board"**. Your browser opens the board, and the agent's question is shown at the top.
+5. Draw. When you are done, click the big dark button on the right, **Hand to agent**. A red **SENT** stamp appears.
+
+   <img src="docs/media/sent.png" alt="The board after handing over: a red SENT stamp and the words 'Handed to your agent'" width="640">
+6. Go back to your agent's chat. It already has your picture and tells you what it understood.
+
+Not sure whether Node.js is installed? Open a terminal, the window where you type commands (Windows: press the Windows key, type `PowerShell`, press Enter. Mac: press `Cmd+Space`, type `Terminal`, press Enter), type `node --version` and press Enter. If it answers with a number such as `v22.11.0` (18 or higher), you have it.
+
+<a id="basics"></a>
+### The five things you need on the board
+
+<table>
+<tr>
+<td width="55%"><img src="docs/media/step-draw.gif" alt="A wavy line is drawn on the board with the mouse"></td>
+<td><b>1. Draw a line</b><br>The pen is already picked when the board opens. Press the mouse button on the page, move, let go. A finger or a pen on a touch screen should work the same way.</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-box.gif" alt="The square tool is clicked, a box is dragged out, double-clicked, and the word Login is typed into it"></td>
+<td><b>2. Add a box and write in it</b><br>Click the square in the left bar. Drag on the page to make the box. Double-click inside it, type, then click on an empty spot.</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-map.gif" alt="The mind-map tool is clicked, a main topic is typed, then two branches are added with the keyboard"></td>
+<td><b>3. Build a mind map</b><br>Click the icon with three joined dots in the left bar. Click on the page and type the main topic. Press <kbd>Tab</kbd> to add a branch and type its name. Press <kbd>Enter</kbd> twice for another branch next to it. Press <kbd>Esc</kbd> when you are done.</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-undo.gif" alt="The undo arrow at the bottom left is clicked twice and things disappear, then the redo arrow brings them back"></td>
+<td><b>4. Made a mistake? Undo</b><br>Click the curved arrow at the bottom left, or press <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>Cmd</kbd>+<kbd>Z</kbd> on a Mac). The arrow next to it brings the thing back.</td>
+</tr>
+<tr>
+<td><img src="docs/media/step-copy.gif" alt="The dark button on the right is clicked and a message says the image was copied"></td>
+<td><b>5. Hand it over</b><br>Click the big dark button on the right. In Way 1 it says <b>Copy image for agent</b>: paste the picture into your chat. In Way 2 it says <b>Hand to agent</b>: go back to the chat.</td>
+</tr>
+</table>
+
+Nothing you draw is lost if you close the page: the board saves by itself and shows the same drawing next time. The rest of this page is the reference for people who want the details.
 
 <a id="install"></a>
 ## 🚀 Install
@@ -180,6 +245,7 @@ The script waits until you click **Hand to agent**, prints the result and exits,
 This is a first release, built with Claude and checked on one Windows 11 computer in a desktop browser.
 
 - **Tried by hand in a browser:** drawing, boxes, arrows, text, mind maps, templates, stamps and notes, options, hand-over, reload keeping your edits, the agent's map and the change list, the live board, and narrow and phone-width windows.
+- **The beginner steps above:** Way 1 was walked through in Edge on Windows, with the board opened straight from a copy of this repository on disk. For Way 2, the installer and the board were run from the command line. Not tried: Firefox and Safari opened from disk, a Mac, and a brand-new agent following the install sentence from start to finish.
 - **Not tried yet:** voice input, a real touch screen or stylus, a real tablet over `--lan`, the "open file" button, macOS and Linux.
 - **Translations:** 日本語, 한국어 and Español were translated by Claude and have not been reviewed by native speakers. Corrections are welcome.
 
