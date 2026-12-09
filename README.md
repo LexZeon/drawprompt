@@ -25,12 +25,18 @@
 - **随手画**：画笔有粗细变化，支持手写笔压感、笔尾橡皮、手掌防误触；触屏双指缩放。
 - **思维导图 / 树状图**：按 `M` 点一下建节点，`Tab` 加子项，`Enter` 加同级，自动排版。触屏上选中节点会浮出同样的按钮。
 - **带关系的连线**：从一个图形拖到另一个图形自动吸附，一点就能标上「依赖 / 调用 / 数据流 / 包含 / 然后 / 导致」。
-- **模板，让 Agent 一次听懂**：「项目简报」把目标、用户、必须有 / 以后再说 / 明确不要、长什么样、技术限制、怎样算做完都摆好，填空就行。另有加功能、修问题、系统结构、用户旅程、流程图、页面线框、时间线、两栏对比。
+- **模板，让 Agent 一次听懂**：「项目简报」把目标、用户、必须有 / 以后再说 / 明确不要、长什么样、技术限制、怎样算做完都摆好，填空就行。另有加功能、修问题、系统结构、用户旅程、流程图、页面线框、时间线、两栏对比，以及写作大纲、学习计划、行程安排。
 - **不想画也行**：右侧可以打字写说明、用缩进大纲直接生成导图（改大纲，导图跟着变）、或者点话筒说话。
 - **贴截图来标注**：粘贴或拖入图片，直接在上面圈画。
 - **图变成文字**：导图变成缩进大纲，连线变成 `A → B（关系）` 和一段 Mermaid，方框带上大致位置。面板里的「Agent 读到的」可以随时预览。
 - **Agent 先画，你来改**：Agent 可以用同一套导图和连线先把它理解的结构画出来，你只改不对的地方。
 - **用图对话**：Agent 可以把它理解的项目地图画给你看；你改名、拖动、连线、圈一下，这些改动会自动列成「用户改了什么」交回给它，原样交回就等于确认。可以在同一张图上来回多轮。
+- **盖章和留言**：选中任何东西，一点就盖上 ✓ ✕ ? ! 或「停」，也可以贴一张便签（打字或语音）。Agent 读到的是「用户否决了 X」「用户在 Y 上留言：…」。
+- **方案选择题和计划图**：Agent 把几个方案并排画出来让你圈一个，或者把打算做的步骤画出来，你划掉、调顺序、标上「先别动」。
+- **活地图**：画板可以一直开着。Agent 干活时在图上标出做完了、正在做、还没动，你盖的章和留言它不用等你交图就能读到。
+- **带你看一遍**：Agent 可以按顺序点亮节点并配一句解说，也可以把它截的图放上来让你圈。
+- **项目地图常驻**：每个项目记住自己的地图，下次打开还是你改过的那张；节点可以连到具体文件。
+- **换设备画**：加 `--lan` 后，同一网络里的平板可以用一条带密钥的链接打开画板。默认关闭。
 - **草稿不会丢**：边画边自动保存到本机 `~/.drawprompt/drafts`，关掉页面也在；发过的草稿可以再打开、修改、重新发送；删除只是移进 `.trash`。
 - **中文 / English 界面**，一键切换。
 - **零依赖、全本地**：一个 HTML 文件加一个 Node 脚本，只监听 `127.0.0.1`，不联网。
@@ -64,6 +70,8 @@ node install.mjs
 - 「打开画板」「我画给你看」：Agent 打开画板，等你画完。点 **交给 Agent**（或 `Ctrl+Enter`），它就收到了。
 - 「你先把你理解的结构画出来」：Agent 先画一版，你改完再交回去。
 - 「把项目地图画给我看」：Agent 画出它理解的项目结构，你直接在图上纠正，它读到的是你改了哪几处。
+- 「把你的计划画出来」「给我几个方案选」：你在图上划掉、盖章、圈一个。
+- 「开着画板干活」：Agent 一边做一边在地图上更新进度，你随时盖「停」或留言。
 - 「我改一下刚才那张图」：重新打开同一张草稿。
 - 「看我的草图」：读取这个项目里最近保存的一张。
 
@@ -127,6 +135,10 @@ MIT
 - Type an indented outline to generate the map, or dictate notes
 - The agent can pre-draw its understanding (`--seed`) and you correct it
 - Talk through the picture: the agent shows its project map (`--map`), you edit it, and it reads a list of exactly what you changed; repeat on the same picture with `--resume <id>`
+- Stamps (✓ ✕ ? ! Hold) and notes on anything, typed or dictated; the agent reads them as statements
+- The agent can show a plan, side-by-side options, a guided walkthrough, or a screenshot for you to circle
+- Live board (`--live`): the agent updates progress on the map while it works and reads your stamps without a full hand-over
+- Each project remembers its map; nodes can point at files; `--lan` (off by default) lets a tablet on the same network join through a secret link
 - Drafts auto-save to `~/.drawprompt/drafts`; reopen, revise and resend any time
 - 中文 / English UI, zero dependencies, local only
 

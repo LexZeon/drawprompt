@@ -164,6 +164,25 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
 
 #editor{position:fixed;z-index:5;display:none;border:0;outline:none;background:transparent;resize:none;overflow:hidden;padding:0;margin:0;font-family:var(--hand);line-height:1.3;color:var(--ink);caret-color:var(--seal);white-space:pre;user-select:text;-webkit-user-select:text}
 
+#fab{max-width:calc(100vw - 16px);flex-wrap:wrap}
+#fab .stp{min-width:32px;padding:0 7px;justify-content:center;font-size:14px;font-weight:700}
+#fab .stp.on{background:var(--ink);color:var(--paper)!important}
+#fab .sepv{width:1px;height:20px;background:var(--line);margin:0 3px;flex:none}
+#fab .ref{font:11px ui-monospace,Consolas,monospace;color:var(--ink3);padding:0 4px 0 6px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cm{display:none;z-index:8;padding:10px;width:270px}
+#cm.show{display:block}
+#cm textarea{width:100%;height:74px;resize:none;border:1px solid var(--line);border-radius:10px;background:#fdf3c4;padding:8px 10px;font:15px/1.5 var(--hand);color:var(--ink);outline:none;box-sizing:border-box}
+#cm .row,#tour .row{display:flex;gap:6px;margin-top:8px;align-items:center}
+#cm button,#tour button,#tourAgain{height:30px;padding:0 12px;border-radius:9px;font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink)}
+#cm #cmOk,#tour #tourNext{background:var(--ink);color:var(--paper);border-color:transparent}
+#cm #cmMic.rec{background:var(--seal);color:#fff;border-color:transparent}
+#tour{display:none;left:50%;bottom:128px;transform:translateX(-50%);z-index:7;padding:12px 16px;width:min(520px,88vw)}
+#tour.show{display:block}
+#tour .lab{font-size:10.5px;letter-spacing:2px;color:var(--seal);font-weight:600}
+#tour .q{font-family:var(--hand);font-size:17px;line-height:1.5;margin-top:4px;white-space:pre-wrap}
+#tour button[disabled]{opacity:.35;pointer-events:none}
+#askLegend{font-size:11px;color:var(--ink3);margin-top:5px;letter-spacing:.5px}
+#tourAgain{margin-top:6px;height:26px}
 #toast{left:50%;bottom:78px;transform:translateX(-50%) translateY(8px);padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;border-radius:12px;z-index:12;display:flex;gap:12px;align-items:center;max-width:90vw}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{color:var(--indigo);font-weight:700}
@@ -208,12 +227,14 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   <button class="pill" id="bDrafts"><svg class="i" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/></svg><span data-i="drafts"></span></button>
   <span id="saved"></span></div>
 <div id="drafts" class="ui card"></div>
-<div id="ask" class="ui card"><div class="lab" data-i="askLab"></div><div class="q" id="askq"></div></div>
+<div id="ask" class="ui card"><div class="lab" data-i="askLab"></div><div class="q" id="askq"></div><div id="askLegend" style="display:none"></div><button id="tourAgain" style="display:none" data-i="tourAgain"></button></div>
 
 <div id="dock" class="ui card"></div>
-<div id="tpl" class="ui card"><h4 data-i="tplG1"></h4><div class="tgrid" id="tgrid1"></div><h4 class="g2" data-i="tplG2"></h4><div class="tgrid" id="tgrid2"></div></div>
+<div id="tpl" class="ui card"><h4 data-i="tplG1"></h4><div class="tgrid" id="tgrid1"></div><h4 class="g2" data-i="tplG2"></h4><div class="tgrid" id="tgrid2"></div><h4 class="g2" data-i="tplG3"></h4><div class="tgrid" id="tgrid3"></div></div>
 <div id="styles" class="ui card"></div>
 <div id="fab" class="ui card"></div>
+<div id="cm" class="ui card"><textarea id="cmText" data-ph="cmPh"></textarea><div class="row"><button id="cmMic" data-i="cmMic"></button><span style="flex:1"></span><button id="cmDel" data-i="cmDel"></button><button id="cmOk" data-i="cmOk"></button></div></div>
+<div id="tour" class="ui card"><div class="lab"><span data-i="tourLab"></span> · <span id="tourN"></span></div><div class="q" id="tourSay"></div><div class="row"><button id="tourPrev" data-i="tourPrev"></button><button id="tourNext" data-i="tourNext"></button><span style="flex:1"></span><button id="tourEnd" data-i="tourEnd"></button></div></div>
 
 <div id="nav" class="ui card">
   <button class="tb" id="bUndo" data-tip="undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
@@ -307,12 +328,12 @@ zh: {
   copied:'图片已复制，粘贴到 Claude Code / Codex 对话里就行', copyFail:'浏览器不让复制图片，已改为下载', mdCopied:'文字说明已复制',
   sendFail:'没送出去：{0}。草稿没丢，可以先用「复制图片」', quota:'浏览器暂存空间满了（图片较大），草稿仍会存到磁盘',
   imgAdded:'图片已放上来，可以直接在上面圈画标注', listToMap:'已把列表变成思维导图', tplTip:'双击任意文字就能改；选中节点按 Tab 加子项',
-  tidied:'已整理', seeded:'Agent 先画了个草稿，随便改', chg:'你的改动 {0} 处，会一起告诉 Agent', chgZero:'还没改动；原样交回 = 确认这张图', mapAsk:'这是我理解的项目地图。哪里不对直接改：改名、拖动、连线、圈出来都行，改完交给我。', penSeen:'检测到手写笔：手指改为移动画布，笔来画',
+  stamps:{ ok:['✓', '没问题'], no:['✕', '不要'], q:['?', '有疑问'], bang:['!', '重要 / 优先'], stop:['停', '先别动这里'] }, fabCm:'留言', cmPh:'想对这里说什么？回车保存', cmMic:'语音', cmDel:'删掉', cmOk:'好了', openRef:'打开', tourLab:'Agent 讲解', tourPrev:'上一步', tourNext:'下一步', tourEnd:'结束', tourAgain:'再讲一遍', legend:'● 做完  ◐ 正在做  ○ 还没动  ＋ 新增  ～ 改过', modeLive:'实时连接 {0}：盖章和留言它马上能看到；改完再点按钮整张交给它', liveSay:'Agent：{0}', liveSent:'已告诉 Agent', liveSentS:'画板可以一直开着，Agent 的进度会实时出现在图上。\n你随时可以盖章、留言，或者改完再交一次。', planTitle:'计划', optTitle:'方案 {0}', tplG3:'不只写代码', tidied:'已整理', seeded:'Agent 先画了个草稿，随便改', chg:'你的改动 {0} 处，会一起告诉 Agent', chgZero:'还没改动；原样交回 = 确认这张图', mapAsk:'这是我理解的项目地图。哪里不对直接改：改名、拖动、连线、圈出来都行，改完交给我。', penSeen:'检测到手写笔：手指改为移动画布，笔来画',
   outlineApplied:'大纲已应用到画布', outlineEmpty:'大纲是空的',
   savedAt:'已自动保存 {0}', saving:'保存中…', untitled:'未命名草稿', newDraft:'＋ 新草稿', draftsHead:'我的草稿（自动保存在本机）', sentTag:'已发送', draftDeleted:'草稿已删除', nItems:'{0} 个元素',
   draftsTip:'草稿存在本机的 ~/.drawprompt/drafts，删除的会先进 .trash 文件夹。', draftsTipLocal:'草稿存在这个浏览器里。通过 Agent 打开画板时会同时存到磁盘。',
   help:[['V', '选择 / 拖动（拖空白处框选）'], ['P H', '画笔 / 荧光笔'], ['R O A', '方框 / 圆圈 / 箭头（从图形拖到图形自动连上）'], ['T M', '文字 / 思维导图节点'], ['E I', '橡皮 / 插入图片'], ['Tab Enter', '选中节点：加子项 / 加同级'], ['←↑↓→', '在导图节点之间移动'], ['双击 F2', '改文字（方框、圆圈、箭头也能写字）'], ['1–6', '换颜色（选中时直接改色）'], ['空格拖动', '平移；Ctrl+滚轮缩放；双指捏合'], ['手写笔', '有压感；笔尾橡皮可擦；手掌不会误触'], ['Ctrl ↵', '交给 Agent']], helpTitle:'快捷键与手势',
-  md:{ chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
+  md:{ chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', marksH:'## 用户的标记和留言', markLine:'- {0}：{1}', cmLine:'- {0} 留言：{1}', stName:{ ok:'没问题 / 同意', no:'不要 / 否决', q:'有疑问', bang:'重要 / 优先', stop:'先别动这里' }, agName:{ done:'已完成', doing:'进行中', todo:'未开始', new:'新增', changed:'改过' }, agOf:'[{0}]', refOf:'（文件 {0}）', stOf:'【用户：{0}】', cStamp:'- 给{0}标了「{1}」', cUnstamp:'- 取消了{0}上的「{1}」', cCm:'- 在{0}上留言：{1}', cCmDel:'- 删掉了{0}上的留言', cOrder:'- {0}下面的顺序改成了：{1}', sep:'、', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
     boxes:'## 方框 / 圆圈（位置以整张图为参照）', box:'方框', circle:'圆圈', boxLine:'- {0} {1}，在画面{2}{3}', inside:'，位于 {0} 里面', texts:'## 散落的文字标注', textLine:'- 「{0}」（画面{1}）',
     visual:'## 只能看图理解的部分', strokes:'- 手绘笔画 {0} 笔', marks:'，荧光笔 {0} 笔（通常表示强调）', images:'- 用户贴进来的图片 {0} 张（上面的圈画多半是在指具体位置）', colors:'- 用到的颜色：{0}（不同颜色可能代表不同含义）',
     foot:'文字以本文件为准；空间位置、手绘和标注请看同目录的 sketch.png。', q:'「{0}」', noText:'（无字{0}）', empty:'（空）',
@@ -327,7 +348,8 @@ zh: {
     bugO:'出了什么问题（一句话）\n  我做了什么\n    第一步\n    第二步\n  期望看到\n    应该发生什么\n  实际看到\n    实际发生了什么\n    报错文字 / 截图\n  多久出现一次\n    每次 / 偶尔\n  我的猜测\n    可能和什么有关\n  不要动\n    别顺手改的地方',
     archD:{ user:'用户', fe:'前端界面', be:'后端服务', db:'数据库', ext:'第三方服务', job:'后台任务', r1:'操作', r2:'调用', r3:'读写', r4:'调用', r5:'触发', r6:'读写' },
     journeyD:{ s:['发现', '第一次打开', '完成核心任务', '再次回来'], f:['他为什么会来？', '第一眼看到什么？', '几步能做完？', '什么让他回来？'], feel:'感觉：' },
-    mindO:'中心主题\n  分支一\n    要点\n  分支二\n  分支三\n    要点\n    要点\n  分支四', treeO:'项目\n  前端\n    页面\n    组件\n  后端\n    接口\n  数据\n    表结构',
+    write:['写作大纲', '文章 / 报告：论点、结构、素材'], study:['学习计划', '目标、阶段、每周做什么'], trip:['行程安排', '每天去哪、要订什么'],
+    writeO:'文章标题\n  写给谁看\n  一句话结论\n  第一部分\n    要点\n    例子 / 数据\n  第二部分\n    要点\n  结尾：希望读者做什么\n  语气和长度', studyO:'想学会什么\n  为什么学 / 学到什么程度\n  第一阶段：打基础\n    学什么\n    怎么检验\n  第二阶段：做东西\n    练手项目\n  每周能花的时间\n  已经会的', tripO:'去哪 · 几天\n  同行的人 / 预算\n  第 1 天\n    上午\n    下午\n    住哪\n  第 2 天\n    上午\n    下午\n  一定要去\n  不想要的', mindO:'中心主题\n  分支一\n    要点\n  分支二\n  分支三\n    要点\n    要点\n  分支四', treeO:'项目\n  前端\n    页面\n    组件\n  后端\n    接口\n  数据\n    表结构',
     flowD:['开始', '第一步', '判断？', '完成', '另一条路', '是', '否'], wireD:['顶栏：Logo / 导航 / 头像', '侧栏\n菜单', '主要内容区', '卡片 A', '卡片 B'], timeD:['第一阶段', '第二阶段', '第三阶段', '上线', '（时间）'], cmpD:['方案 A', '方案 B', '· 优点\n· 缺点\n· 成本'] }
 },
 en: {
@@ -359,12 +381,12 @@ en: {
   copied:'Image copied. Paste it into your Claude Code / Codex chat', copyFail:'Browser blocked image copy; downloaded instead', mdCopied:'Text copied',
   sendFail:'Could not send: {0}. Your draft is safe; use Copy image for now', quota:'Browser storage is full (large images); the draft is still saved to disk',
   imgAdded:'Image placed. Draw right on top of it to annotate', listToMap:'Turned your list into a mind map', tplTip:'Double-click any text to edit; select a node and press Tab for a child',
-  tidied:'Tidied', seeded:'Your agent drafted this first. Change anything', chg:'{0} edit(s) of yours will be reported to the agent', chgZero:'No edits yet. Handing it back as is = confirming it', mapAsk:'This is the project as I understand it. Fix whatever is wrong: rename, drag, connect, circle things. Hand it back when done.', penSeen:'Pen detected: finger now pans, pen draws',
+  stamps:{ ok:['✓', 'Fine'], no:['✕', 'No'], q:['?', 'Question'], bang:['!', 'Important / first'], stop:['Hold', 'Do not touch this yet'] }, fabCm:'Note', cmPh:'What do you want to say about this? Enter saves', cmMic:'Voice', cmDel:'Remove', cmOk:'Done', openRef:'Open', tourLab:'Agent walkthrough', tourPrev:'Back', tourNext:'Next', tourEnd:'Close', tourAgain:'Replay walkthrough', legend:'● done  ◐ in progress  ○ not started  ＋ new  ～ changed', modeLive:'Live with {0}: stamps and notes reach it right away; press the button to hand the whole picture over', liveSay:'Agent: {0}', liveSent:'Told the agent', liveSentS:'Keep the board open: the agent\'s progress shows up on the picture as it works.\nStamp, leave notes, or edit and hand it over again any time.', planTitle:'Plan', optTitle:'Option {0}', tplG3:'Beyond code', tidied:'Tidied', seeded:'Your agent drafted this first. Change anything', chg:'{0} edit(s) of yours will be reported to the agent', chgZero:'No edits yet. Handing it back as is = confirming it', mapAsk:'This is the project as I understand it. Fix whatever is wrong: rename, drag, connect, circle things. Hand it back when done.', penSeen:'Pen detected: finger now pans, pen draws',
   outlineApplied:'Outline applied to canvas', outlineEmpty:'Outline is empty',
   savedAt:'Auto-saved {0}', saving:'Saving…', untitled:'Untitled draft', newDraft:'+ New draft', draftsHead:'My drafts (auto-saved on this machine)', sentTag:'sent', draftDeleted:'Draft deleted', nItems:'{0} items',
   draftsTip:'Drafts live in ~/.drawprompt/drafts on this machine. Deleted ones go to a .trash folder first.', draftsTipLocal:'Drafts live in this browser. When opened by an agent they are also saved to disk.',
   help:[['V', 'Select / move (drag empty space to box-select)'], ['P H', 'Pen / highlighter'], ['R O A', 'Box / circle / arrow (drag shape to shape to connect)'], ['T M', 'Text / mind-map node'], ['E I', 'Eraser / insert image'], ['Tab Enter', 'With a node selected: add child / sibling'], ['←↑↓→', 'Move between map nodes'], ['Dbl-click F2', 'Edit text (boxes, circles, arrows take text too)'], ['1–6', 'Colour (recolours the selection)'], ['Space-drag', 'Pan; Ctrl+wheel zoom; two-finger pinch'], ['Stylus', 'Pressure, tail eraser, palm rejection'], ['Ctrl ↵', 'Hand to agent']], helpTitle:'Shortcuts & gestures',
-  md:{ chgAgent:'## What the user changed (compared with the agent\'s version)', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
+  md:{ chgAgent:'## What the user changed (compared with the agent\'s version)', marksH:'## The user\'s stamps and notes', markLine:'- {0}: {1}', cmLine:'- Note on {0}: {1}', stName:{ ok:'fine / agreed', no:'no / rejected', q:'has a question', bang:'important / do first', stop:'do not touch this yet' }, agName:{ done:'done', doing:'in progress', todo:'not started', new:'new', changed:'changed' }, agOf:'[{0}]', refOf:'(file {0})', stOf:'[user: {0}]', cStamp:'- Stamped {0} as "{1}"', cUnstamp:'- Removed "{1}" from {0}', cCm:'- Note on {0}: {1}', cCmDel:'- Removed the note on {0}', cOrder:'- Order under {0} is now: {1}', sep:', ', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
     boxes:'## Boxes / circles (position relative to the whole sketch)', box:'Box', circle:'Circle', boxLine:'- {0} {1}, at {2}{3}', inside:', inside {0}', texts:'## Loose text labels', textLine:'- "{0}" ({1})',
     visual:'## Parts you must look at the image for', strokes:'- {0} freehand strokes', marks:', {0} highlighter strokes (usually emphasis)', images:'- {0} image(s) pasted by the user (marks on top usually point at specific spots)', colors:'- Colours used: {0} (different colours may carry different meaning)',
     foot:'Treat this file as the source for text; see sketch.png in the same folder for layout, freehand and annotations.', q:'"{0}"', noText:'(unlabelled {0})', empty:'(empty)',
@@ -379,7 +401,8 @@ en: {
     bugO:'What went wrong (one line)\n  What I did\n    Step 1\n    Step 2\n  Expected\n    What should happen\n  Actual\n    What happened instead\n    Error text / screenshot\n  How often\n    Always / sometimes\n  My guess\n    Possibly related to\n  Do not touch\n    Things not to change on the way',
     archD:{ user:'User', fe:'Frontend UI', be:'Backend service', db:'Database', ext:'Third-party service', job:'Background job', r1:'uses', r2:'calls', r3:'reads/writes', r4:'calls', r5:'triggers', r6:'reads/writes' },
     journeyD:{ s:['Discover', 'First open', 'Core task done', 'Comes back'], f:['Why do they come?', 'What do they see first?', 'How many steps?', 'What brings them back?'], feel:'Feels: ' },
-    mindO:'Central topic\n  Branch one\n    Point\n  Branch two\n  Branch three\n    Point\n    Point\n  Branch four', treeO:'Project\n  Frontend\n    Pages\n    Components\n  Backend\n    API\n  Data\n    Schema',
+    write:['Writing outline', 'Article / report: point, structure, material'], study:['Study plan', 'Goal, stages, what to do each week'], trip:['Trip plan', 'Where each day, what to book'],
+    writeO:'Title\n  Who reads it\n  The one-line point\n  Part one\n    Key point\n    Example / data\n  Part two\n    Key point\n  Ending: what the reader should do\n  Tone and length', studyO:'What I want to learn\n  Why / how far\n  Stage 1: basics\n    What to study\n    How to check\n  Stage 2: build something\n    Practice project\n  Hours per week\n  What I already know', tripO:'Where · how many days\n  Who is coming / budget\n  Day 1\n    Morning\n    Afternoon\n    Where to stay\n  Day 2\n    Morning\n    Afternoon\n  Must see\n  Not wanted', mindO:'Central topic\n  Branch one\n    Point\n  Branch two\n  Branch three\n    Point\n    Point\n  Branch four', treeO:'Project\n  Frontend\n    Pages\n    Components\n  Backend\n    API\n  Data\n    Schema',
     flowD:['Start', 'Step one', 'Decision?', 'Done', 'Other path', 'yes', 'no'], wireD:['Top bar: logo / nav / avatar', 'Sidebar\nmenu', 'Main content', 'Card A', 'Card B'], timeD:['Phase 1', 'Phase 2', 'Phase 3', 'Launch', '(when)'], cmpD:['Option A', 'Option B', '· Pros\n· Cons\n· Cost'] }
 }
 };
@@ -493,7 +516,7 @@ function autoTitle() {
 function draftData() {
   const used = new Set(S.els.filter(e => e.type === 'image').map(e => e.asset)), assets = {};
   for (const k of Object.keys(S.assets)) if (used.has(k)) assets[k] = S.assets[k];
-  return { app:'drawprompt', version:1, id:D.id, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam }, base:D.base || null };
+  return { app:'drawprompt', version:1, id:D.id, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam }, base:D.base || null, tour:D.tour || null };
 }
 let saveT = 0, dirty = false, quotaWarned = false;
 function save() { dirty = true; D.updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
@@ -519,12 +542,12 @@ function newDraft() {
 }
 function resetDoc() {
   H.undo = []; H.redo = []; lastSnap = snap(); sel.clear(); editing = null; imgCache.clear(); mcache.clear();
-  $('#notes').value = S.notes; outlineDirty = false; $('#outline').value = ''; hudSig = ''; justSent = false; req();
+  $('#notes').value = S.notes; outlineDirty = false; $('#outline').value = ''; hudSig = ''; justSent = false; ucKey = null; if (tourI >= 0) tourEnd(); req();
 }
 async function openDraft(id) {
   await saveNow();
   const d = await store.get(id); if (!d) return false;
-  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true, base:d.base || null };
+  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true, base:d.base || null }; if (d.tour) D.tour = d.tour;
   S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' };
   if (d.cam) Object.assign(cam, d.cam); resetDoc(); store.lset('cur', D.id);
   if (store.server) store.api('POST', '/api/state', { current:D.id }).catch(() => {});
@@ -789,6 +812,7 @@ function drawScene(c, live, view) {
   let hasImg = false;
   for (const e of S.els) if (e.type === 'image') { hasImg = true; if (vis(e)) drawEl(c, e, live); }
   for (const e of S.els) if ((!hasImg || e.type !== 'image') && e.type !== 'image' && vis(e)) drawEl(c, e, live);
+  for (const e of S.els) if (MARKABLE.has(e.type) && vis(e)) drawMarks(c, e, live);
 }
 
 let gridKey = '', gridPat = null;
@@ -821,6 +845,7 @@ function draw() {
   if (drag && drag.mode === 'marquee') { const m = drag.box; ctx.fillStyle = 'rgba(47,93,138,.06)'; ctx.fillRect(m.x, m.y, m.w, m.h); ctx.strokeStyle = 'rgba(47,93,138,.6)'; ctx.strokeRect(m.x, m.y, m.w, m.h); }
   if (drag && drag.mode === 'arrow' && drag.hover) { const b = bounds(drag.hover), p = 7 / z; ctx.strokeStyle = 'rgba(200,68,47,.55)'; ctx.lineWidth = 2 / z; ctx.beginPath(); roundRect(ctx, b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p, 8 / z); ctx.stroke(); }
   if ((tool === 'eraser' || (drag && drag.mode === 'erase')) && hover) { ctx.strokeStyle = 'rgba(200,68,47,.5)'; ctx.lineWidth = 1.4 / z; ctx.beginPath(); ctx.arc(hover.x, hover.y, 8 / z, 0, Math.PI * 2); ctx.stroke(); }
+  if (spot) { const e = byId(spot); if (e) { const b = bounds(e), p = 10 / z; ctx.strokeStyle = 'rgba(200,68,47,.85)'; ctx.lineWidth = 2.6 / z; ctx.beginPath(); roundRect(ctx, b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p, 12 / z); ctx.stroke(); } }
   hud();
 }
 
@@ -1145,8 +1170,8 @@ function outlineText() {
 function insertTrees(trees, layout = 'right', opt = {}) {
   const c = opt.at || viewCenter(); let y = c.y; const made = [];
   for (const tr of trees) {
-    const root = newNode(null, { x:c.x - 60, y, text:tr.text, layout, color:COLORS[0] }); S.els.push(root); made.push(root);
-    const walk = (parent, list) => { for (const k of list) { const n = newNode(parent, { text:k.text }); S.els.push(n); made.push(n); walk(n, k.kids); } };
+    const root = tagged(newNode(null, { x:c.x - 60, y, text:tr.text, layout, color:COLORS[0] }), opt.tags); S.els.push(root); made.push(root);
+    const walk = (parent, list) => { for (const k of list) { const n = tagged(newNode(parent, { text:k.text }), opt.tags); S.els.push(n); made.push(n); walk(n, k.kids); } };
     walk(root, tr.kids); tidy(root);
     const b = contentBox(subtree(root)), dy = y - b.y; subtree(root).forEach(n => n.y += dy); y += b.h + 70;
   }
@@ -1220,10 +1245,12 @@ const TPL = {
     for (let i = 0; i < 4; i++) { const x = 90 + i * 200, dot = shape('ellipse', x - 9, 91, 18, 18, '', BRANCH[i]); dot.fill = 2; out.push(dot, txt(x - 40, i % 2 ? 128 : 36, m[i] + '\n' + m[4], 18, BRANCH[i])); } place(out); },
   cmp() { const m = L.T.cmpD; place([shape('rect', 0, 0, 320, 380, '', '#2f5d8a'), shape('rect', 360, 0, 320, 380, '', '#c8442f'), txt(24, 20, m[0], 26, '#2f5d8a'), txt(384, 20, m[1], 26, '#c8442f'), txt(24, 80, m[2], 19), txt(384, 80, m[2], 19)]); }
 };
-const TG1 = ['brief', 'feature', 'bug', 'arch', 'journey'], TG2 = ['mind', 'tree', 'flow', 'wire', 'time', 'cmp'];
+const TG1 = ['brief', 'feature', 'bug', 'arch', 'journey'], TG2 = ['mind', 'tree', 'flow', 'wire', 'time', 'cmp'], TG3 = ['write', 'study', 'trip'];
+SVG.write = SVG.mind; SVG.study = SVG.tree; SVG.trip = SVG.time;
+TPL.write = () => treeBelow(L.T.writeO, 'right'); TPL.study = () => treeBelow(L.T.studyO, 'down'); TPL.trip = () => treeBelow(L.T.tripO, 'right');
 function buildTpl() {
   const card = (id, rec) => `<button class="tcard ${rec ? 'rec' : ''}" data-id="${id}"><svg viewBox="0 0 ${rec ? 208 : 104} 62" preserveAspectRatio="xMidYMid meet">${SVG[id]}</svg><b>${esc(L.T[id][0])}${rec ? `<em>${t('rec')}</em>` : ''}</b><span>${esc(L.T[id][1])}</span></button>`;
-  $('#tgrid1').innerHTML = TG1.map((id, i) => card(id, i === 0)).join(''); $('#tgrid2').innerHTML = TG2.map(id => card(id)).join('');
+  $('#tgrid1').innerHTML = TG1.map((id, i) => card(id, i === 0)).join(''); $('#tgrid2').innerHTML = TG2.map(id => card(id)).join(''); $('#tgrid3').innerHTML = TG3.map(id => card(id)).join('');
 }
 $('#tpl').addEventListener('click', e => { const b = e.target.closest('.tcard'); if (!b) return; TPL[b.dataset.id](); closePopovers(); setTool('select'); hideHint(); toast(t('tplTip')); });
 
@@ -1231,41 +1258,68 @@ $('#tpl').addEventListener('click', e => { const b = e.target.closest('.tcard');
 // agent seed: the agent can pre-draw with the same building blocks
 // =====================================================================
 const findByText = s => { const k = String(s).trim().toLowerCase(); return S.els.find(e => e.type !== 'arrow' && e.type !== 'stroke' && e.type !== 'image' && (e.text || '').trim().toLowerCase() === k); };
-function applySeed(raw) {
+function applySeed(raw, opt = {}) {
   let o = raw;
   if (typeof raw === 'string') { const s = raw.trim(); if (s.startsWith('{')) { try { o = JSON.parse(s); } catch { try { o = JSON.parse(s.replace(/\r?\n/g, '\\n')); } catch { o = { mindmap:s }; } } } else o = { mindmap:s }; }
   if (!o || typeof o !== 'object') return false;
-  let any = false; const c = viewCenter(); let y = c.y;
-  if (o.mindmap) { const tr = parseOutline(o.mindmap); if (tr.length) { const made = insertTrees(tr, o.layout === 'down' ? 'down' : 'right', { raw:true, at:{ x:c.x, y } }); const b = contentBox(made); y = b.y + b.h + 110; any = true; } }
-  const flow = Array.isArray(o.flow) ? o.flow : [];
-  if (flow.length) {
-    const names = []; for (const [a, b] of flow) for (const n of [a, b]) if (n != null && !names.includes(String(n))) names.push(String(n));
-    const lvl = new Map(names.map(n => [n, 0]));
-    for (let it = 0; it < names.length; it++) for (const [a, b] of flow) { if (a == null || b == null) continue; const v = lvl.get(String(a)) + 1; if (v > lvl.get(String(b)) && v < names.length) lvl.set(String(b), v); }
-    const cols = new Map(), map = new Map();
-    for (const n of names) { const l = lvl.get(n), i = cols.get(l) || 0; cols.set(l, i + 1); const m = measure(n, 20), w = Math.max(140, m.w + 44), el = shape('rect', c.x - 300 + l * 250, y + i * 120, w, Math.max(68, m.h + 36), n, BRANCH[(l + 1) % BRANCH.length]); S.els.push(el); map.set(n, el); }
-    for (const [a, b, lab] of flow) { if (a == null || b == null) continue; S.els.push(link(map.get(String(a)), map.get(String(b)), lab || '')); }
-    any = true;
+  let any = false; const c = viewCenter(), ex = opt.quiet ? contentBox() : null; let y = ex ? ex.y + ex.h + 110 : c.y;
+  const below = made => { const b = contentBox(made); if (b) y = b.y + b.h + 110; any = true; };
+  const host = o.under ? findByText(parseTags(o.under).text) : null;
+  if (o.mindmap && host && host.type === 'node') {   // grow an existing map
+    const walk = (parent, list) => { for (const k of list) { const n = tagged(newNode(parent, { text:k.text }), true); S.els.push(n); reindex(); walk(n, k.kids); } };
+    walk(host, parseOutline(o.mindmap)); tidy(rootOf(host)); any = true;
+  } else if (o.mindmap) { const tr = parseOutline(o.mindmap); if (tr.length) below(insertTrees(tr, o.layout === 'down' ? 'down' : 'right', { raw:true, tags:true, at:{ x:c.x, y } })); }
+  if (o.plan) {   // numbered steps the user can strike out, reorder or stamp
+    const P = Array.isArray(o.plan) ? { steps:o.plan } : o.plan, steps = Array.isArray(P.steps) ? P.steps : [];
+    const kids = steps.map((s, i) => { const src = typeof s === 'string' ? { text:s } : (s || {}), p = parseTags(src.text); return { text:(p.ag ? `[${p.ag}] ` : '') + (i + 1) + '. ' + p.text + (p.ref ? ' @' + p.ref : ''), kids:(Array.isArray(src.sub) ? src.sub : []).map(x => ({ text:String(x), kids:[] })) }; });
+    if (kids.length) below(insertTrees([{ text:String(P.title || L.planTitle), kids }], 'right', { raw:true, tags:true, at:{ x:c.x, y } }));
   }
-  for (const [a, b, lab] of (Array.isArray(o.links) ? o.links : [])) { const A = findByText(a), B = findByText(b); if (A && B) { S.els.push(link(A, B, lab || '', '#c8442f')); any = true; } }
-  if (typeof o.notes === 'string' && o.notes.trim()) { S.notes = o.notes; $('#notes').value = S.notes; any = true; }
-  if (any) { sel.clear(); commit(); fitView(); }
+  if (Array.isArray(o.options) && o.options.length) {   // side-by-side choices: the user stamps one
+    let x = c.x - 320, maxH = 0; const made = [];
+    o.options.forEach((op, i) => {
+      const title = String((op && (op.title || op.name)) || fmt(L.optTitle, i + 1)), body = ((op && op.points) || []).map(p => '· ' + p).join('\n'), mb = measure(body || ' ', 17), mt = measure(title, 24);
+      const w = Math.max(280, mb.w + 52, mt.w + 52), h = Math.max(170, mb.h + 100), col = BRANCH[(i + 1) % BRANCH.length], box = shape('rect', x, y, w, h, '', col);
+      box.nm = title; box.fill = 1; made.push(box, txt(x + 26, y + 20, title, 24, col)); if (body) made.push(txt(x + 26, y + 68, body, 17));
+      x += w + 44; maxH = Math.max(maxH, h);
+    });
+    S.els.push(...made); y += maxH + 110; any = true;
+  }
+  const info = new Map(), key = v => { const p = parseTags(v), old = info.get(p.text) || {}; info.set(p.text, Object.assign(old, p.ag ? { ag:p.ag } : null, p.ref ? { ref:p.ref } : null)); return p.text; };
+  const flow = (Array.isArray(o.flow) ? o.flow : []).filter(Array.isArray).map(([a, b, l]) => [a == null ? null : key(a), b == null ? null : key(b), l]);
+  if (flow.length) {
+    const names = []; for (const [a, b] of flow) for (const n of [a, b]) if (n != null && !names.includes(n)) names.push(n);
+    const lvl = new Map(names.map(n => [n, 0]));
+    for (let it = 0; it < names.length; it++) for (const [a, b] of flow) { if (a == null || b == null) continue; const v = lvl.get(a) + 1; if (v > lvl.get(b) && v < names.length) lvl.set(b, v); }
+    const cols = new Map(), map = new Map(); let bottom = y;
+    for (const n of names) { const l = lvl.get(n), i = cols.get(l) || 0; cols.set(l, i + 1); const m = measure(n, 20), w = Math.max(140, m.w + 44), el = shape('rect', c.x - 300 + l * 250, y + i * 120, w, Math.max(68, m.h + 36), n, BRANCH[(l + 1) % BRANCH.length]); Object.assign(el, info.get(n)); S.els.push(el); map.set(n, el); bottom = Math.max(bottom, el.y + el.h); }
+    for (const [a, b, lab] of flow) { if (a == null || b == null) continue; S.els.push(link(map.get(a), map.get(b), lab || '')); }
+    y = bottom + 110; any = true;
+  }
+  reindex();
+  for (const [a, b, lab] of (Array.isArray(o.links) ? o.links : []).filter(Array.isArray)) { const A = findByText(parseTags(a).text), B = findByText(parseTags(b).text); if (A && B) { S.els.push(link(A, B, lab || '', '#c8442f')); any = true; } }
+  for (const im of (Array.isArray(o.images) ? o.images : [])) {   // screenshots the agent took, for the user to circle
+    if (!im || typeof im.src !== 'string' || !im.src.startsWith('data:image/')) continue;
+    const w = +im.w || 800, h = +im.h || 500, k = Math.min(1, 760 / Math.max(w, h)), id = uid(); S.assets[id] = im.src;
+    S.els.unshift({ id:uid(), type:'image', asset:id, x:c.x - w * k / 2, y, w:w * k, h:h * k }); y += h * k + 90; any = true;
+  }
+  if (!opt.quiet && typeof o.notes === 'string' && o.notes.trim()) { S.notes = o.notes; $('#notes').value = S.notes; any = true; }
+  reindex();
+  if (Array.isArray(o.tour)) setTour(o.tour);
+  if (any && !opt.quiet) { sel.clear(); commit(); fitView(); }
   return any;
 }
 
-// =====================================================================
-// export: PNG + agent-readable text
-// =====================================================================
 // ---------------------------------------------------------------------
 // two-way: remember what the agent drew (or last received) and report the user's edits as a message
 // ---------------------------------------------------------------------
 function makeBase(by) {
-  const items = {}, strokes = [];
+  const items = {}, strokes = []; let ord = 0;
   for (const e of S.els) {
     if (e.type === 'stroke') { strokes.push(e.id); continue; }
     const it = { k:e.type };
     if (e.type === 'arrow') { it.f = e.from || ''; it.o = e.to || ''; it.t = e.label || ''; }
-    else if (e.type !== 'image') { it.t = e.text || ''; if (e.type === 'node') it.p = e.parent || ''; }
+    else if (e.type !== 'image') { it.t = e.text || ''; if (e.type === 'node') { it.p = e.parent || ''; it.i = ord++; } }
+    if (e.st) it.s = e.st; if (e.cm) it.c = e.cm;
     items[e.id] = it;
   }
   return { by, at:Date.now(), items, strokes, notes:S.notes };
@@ -1291,6 +1345,9 @@ function diffBase() {
     if (e.type === 'node' && (e.parent || '') !== (b.p || '')) out.push(fmt(M.cMove, label(e), par(b.p), par(e.parent)));
   }
   for (const id of Object.keys(B.items)) { if (cur.has(id)) continue; const b = B.items[id]; if (b.k === 'arrow') out.push(fmt(M.cLinkDel, nm(b.f), nm(b.o), lab(b.t))); else if (b.k !== 'image') out.push(fmt(M.cDel, old(b))); }
+  { const byP = new Map(); for (const e of S.els) { if (e.type !== 'node' || !e.parent) continue; const b = B.items[e.id]; if (!b || (b.p || '') !== e.parent) continue; if (!byP.has(e.parent)) byP.set(e.parent, []); byP.get(e.parent).push(e); }
+    for (const [pid, list] of byP) { if (list.length < 2) continue; const was = list.slice().sort((a, c) => (B.items[a.id].i || 0) - (B.items[c.id].i || 0)); if (was.some((e, i) => e !== list[i])) out.push(fmt(M.cOrder, nm(pid), list.map(label).join(M.sep))); } }
+  out.push(...markDiff(B));
   if (imgs) out.push(fmt(M.cImg, imgs));
   const had = new Set(B.strokes || []), fresh = S.els.filter(e => e.type === 'stroke' && !had.has(e.id)), gone = (B.strokes || []).filter(id => !cur.has(id)).length;
   if (fresh.length) {   // say what each scribble is next to, so a circle or a cross lands on the right thing
@@ -1317,15 +1374,16 @@ async function exportCanvas(scale = 2) {
 }
 function region(e, all) { const c = center(bounds(e)), fx = (c.x - all.x) / Math.max(all.w, 1), fy = (c.y - all.y) / Math.max(all.h, 1); return L.md.reg[(fy < .33 ? 0 : fy > .66 ? 2 : 1) * 3 + (fx < .33 ? 0 : fx > .66 ? 2 : 1)]; }
 const flat = s => String(s || '').replace(/\n/g, ' / ').trim();
-function label(e) { if (!e) return null; const s = flat(e.type === 'arrow' ? e.label : e.text); return s ? fmt(L.md.q, s) : fmt(L.md.noText, L.md.kinds[e.type] || e.type); }
+function label(e) { if (!e) return null; const s = flat(e.type === 'arrow' ? e.label : (e.text || e.nm)); return s ? fmt(L.md.q, s) : fmt(L.md.noText, L.md.kinds[e.type] || e.type); }
 function toMarkdown() {
   const M = L.md, out = [], all = contentBox() || { x:0, y:0, w:1, h:1 };
   out.push(M.h, '');
   if (session.prompt) out.push(fmt(M.ask, session.prompt), '');
   const df = diffBase(); if (df) out.push(df.by === 'agent' ? M.chgAgent : M.chgSent, '', ...(df.lines.length ? [M.chgTip, '', ...df.lines] : [M.chgNone]), '');
+  const mks = S.els.filter(e => e.st || e.cm); if (mks.length) { out.push(M.marksH, ''); for (const e of mks) { if (e.st && M.stName[e.st]) out.push(fmt(M.markLine, label(e), M.stName[e.st])); if (e.cm) out.push(fmt(M.cmLine, label(e), flat(e.cm))); } out.push(''); }
   out.push(M.notes, '', S.notes.trim() || M.none);
   const roots = S.els.filter(n => n.type === 'node' && (!n.parent || !byId(n.parent)));
-  if (roots.length) { out.push('', M.tree, ''); const walk = (n, d) => { out.push('  '.repeat(d) + '- ' + (flat(n.text) || M.empty)); kids(n.id).forEach(k => walk(k, d + 1)); }; roots.forEach(r => walk(r, 0)); }
+  if (roots.length) { out.push('', M.tree, ''); const walk = (n, d) => { out.push('  '.repeat(d) + '- ' + (flat(n.text) || M.empty) + markSuffix(n)); kids(n.id).forEach(k => walk(k, d + 1)); }; roots.forEach(r => walk(r, 0)); }
   const arrows = S.els.filter(e => e.type === 'arrow');
   if (arrows.length) {
     out.push('', M.rel, '');
@@ -1342,7 +1400,7 @@ function toMarkdown() {
     out.push('', M.boxes, '');
     for (const e of boxes) { const b = bounds(e); if (b.w < 30 && !flat(e.text)) continue;
       const ins = boxes.filter(o => o !== e).filter(o => { const q = bounds(o); return b.x >= q.x && b.y >= q.y && b.x + b.w <= q.x + q.w && b.y + b.h <= q.y + q.h && flat(o.text); }).sort((a, c) => bounds(a).w - bounds(c).w)[0];
-      out.push(fmt(M.boxLine, e.type === 'rect' ? M.box : M.circle, label(e), region(e, all), ins ? fmt(M.inside, label(ins)) : '')); }
+      out.push(fmt(M.boxLine, e.type === 'rect' ? M.box : M.circle, label(e), region(e, all), ins ? fmt(M.inside, label(ins)) : '') + markSuffix(e)); }
   }
   const texts = S.els.filter(e => e.type === 'text' && e.text.trim());
   if (texts.length) { out.push('', M.texts, ''); for (const x of texts) out.push(fmt(M.textLine, flat(x.text), region(x, all))); }
@@ -1364,12 +1422,13 @@ async function submit() {
   const prevBase = D.base; let md = '';
   const btn = $('#send'); btn.classList.add('busy'); $('#sendLabel').textContent = t('sending');
   try {
-    md = toMarkdown(); D.base = makeBase('sent'); D.sentAt = Date.now(); dirty = true; await saveNow();
-    const c = await exportCanvas(2);
+    md = toMarkdown(); const c = await exportCanvas(2);   // picture and text both show the edits against the old baseline
+    D.base = makeBase('sent'); D.sentAt = Date.now(); dirty = true; await saveNow();
     const j = await store.api('POST', '/api/submit', { png:c ? c.toDataURL('image/png') : null, markdown:md, scene:draftData(), draftId:D.id, title:autoTitle() });
     if (!j.ok) throw new Error(j.error || '?');
     const agent = session.mode === 'agent';
-    $('#sentT').textContent = t(agent ? 'sentT' : 'savedT'); $('#sentS').textContent = t(agent ? 'sentS' : 'savedS'); $('#sentPath').textContent = j.dir || ''; $('#sent').classList.add('show');
+    const lv = session.mode === 'live'; if (lv) liveB = makeBase('live');
+    $('#sentT').textContent = t(agent || lv ? 'sentT' : 'savedT'); $('#sentS').textContent = t(agent ? 'sentS' : lv ? 'liveSentS' : 'savedS'); $('#sentPath').textContent = j.dir || ''; $('#sent').classList.add('show');
     if (agent) { justSent = true; store.server = false; }
     updateMode();
   } catch (err) { D.base = prevBase; hudSig = ''; save(); toast(t('sendFail', err.message)); }
@@ -1462,8 +1521,14 @@ function updateFab() {
   if (one && one.type === 'node') items.push(['child', 'child'], ['sibling', 'sib']);
   if (selHasNode()) items.push(['tidy', 'tidy']);
   items.push(['del', 'del']);
-  const sig = items.map(i => i[0]).join() + lang;
-  if (sig !== fabSig) { fabSig = sig; fab.innerHTML = items.map(([k, ic]) => `<button data-a="${k}" class="${k === 'del' ? 'del' : ''}"><svg class="i" viewBox="0 0 24 24">${ICON[ic]}</svg>${k === 'del' ? '' : L.fab[k]}</button>`).join(''); fab.classList.add('show'); }
+  const markable = [...sel].map(byId).filter(x => x && MARKABLE.has(x.type));
+  const sig = items.map(i => i[0]).join() + lang + (markable.length ? '|m' + (one ? (one.st || '') + (one.cm ? 'c' : '') + (one.ref || '') : '*') : '');
+  if (sig !== fabSig) {
+    fabSig = sig;
+    fab.innerHTML = items.map(([k, ic]) => `<button data-a="${k}" class="${k === 'del' ? 'del' : ''}"><svg class="i" viewBox="0 0 24 24">${ICON[ic]}</svg>${k === 'del' ? '' : L.fab[k]}</button>`).join('') +
+      (markable.length ? '<span class="sepv"></span>' + STAMPS.map(k => `<button class="stp ${one && one.st === k ? 'on' : ''}" data-st="${k}" title="${esc(L.stamps[k][1])}" style="color:${STAMP_COL[k]}">${L.stamps[k][0]}</button>`).join('') + (one ? `<button data-x="cm">${one.cm ? '✎ ' : ''}${L.fabCm}</button>` : '') + (one && one.ref ? `<span class="sepv"></span><span class="ref" title="${esc(one.ref)}">${esc(one.ref)}</span>${session.cwd ? `<button data-x="open">${L.openRef}</button>` : ''}` : '') : '');
+    fab.classList.add('show');
+  }
   const b = contentBox([...sel].map(byId).filter(Boolean)); if (!b) return;
   const w = fab.offsetWidth, x = clamp((b.x + b.w / 2) * cam.z + cam.x - w / 2, 70, innerWidth - w - 10);
   let y = b.y * cam.z + cam.y - fab.offsetHeight - 14; if (y < 60) y = (b.y + b.h) * cam.z + cam.y + 14;
@@ -1549,9 +1614,11 @@ function updateMode() {
   const m = $('#mode'), live = store.server && !justSent;
   if (justSent) m.innerHTML = `<span class="dot off"></span>${t('modeSent')}`;
   else if (live && session.mode === 'agent') m.innerHTML = `<span class="dot"></span>${t('modeAgent', esc(session.agent || 'Agent'))}`;
+  else if (live && session.mode === 'live') m.innerHTML = `<span class="dot"></span>${t('modeLive', esc(session.agent || 'Agent'))}`;
   else if (live && session.mode === 'serve') m.innerHTML = `<span class="dot"></span>${t('modeServe')}`;
   else m.innerHTML = `<span class="dot off"></span>${t('modeFile')}`;
-  $('#sendLabel').textContent = t(live && session.mode === 'agent' ? 'send' : live && session.mode === 'serve' ? 'sendSave' : 'sendCopy');
+  $('#sendLabel').textContent = t(live && (session.mode === 'agent' || session.mode === 'live') ? 'send' : live && session.mode === 'serve' ? 'sendSave' : 'sendCopy');
+  updateLegend();
 }
 let toastT = 0, toastFn = null;
 function toast(s, act) { const el = $('#toast'); $('#toastMsg').textContent = s; const b = $('#toastAct'); toastFn = act ? act.fn : null; b.textContent = act ? act.label : ''; b.style.display = act ? '' : 'none'; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), act ? 6000 : 2800); }
@@ -1571,6 +1638,151 @@ function setLang(code, user) {
 // =====================================================================
 // boot
 // =====================================================================
+// ---------------------------------------------------------------------
+// marks: stamps and comments from the user, state and file refs from the agent
+// ---------------------------------------------------------------------
+const STAMPS = ['ok', 'no', 'q', 'bang', 'stop'];
+const STAMP_COL = { ok:'#3d7a5a', no:'#c8442f', q:'#c98f22', bang:'#c8442f', stop:'#6b4e8c' };
+const AG_COL = { done:'#3d7a5a', doing:'#c98f22', todo:'#a59e90', new:'#3d7a5a', changed:'#2f5d8a' };
+const MARKABLE = new Set(['node', 'rect', 'ellipse', 'text', 'image']);
+function parseTags(s) {   // "[done] Login page @src/login.tsx" -> { text, ag, ref }
+  let text = String(s == null ? '' : s).trim(), ag = '', ref = '', m;
+  if ((m = text.match(/^\[(done|doing|todo|new|changed)\]\s*/i))) { ag = m[1].toLowerCase(); text = text.slice(m[0].length); }
+  if ((m = text.match(/\s@(\S+)$/))) { ref = m[1]; text = text.slice(0, m.index).trim(); }
+  return { text, ag, ref };
+}
+function tagged(n, on) { if (!on) return n; const p = parseTags(n.text); n.text = p.text; if (p.ag) n.ag = p.ag; if (p.ref) n.ref = p.ref; return n; }
+let ucKey = null, ucBase = null, ucSet = new Set();
+function userChanged() {   // ids the user added, renamed or moved since the agent's (or the last handed-over) version
+  const B = D.base; if (!B || !B.items) { ucSet.clear(); ucKey = null; return ucSet; }
+  if (ucKey === lastSnap && ucBase === B) return ucSet;
+  ucKey = lastSnap; ucBase = B; ucSet = new Set();
+  for (const e of S.els) { if (!MARKABLE.has(e.type) || e.type === 'image') continue; const b = B.items[e.id]; if (!b || flat(e.text) !== flat(b.t) || (e.type === 'node' && (e.parent || '') !== (b.p || ''))) ucSet.add(e.id); }
+  return ucSet;
+}
+function drawMarks(c, e, live) {
+  if (!e.st && !e.cm && !e.ag && !D.base) return;
+  const b = bounds(e);
+  if (e.ag === 'new' || e.ag === 'changed') { c.save(); c.setLineDash([5, 4]); c.lineWidth = 1.4; c.strokeStyle = hexA(AG_COL[e.ag], .85); c.beginPath(); roundRect(c, b.x - 6, b.y - 6, b.w + 12, b.h + 12, 10); c.stroke(); c.restore(); }
+  if (D.base && userChanged().has(e.id)) { c.save(); c.lineWidth = 6; c.strokeStyle = 'rgba(200,68,47,.17)'; c.beginPath(); roundRect(c, b.x - 4, b.y - 4, b.w + 8, b.h + 8, 10); c.stroke(); c.restore(); }
+  if (e.ag && AG_COL[e.ag]) {
+    const x = b.x - 3, y = b.y - 1, r = 6.5, col = AG_COL[e.ag], solid = e.ag === 'done' || e.ag === 'new' || e.ag === 'changed';
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = solid ? col : PAPER; c.fill(); c.lineWidth = 1.8; c.strokeStyle = col; c.stroke();
+    if (e.ag === 'doing') { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -Math.PI / 2, Math.PI / 2); c.closePath(); c.fillStyle = col; c.fill(); }
+    c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    if (e.ag === 'done') { c.moveTo(x - 3, y + .2); c.lineTo(x - .8, y + 2.5); c.lineTo(x + 3.2, y - 2.3); }
+    else if (e.ag === 'new') { c.moveTo(x - 3, y); c.lineTo(x + 3, y); c.moveTo(x, y - 3); c.lineTo(x, y + 3); }
+    else if (e.ag === 'changed') { c.moveTo(x - 3.2, y + .8); c.quadraticCurveTo(x - 1.6, y - 2.6, x, y); c.quadraticCurveTo(x + 1.6, y + 2.6, x + 3.2, y - .8); }
+    c.stroke(); c.restore();
+  }
+  if (e.st && STAMP_COL[e.st]) {
+    const col = STAMP_COL[e.st], r = 10.5; c.save(); c.translate(b.x + b.w + 2, b.y - 1); c.rotate(-.14);
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = PAPER; c.fill(); c.lineWidth = 2; c.strokeStyle = col; c.stroke();
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 2.3; c.fillStyle = col; c.beginPath();
+    if (e.st === 'ok') { c.moveTo(-4.6, .4); c.lineTo(-1.2, 3.8); c.lineTo(5, -3.6); c.stroke(); }
+    else if (e.st === 'no') { c.moveTo(-3.8, -3.8); c.lineTo(3.8, 3.8); c.moveTo(3.8, -3.8); c.lineTo(-3.8, 3.8); c.stroke(); }
+    else if (e.st === 'stop') { c.moveTo(-2.6, -4); c.lineTo(-2.6, 4); c.moveTo(2.6, -4); c.lineTo(2.6, 4); c.stroke(); }
+    else { c.font = 'bold 15px Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e.st === 'q' ? '?' : '!', 0, 1); }
+    c.restore();
+  }
+  if (e.cm) {
+    const x = b.x + b.w - 4, y = b.y + b.h - 2; c.save(); c.fillStyle = '#f3d77a'; c.strokeStyle = 'rgba(120,90,10,.55)'; c.lineWidth = 1; c.beginPath(); roundRect(c, x, y, 17, 13, 3); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x + 3.5, y + 4.6); c.lineTo(x + 13.5, y + 4.6); c.moveTo(x + 3.5, y + 8.2); c.lineTo(x + 10, y + 8.2); c.stroke();
+    if (live && sel.has(e.id) && sel.size === 1 && !cmEl) { const m = measure(e.cm, 15), w = m.w + 20, h = m.h + 14; c.fillStyle = '#f8e6a0'; c.shadowColor = 'rgba(70,50,20,.25)'; c.shadowBlur = 10; c.shadowOffsetY = 3; c.beginPath(); roundRect(c, x + 22, y - 2, w, h, 4); c.fill(); c.shadowColor = 'transparent'; drawText(c, e.cm, x + 32, y + 5, 15, '#2b2a28'); }
+    c.restore();
+  }
+}
+function setStamp(k) {
+  const list = [...sel].map(byId).filter(x => x && MARKABLE.has(x.type)); if (!list.length) return;
+  const all = list.every(x => x.st === k); for (const x of list) { if (all) delete x.st; else x.st = k; }
+  fabSig = ''; commit(); updateFab(); liveMarks();
+}
+const cm = $('#cm'), cmText = $('#cmText'); let cmEl = null, cmRec = null;
+function openCm(e) {
+  cmEl = e; cmText.value = e.cm || ''; const b = bounds(e);
+  cm.style.left = clamp((b.x + b.w) * cam.z + cam.x + 12, 10, Math.max(10, innerWidth - 290)) + 'px'; cm.style.top = clamp(b.y * cam.z + cam.y, 60, Math.max(60, innerHeight - 200)) + 'px';
+  cm.classList.add('show'); cmText.focus(); req();
+}
+function closeCm(keep) {   // true: save, false: delete the note, null: cancel
+  if (cmRec) cmRec.stop();
+  const e = cmEl && byId(cmEl.id); cmEl = null; cm.classList.remove('show');
+  if (e && keep != null) { const v = keep ? cmText.value.trim() : ''; if (v) e.cm = v; else delete e.cm; fabSig = ''; commit(); updateFab(); liveMarks(); }
+  req();
+}
+$('#cmOk').onclick = () => closeCm(true); $('#cmDel').onclick = () => closeCm(false);
+cmText.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); closeCm(true); } else if (ev.key === 'Escape') closeCm(null); });
+cv.addEventListener('pointerdown', () => { if (cmEl) closeCm(true); }, true);
+$('#cmMic').onclick = () => {   // "point and talk": dictate straight onto the thing you selected; only ever started by this tap
+  if (cmRec) { cmRec.stop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { toast(t('micNone')); return; }
+  try {
+    const r = cmRec = new SR(), base = cmText.value; r.lang = L._speech; r.continuous = false; r.interimResults = true;
+    r.onresult = ev => { let s = ''; for (let i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; cmText.value = base + s; };
+    r.onerror = ev => { if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast(t('micErr', ev.error)); };
+    r.onend = () => { cmRec = null; $('#cmMic').classList.remove('rec'); };
+    r.start(); $('#cmMic').classList.add('rec');
+  } catch (err) { cmRec = null; toast(t('micErr', err.message)); }
+};
+fab.addEventListener('click', e => {
+  const s = e.target.closest('[data-st]'), x = e.target.closest('[data-x]'), one = selOne();
+  if (s) setStamp(s.dataset.st);
+  else if (x && x.dataset.x === 'cm' && one) openCm(one);
+  else if (x && x.dataset.x === 'open' && one && one.ref && session.cwd) location.href = 'vscode://file/' + encodeURI(session.cwd.replace(/\\/g, '/').replace(/\/$/, '') + '/' + one.ref);
+});
+function markSuffix(e) { const M = L.md; return (e.ag && M.agName[e.ag] ? ' ' + fmt(M.agOf, M.agName[e.ag]) : '') + (e.ref ? ' ' + fmt(M.refOf, e.ref) : '') + (e.st && M.stName[e.st] ? ' ' + fmt(M.stOf, M.stName[e.st]) : ''); }
+function markDiff(B) {   // stamps and comments that differ from a baseline
+  const M = L.md, out = [], items = (B && B.items) || {};
+  for (const e of S.els) {
+    if (!MARKABLE.has(e.type)) continue; const b = items[e.id] || {};
+    if ((e.st || '') !== (b.s || '')) out.push(e.st ? fmt(M.cStamp, label(e), M.stName[e.st] || e.st) : fmt(M.cUnstamp, label(e), M.stName[b.s] || b.s));
+    if ((e.cm || '') !== (b.c || '')) out.push(e.cm ? fmt(M.cCm, label(e), flat(e.cm)) : fmt(M.cCmDel, label(e)));
+  }
+  return out;
+}
+// live board: marks reach the agent right away, without a full hand-over
+let liveB = null, liveT = 0;
+function liveMarks() {
+  if (session.mode !== 'live' || !store.server) return; clearTimeout(liveT);
+  liveT = setTimeout(async () => {
+    const lines = markDiff(liveB); if (!lines.length) return;
+    try { await store.api('POST', '/api/say', { lines, draftId:D.id, title:autoTitle() }); liveB = makeBase('live'); toast(t('liveSent')); } catch {}
+  }, 1200);
+}
+// ---------- guided tour / focus ----------
+let tourI = -1, spot = null, panRaf = 0;
+function panTo(e) {
+  const b = bounds(e), sx = 80 + Math.max(200, innerWidth - (panelOpen() ? 400 : 140)) / 2, sy = innerHeight / 2;
+  const x0 = cam.x, y0 = cam.y, z0 = cam.z, z1 = Math.max(cam.z, .85), x1 = sx - (b.x + b.w / 2) * z1, y1 = sy - (b.y + b.h / 2) * z1, t0 = performance.now();
+  cancelAnimationFrame(panRaf);
+  const step = now => { const k = Math.min(1, (now - t0) / 320), q = 1 - Math.pow(1 - k, 3); cam.x = x0 + (x1 - x0) * q; cam.y = y0 + (y1 - y0) * q; cam.z = z0 + (z1 - z0) * q; req(); if (k < 1) panRaf = requestAnimationFrame(step); };
+  panRaf = requestAnimationFrame(step);
+}
+function setTour(list) { D.tour = (Array.isArray(list) ? list : []).map(it => { const a = Array.isArray(it) ? it : [it && it.at, it && it.say], e = a[0] ? findByText(parseTags(a[0]).text) : null; return { id:e ? e.id : '', say:String(a[1] || '') }; }).filter(x => x.id || x.say); if (!D.tour.length) delete D.tour; }
+function tourShow(i) {
+  const T = D.tour || []; if (!T.length) return; tourI = clamp(i, 0, T.length - 1); const s = T[tourI], e = byId(s.id);
+  $('#tour').classList.add('show'); $('#tourN').textContent = (tourI + 1) + ' / ' + T.length; $('#tourSay').textContent = s.say || (e ? flat(e.text) : '');
+  $('#tourPrev').disabled = tourI === 0; $('#tourNext').disabled = tourI === T.length - 1;
+  spot = e ? e.id : null; if (e) panTo(e); req();
+}
+function tourEnd() { tourI = -1; spot = null; $('#tour').classList.remove('show'); req(); }
+$('#tourPrev').onclick = () => tourShow(tourI - 1); $('#tourNext').onclick = () => tourShow(tourI + 1); $('#tourEnd').onclick = tourEnd; $('#tourAgain').onclick = () => tourShow(0);
+function updateLegend() {
+  const ag = S.els.some(e => e.ag), tr = !!(D.tour && D.tour.length);
+  $('#askLegend').style.display = ag ? '' : 'none'; $('#askLegend').textContent = t('legend'); $('#tourAgain').style.display = tr ? '' : 'none';
+  $('#ask').style.display = session.prompt || ag || tr ? 'block' : 'none'; $('#askq').textContent = session.prompt || '';
+}
+// ---------- the agent updates a board that is already open ----------
+function applyPush(o) {
+  if (!o || typeof o !== 'object') return; let touched = false;
+  if (o.state && typeof o.state === 'object') for (const [k, v] of Object.entries(o.state)) { const e = findByText(parseTags(k).text); if (!e) continue; if (AG_COL[v]) e.ag = v; else delete e.ag; touched = true; }
+  if (o.add) { const before = new Set(S.els.map(e => e.id)); if (applySeed(o.add, { quiet:true })) { touched = true; if (D.base && D.base.items) { const nb = makeBase(D.base.by); for (const e of S.els) if (!before.has(e.id) && nb.items[e.id]) D.base.items[e.id] = nb.items[e.id]; } } }
+  if (touched) { lastSnap = snap(); ucKey = null; hudSig = ''; save(); }
+  if (typeof o.say === 'string' && o.say.trim()) { session.prompt = o.say.trim(); toast(t('liveSay', session.prompt)); }
+  updateLegend(); req();
+  if (Array.isArray(o.tour)) { setTour(o.tour); save(); updateLegend(); tourShow(0); }
+  else if (o.focus) { const e = findByText(parseTags(o.focus).text); if (e) { spot = e.id; panTo(e); setTimeout(() => { if (spot === e.id && tourI < 0) { spot = null; req(); } }, 4000); } }
+}
+
 async function boot() {
   resize();
   if (innerWidth <= 900) $('#bHide').onclick();   // small screens: canvas first, words one tap away
@@ -1579,19 +1791,19 @@ async function boot() {
   if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0) showFinger();
   await store.syncUp();
   if (!session.prompt && session.map) session.prompt = t('mapAsk');
-  if (session.prompt) { $('#ask').style.display = 'block'; $('#askq').textContent = session.prompt; }
   const list = await store.list(), cur = session.current || store.lget('cur');
   let opened = false;
-  if (session.seed) { newDraft(); opened = true; if (applySeed(session.seed)) { D.base = makeBase('agent'); hudSig = ''; save(); toast(t('seeded')); } }
+  if (session.seed) { newDraft(); opened = true; if (applySeed(session.seed)) { D.base = makeBase('agent'); hudSig = ''; save(); await saveNow(); if (store.server) store.api('POST', '/api/state', { current:D.id, seeded:true, map:!!session.map }).catch(() => {}); toast(t('seeded')); if (D.tour) setTimeout(() => tourShow(0), 600); } }
   else if (session.resume) { const id = session.resume === 'last' ? (list[0] && list[0].id) : session.resume; if (id) opened = await openDraft(id); }
   else if (cur) { const m = list.find(d => d.id === cur); if (m && !(session.mode === 'agent' && m.sentAt && session.fresh !== false)) opened = await openDraft(cur); }
   if (!opened) newDraft();
   if (S.els.length) { if (session.seed || !D.persisted) fitView(); setTool('select'); } else setTool('pen');
   if (session.focus === 'notes') setTimeout(() => notes.focus(), 100);
   updateMode(); hud();
+  if (session.mode === 'live' && store.server) { liveB = makeBase('live'); try { const es = new EventSource('/api/events'); es.onmessage = ev => { try { applyPush(JSON.parse(ev.data)); } catch (err) { console.warn(err); } }; } catch {} }
 }
 addEventListener('resize', resize);
-window.drawprompt = { get state() { return S; }, get draft() { return D; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase };
+window.drawprompt = { get state() { return S; }, get draft() { return D; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase, applyPush, setStamp, tourShow };
 boot();
 })();
 </script>

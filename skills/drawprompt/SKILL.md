@@ -1,6 +1,6 @@
 ---
 name: drawprompt
-description: Opens a local sketch board in the user's browser so they can draw, mind-map, annotate a screenshot, type or dictate what they mean, then hands you the result as a PNG plus structured text. Use it when the user says things like "let me draw it", "I'll sketch it", "open the board/canvas", "画给你看", "我画一下", "打开画板", "思维导图", "看我的草图", "项目地图", "show me the project map", when they struggle to describe a layout, structure, flow or a large project in words, or when you want to show them something as a picture (the project map, a plan, how modules connect) and let them answer by editing it instead of reading and writing long text.
+description: Opens a local sketch board in the user's browser so they can draw, mind-map, annotate a screenshot, type or dictate what they mean, then hands you the result as a PNG plus structured text. Use it when the user says things like "let me draw it", "I'll sketch it", "open the board/canvas", "画给你看", "我画一下", "打开画板", "思维导图", "看我的草图", "项目地图", "show me the project map", "show me your plan", "which option", when they struggle to describe a layout, structure, flow or a large project in words, or when you want to show them something as a picture (the project map, your plan, options to choose from, what you changed, progress on a long task) and let them answer by editing, stamping and annotating it instead of reading and writing long text.
 ---
 
 # DrawPrompt
@@ -57,29 +57,64 @@ node "<skill-dir>/scripts/drawprompt.mjs" --agent "<your name>" --ask "我理解
 
 For a large new project, seed the outline with what you know and leave obvious blanks, or just ask the user to insert the built-in **Project brief** template (goal, users, must-have / later / not, look and feel, tech limits, definition of done).
 
-## 4. Talk through the picture (project map, plans, any structure)
+## 4. Talk through the picture
 
-The board is a two-way channel. You show a picture; the user answers by editing it; their edits come back to you as a list.
+The board is a two-way channel. You show a picture; the user answers by editing it, stamping it and leaving notes; that comes back to you as text.
 
-**Show the project map.** Write the map yourself from what you know of the project: modules and what each is for, how they connect (`flow` / `links`), and optionally state as a text prefix (`✓ done`, `… in progress`, `? unsure`). Then:
+### What you can show (all are `--seed` JSON fields, combine freely)
+
+| Field | Use it for | The user answers by |
+| --- | --- | --- |
+| `mindmap` + `flow` / `links` | The project map: modules, what each is for, how they connect | Renaming, moving, adding, deleting, connecting |
+| `plan: {"title": "...", "steps": ["...", {"text": "...", "sub": ["..."]}]}` | "This is what I intend to do", before you start | Stamping steps ✕ / ! / Hold, reordering, deleting, adding |
+| `options: [{"title": "A: ...", "points": ["...", "..."]}]` | A choice between 2 to 4 approaches | Stamping one ✓ (or ✕ on the ones they reject) |
+| `tour: [["Node text", "one sentence about it"], ...]` | Walking the user through a map or a finished change, step by step | Reading; then editing as usual |
+| `--image shot.png` (CLI flag, repeatable) | A screenshot you took of the running app | Circling and writing on it |
+
+Node text can carry tags, in `mindmap`, `plan` steps and `flow` names:
+
+- Prefix `[done]` `[doing]` `[todo]` `[new]` `[changed]`: drawn as a state dot. Use `[new]` / `[changed]` to show what a piece of work touched.
+- Suffix ` @path/to/file`: ties the node to a file. The user sees the path and it comes back in the brief, so you know exactly which file they mean.
+
+Keep one picture to roughly 30 nodes. Write `--ask` in the user's language and say what you want checked.
+
+### The project map
 
 ```bash
-node "<skill-dir>/scripts/drawprompt.mjs" --agent "<your name>" --map --seed map.json --ask "<what you want checked, in the user's language>"
+node "<skill-dir>/scripts/drawprompt.mjs" --agent "<your name>" --map --seed map.json --ask "<what to check>"
 ```
 
-- `--map` without `--seed` draws a plain folder tree of the current directory (`--map <dir>`, `--depth <n>`). It is only a skeleton; prefer your own map, because folders do not say what things are for.
-- Without `--ask`, the board shows a default "this is the project as I understand it, fix whatever is wrong".
-- Keep a map to roughly 30 nodes or fewer. Split a large project into several maps rather than one wall of boxes.
+- Write the map yourself from what you know. `--map --seed` remembers it as this project's map.
+- Later, plain `--map` reopens that same map, with everything the user changed. Without a remembered map it draws a folder tree (`--map <dir>`, `--depth <n>`), which is only a skeleton: folders do not say what things are for.
+- After finishing work, show what you touched: reopen with `--live --map` and send `--update` with `"state": {"Module": "changed"}` and a `tour`.
 
-**Read the answer.** Whenever you pre-drew (`--seed` / `--map`), the brief starts with **"What the user changed"**: renamed, added, removed and moved nodes, connectors added / removed / re-pointed, and freehand marks with the item they are next to. Read that section first; it is the user's message. "No changes" means they confirmed your picture as it is. Always open the image too when freehand marks are reported (a circle, a cross and a question mark mean different things).
+### Reading the answer
 
-**Reply on the same picture.** The result prints `draft: <id>`. To continue the conversation on the picture the user just edited:
+- The brief starts with **"What the user changed"** whenever you pre-drew or the draft was handed over before: renamed / added / removed / moved items, sibling order changes, connector changes, freehand marks with the item they are next to, stamps and notes. Read it first. "No changes" means they confirmed the picture as it is.
+- Stamps mean: ✓ fine / agreed, ✕ no / rejected, ? has a question (answer it), ! important / do first, Hold = do not touch this yet. A note is free text attached to that item. Obey Hold and ✕ before anything else.
+- Changed items are tinted red in the image. Open the image when freehand marks are reported.
+- To continue on the same picture: `--resume <id> --ask "<your reply>"` (the result prints `draft: <id>`). The next brief lists only what changed since the last hand-over.
+
+### Live board: let the user watch and steer while you work
+
+For long tasks. The board stays open; you update it as you go; the user's stamps and notes reach you without a full hand-over.
 
 ```bash
-node "<skill-dir>/scripts/drawprompt.mjs" --resume <id> --ask "<your reply or next question>"
+# 1. start it in the background (it does not exit)
+node "<skill-dir>/scripts/drawprompt.mjs" --live --agent "<your name>" --map --seed map.json --ask "<one line>"
+# 2. as you work: update states, say one line, point at a node, add nodes
+node "<skill-dir>/scripts/drawprompt.mjs" --update update.json
+node "<skill-dir>/scripts/drawprompt.mjs" --say "<one line for the user>"
+# 3. when done
+node "<skill-dir>/scripts/drawprompt.mjs" --stop
 ```
 
-The next brief then lists only what changed since the last hand-over. If your understanding changed a lot, draw a fresh map with `--seed` instead.
+`update.json` (all optional): `{"state": {"Node text": "done|doing|todo|new|changed|none"}, "say": "...", "focus": "Node text", "add": {"under": "Node text", "mindmap": "[new] Child"}, "tour": [["Node text", "..."]]}`
+
+- **Every `--update` / `--say` / `--inbox` prints `DRAWPROMPT_INBOX`: what the user stamped, noted or handed over since you last looked.** Call one of them before each major step and act on it. You only learn about a "Hold" when you check, so check often.
+- Mark a node `doing` before you start on it and `done` after. That is the whole point of the live map.
+- If the inbox says the user handed the whole picture over, read it with `--latest`.
+- Run all of these from the project folder (or pass the same `--out`).
 
 ## 5. Revise and resend
 
@@ -103,3 +138,5 @@ This prints the most recent result saved for the current project (`./.drawprompt
 - `--no-open` prints the URL instead of opening a browser (remote / headless machines: forward the port, default 4747).
 - The board UI follows the browser language (中文 / English); `--lang zh|en` sets it for first-time users.
 - Voice input on the board uses the browser's built-in speech recognition and only starts when the user taps the mic. Do not ask them to enable it.
+- `--lan` lets another device on the same network (a tablet with a pen) open the board through a secret link printed on stderr. It is off by default and widens access to the user's drafts: use it only when the user asks to draw on another device, and give them the link.
+- Do not use `--image` for pictures the user has not agreed to show; a screenshot of their own running app that you took for this task is fine.
