@@ -1,0 +1,31 @@
+# Media scripts
+
+These make the pictures in the READMEs and the promo video in `docs/media/promo/`. The skill itself does not use them.
+
+Everything is recorded from the real board: a headless Edge or Chrome is driven with real mouse and keyboard events, one screenshot per step. Nothing is installed. You need Node 22 or newer and Edge or Chrome (set `BROWSER_BIN` if it is not found).
+
+```bash
+node tools/media/scenes.mjs footage en        # record the three scenes (about 1.5 GB of frames, a few minutes)
+node tools/media/scenes.mjs footage zh
+node tools/media/readme-media.mjs footage docs/media
+node tools/media/promo.mjs footage docs/media/promo
+```
+
+Delete the `footage` folder afterwards; it is not meant to be committed.
+
+| File | What it does |
+| --- | --- |
+| `cdp.mjs` | Starts the browser and sends clicks, drags and keys through its debugging port |
+| `board.mjs` | Starts a throwaway board (own drafts folder, own project folder) and finds things on the canvas |
+| `record.mjs` | Takes one screenshot per step and keeps the list of frames, captions and marks |
+| `scenes.mjs` | The three scenes: you draw, the agent draws and you stamp, a template |
+| `gif.mjs` | Writes the GIFs and the small 255-colour PNGs |
+| `compose.mjs`, `mp4.mjs` | Lays frames, captions and text cards on a canvas, encodes H.264 in the browser, writes the MP4 |
+| `promo.mjs` | The video's timeline, subtitles and thumbnail |
+| `verify.mjs`, `gifcheck.mjs`, `sps.mjs` | Open a finished MP4 or GIF in the browser's own decoder and save frames to look at |
+
+Things to know:
+
+- While recording, the demo project lives in a neutral folder (`C:/Users/Public/drawprompt-demo` on Windows), because the hand-over screen shows where the result was saved. It is removed when the scene ends.
+- The recordings play faster than they were made, and the mouse pointer is drawn by the capture script (a headless browser has none).
+- The video has no audio track.

@@ -7,9 +7,30 @@ DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打�
 
 <p align="center"><a href="#install"><b>🚀 安装</b></a> · <a href="#both-ways">🔁 用图对话</a> · <a href="#features">✨ 它能做什么</a> · <a href="#privacy">🔒 隐私</a> · <a href="#status">🧪 测过什么</a></p>
 
+<p align="center"><img src="docs/media/hero.zh.gif" alt="画板的录屏：用键盘搭出一张思维导图，两个方框用一条标着“调用”的箭头连起来，手绘圈出一项，右侧面板显示 Agent 将读到的文字，最后把草图交出去" width="860"></p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/media/draw.zh.png" alt="画板上有一张思维导图、两个用带标签箭头连起来的方框、一个手绘的圈和一句打出来的话"><br><b>导图、方框、箭头、手绘和打字，都在一块板上</b></td>
+<td width="50%" align="center"><img src="docs/media/brief.zh.png" alt="画板上的“项目说明”模板：目标、用户、必须有、以后再说、明确不做、外观和感觉、技术限制、怎样算完成"><br><b>模板问的是 Agent 需要知道的事</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/reads.zh.png" alt="右侧面板显示草图的文字版：连线、方框位置，以及需要看图的手绘笔画"><br><b>Agent 会读到什么，你自己看得到</b></td>
+<td align="center"><img src="docs/media/tour.zh.png" alt="Agent 画的项目地图，带着已完成、进行中、未开始的标记，一张讲解卡片正在说明其中一个分支"><br><b>Agent 把项目画给你，再带你看一遍</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/stamp.zh.gif" alt="录屏：用户在 Agent 的地图上盖了问号、叉和感叹号，给一个节点贴了便签，并在方案 B 上打了勾"><br><b>盖章就是回答，也可以贴一张便签</b></td>
+<td align="center"><img src="docs/media/changed.zh.png" alt="面板列出用户改了什么：三个印章、一条留言和选中的方案"><br><b>Agent 读到的正是你改了什么</b></td>
+</tr>
+</table>
+
+<p align="center"><sub>以上是真实画板的录屏和截图，由脚本发出鼠标和键盘操作，播放时加了速。脚本在 <a href="tools/media">tools/media</a>。</sub></p>
+
+交到 Agent 手里的是这样一张图：
+
 <p align="center"><img src="docs/demo.png" alt="DrawPrompt 导出的草图：一张思维导图、三个连起来的方框、手写字和一条荧光笔标注" width="720"></p>
 
-这张图交到 Agent 手里时，同时带着这样的文字（节选自 [docs/demo-brief.md](docs/demo-brief.md)，示例是英文界面下导出的）：
+同时带着这样的文字（节选自 [docs/demo-brief.md](docs/demo-brief.md)，示例是英文界面下导出的）：
 
 ```markdown
 ## Mind map / tree

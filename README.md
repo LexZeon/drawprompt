@@ -7,9 +7,30 @@ DrawPrompt is a skill for coding agents. It opens a sketch board in your browser
 
 <p align="center"><a href="#install"><b>🚀 Install</b></a> · <a href="#both-ways">🔁 Talk through the picture</a> · <a href="#features">✨ What it can do</a> · <a href="#privacy">🔒 Privacy</a> · <a href="#status">🧪 What has been tested</a></p>
 
+<p align="center"><img src="docs/media/hero.gif" alt="A recording of the board: a mind map is built with the keyboard, two boxes are joined by an arrow labelled 'calls', one item is circled by hand, the panel shows the text the agent will read, and the sketch is handed over" width="860"></p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/media/draw.png" alt="The board with a mind map, two boxes joined by a labelled arrow, a hand-drawn circle and a typed note"><br><b>Mind map, boxes, arrows, freehand and typed notes on one board</b></td>
+<td width="50%" align="center"><img src="docs/media/brief.png" alt="The Project brief template on the board: goal, users, must-have, later, explicitly not, look and feel, tech limits, definition of done"><br><b>Templates that ask what an agent needs to know</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/reads.png" alt="The right-hand panel showing the text version of the sketch: connectors, box positions and a note about freehand strokes"><br><b>You can see the text your agent will read</b></td>
+<td align="center"><img src="docs/media/tour.png" alt="A project map drawn by the agent with done, in-progress and not-started marks, and a walkthrough card explaining one branch"><br><b>The agent draws your project and walks you through it</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/stamp.gif" alt="A recording: the user stamps a question mark, a cross and an exclamation mark on nodes of the agent's map, sticks a note on one, and ticks option B"><br><b>Answer by stamping, or stick a note on it</b></td>
+<td align="center"><img src="docs/media/changed.png" alt="The panel listing what the user changed: three stamps, one note and the chosen option"><br><b>The agent reads exactly what you changed</b></td>
+</tr>
+</table>
+
+<p align="center"><sub>These are recordings and screenshots of the real board, driven by scripted mouse and keyboard input and sped up. The scripts are in <a href="tools/media">tools/media</a>.</sub></p>
+
+What the agent receives is a picture like this one:
+
 <p align="center"><img src="docs/demo.png" alt="A sketch exported by DrawPrompt: a mind map, three connected boxes, handwriting and a highlighted note" width="720"></p>
 
-The agent gets that picture together with text like this (from [docs/demo-brief.md](docs/demo-brief.md)):
+together with text like this (from [docs/demo-brief.md](docs/demo-brief.md)):
 
 ```markdown
 ## Mind map / tree
