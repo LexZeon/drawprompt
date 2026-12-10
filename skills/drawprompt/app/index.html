@@ -216,6 +216,14 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
 #tour .q{font-family:var(--hand);font-size:17px;line-height:1.5;margin-top:4px;white-space:pre-wrap}
 #tour button[disabled]{opacity:.35;pointer-events:none}
 #askLegend{font-size:11px;color:var(--ink3);margin-top:5px;letter-spacing:.5px}
+#reply{display:none;gap:6px;align-items:center;margin-top:8px;min-width:min(360px,70vw)}
+#reply.show{display:flex}
+#reply input{flex:1;min-width:0;height:30px;border:1px solid var(--line);border-radius:15px;padding:0 12px;background:rgba(255,255,255,.55);font:13px var(--ui);color:var(--ink);outline:none}
+#reply input:focus{border-color:var(--ink2);background:#fffdf8}
+#reply button{flex:none;height:30px;border-radius:15px;padding:0 11px;font:12.5px var(--ui);white-space:nowrap;border:1px solid var(--line);background:rgba(255,255,255,.45);color:var(--ink2)}
+#reply button:hover{color:var(--ink);background:rgba(255,255,255,.85)}
+#reply #replyStop{color:var(--seal);border-color:rgba(200,68,47,.32)}
+#reply #replyStop:hover{background:rgba(200,68,47,.08);color:var(--seal)}
 #tourAgain{margin-top:6px;height:26px}
 #langs{display:none;z-index:9;padding:6px;min-width:150px}
 #langs.show{display:block}
@@ -270,7 +278,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   <span id="saved"></span></div>
 <div id="drafts" class="ui card"></div>
 <div id="crumbs" class="ui card"></div>
-<div id="ask" class="ui card"><div class="lab" data-i="askLab"></div><div class="q" id="askq"></div><div id="askLegend" style="display:none"></div><button id="tourAgain" style="display:none" data-i="tourAgain"></button></div>
+<div id="ask" class="ui card"><div class="lab" data-i="askLab"></div><div class="q" id="askq"></div><div id="askLegend" style="display:none"></div><button id="tourAgain" style="display:none" data-i="tourAgain"></button><div id="reply"><input id="replyIn" maxlength="500" autocomplete="off" enterkeyhint="send"><button id="replyGo">↵</button><button id="replyStop"></button></div></div>
 
 <div id="dock" class="ui card"></div>
 <div id="tpl" class="ui card"><h4 data-i="tplG1"></h4><div class="tgrid" id="tgrid1"></div><h4 class="g2" data-i="tplG2"></h4><div class="tgrid" id="tgrid2"></div><h4 class="g2" data-i="tplG3"></h4><div class="tgrid" id="tgrid3"></div></div>
@@ -324,7 +332,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
 <div id="toast" class="ui card"><span id="toastMsg"></span><button id="toastAct"></button></div>
 <div id="tipbox"></div>
 <div id="langs" class="ui card"></div>
-<div id="sent"><div class="wrap"><div class="stamp" data-i="stamp"></div><div class="t" id="sentT"></div><div class="s" id="sentS"></div><div class="p" id="sentPath"></div><button class="ghost" id="bKeep" data-i="keepEditing"></button></div></div>
+<div id="sent"><div class="wrap"><div class="stamp" data-i="stamp"></div><div class="t" id="sentT"></div><div class="s" id="sentS"></div><div class="p" id="sentPath"></div><button class="ghost" id="bKeep" data-i="keepEditing"></button> <button class="ghost strong" id="bBackMap" style="display:none"></button></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 
 <script>
@@ -377,7 +385,7 @@ zh: {
   savedAt:'已自动保存 {0}', saving:'保存中…', untitled:'未命名草稿', newDraft:'＋ 新草稿', draftsHead:'我的草稿（自动保存在本机）', sentTag:'已发送', draftDeleted:'草稿已删除', nItems:'{0} 个元素',
   draftsTip:'草稿存在本机的 ~/.drawprompt/drafts，删除的会先进 .trash 文件夹。', draftsTipLocal:'草稿存在这个浏览器里。通过 Agent 打开画板时会同时存到磁盘。',
   help:[['Ctrl+Z Ctrl+Shift+Z', '撤销 / 重做'], ['Alt+↑ Alt+↓', '回到上一层地图 / 进入选中节点的子地图'], ['V', '选择 / 拖动（拖空白处框选）'], ['P H', '画笔 / 荧光笔'], ['R O A', '方框 / 圆圈 / 箭头（从图形拖到图形自动连上）'], ['T M', '文字 / 思维导图节点'], ['E I', '橡皮 / 插入图片'], ['Tab Enter', '选中节点：加子项 / 加同级'], ['←↑↓→', '在导图节点之间移动'], ['双击 F2', '改文字（方框、圆圈、箭头也能写字）'], ['1–6', '换颜色（选中时直接改色）'], ['空格拖动', '平移；Ctrl+滚轮缩放；双指捏合'], ['手写笔', '有压感；笔尾橡皮可擦；手掌不会误触'], ['Ctrl ↵', '交给 Agent']], helpTitle:'快捷键与手势',
-  mapsDrafts:'地图 · 草稿', mapsHead:'项目地图', vizOn:'实时地图已开：Agent 一边干活一边更新这些地图', vizOff:'实时地图已关：Agent 只在问你问题时才打开画板', mapHome:'项目地图', tipUpKey:'回到上一层地图（Alt+↑）', mapNew:'有更新', mapsFresh:'Agent 改了别的地图', mapChanged:'Agent 更新了地图「{0}」', mapOpen:'打开', subAdded:'Agent 加了一张子地图：{0}。点那个节点上的蓝色 ↳ 进去', tipSub:'节点上有蓝色 ↳，表示里面还有一张更细的地图，点它进去', tipUp:'你在子地图里。左上角的深色按钮回到上一层（Alt+↑）', subWanted:'这里还没画。已经告诉 Agent 你想看这部分，你也可以自己先画', subMade:'新的子地图。上一层的那个节点现在会打开它', subName:'先给节点起个名字', subOffline:'子地图要在 Agent 打开画板时才能进入', mapRemoved:'已从地图列表移除（画的内容还在草稿里）', askOpened:'Agent 打开了这一页。左上角一点就回到你的地图', liveShared:'Agent 看得到 · {0}',
+  mapsDrafts:'地图 · 草稿', pageChanged:'Agent 更新了另一页草图', addedOff:'Agent 加了 {0} 处在你画面外的内容', replyPh:'回 Agent 一句', stopBtn:'⏸ 停一下', stopTip:'让 Agent 先停手，问清楚再继续', replySent:'已发给 Agent，它下一步就会看到', stopSent:'已请 Agent 停一下。它在两步之间才会看到', tipLive:'这块画板会一直开着：Agent 边干活边更新地图，你随时可以加东西，或在顶部回它一句。不想要可以在「地图 · 草稿」里关掉', mapsHead:'项目地图', vizOn:'实时地图已开：Agent 一边干活一边更新这些地图', vizOff:'实时地图已关：Agent 只在问你问题时才打开画板', mapHome:'项目地图', tipUpKey:'回到上一层地图（Alt+↑）', mapNew:'有更新', mapsFresh:'Agent 改了别的地图', mapChanged:'Agent 更新了地图「{0}」', mapOpen:'打开', subAdded:'Agent 加了一张子地图：{0}。点那个节点上的蓝色 ↳ 进去', tipSub:'节点上有蓝色 ↳，表示里面还有一张更细的地图，点它进去', tipUp:'你在子地图里。左上角的深色按钮回到上一层（Alt+↑）', subWanted:'这里还没画。已经告诉 Agent 你想看这部分，你也可以自己先画', subMade:'新的子地图。上一层的那个节点现在会打开它', subName:'先给节点起个名字', subOffline:'子地图要在 Agent 打开画板时才能进入', mapRemoved:'已从地图列表移除（画的内容还在草稿里）', askOpened:'Agent 打开了这一页。左上角一点就回到你的地图', liveShared:'Agent 看得到 · {0}',
   md:{ mapLine:'地图：{0}', mapHome:'主地图（项目地图）', subOf:'（可点开地图「{0}」）', liveNotes:'- 文字说明现在是：{0}', chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', marksH:'## 用户的标记和留言', markLine:'- {0}：{1}', cmLine:'- {0} 留言：{1}', stName:{ ok:'没问题 / 同意', no:'不要 / 否决', q:'有疑问', bang:'重要 / 优先', stop:'先别动这里' }, agName:{ done:'已完成', doing:'进行中', todo:'未开始', new:'新增', changed:'改过' }, agOf:'[{0}]', refOf:'（文件 {0}）', stOf:'【用户：{0}】', cStamp:'- 给{0}标了「{1}」', cUnstamp:'- 取消了{0}上的「{1}」', cCm:'- 在{0}上留言：{1}', cCmDel:'- 删掉了{0}上的留言', cOrder:'- {0}下面的顺序改成了：{1}', sep:'、', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
     boxes:'## 方框 / 圆圈（位置以整张图为参照）', box:'方框', circle:'圆圈', boxLine:'- {0} {1}，在画面{2}{3}', inside:'，位于 {0} 里面', texts:'## 散落的文字标注', textLine:'- 「{0}」（画面{1}）',
     visual:'## 只能看图理解的部分', strokes:'- 手绘笔画 {0} 笔', marks:'，荧光笔 {0} 笔（通常表示强调）', images:'- 用户贴进来的图片 {0} 张（上面的圈画多半是在指具体位置）', colors:'- 用到的颜色：{0}（不同颜色可能代表不同含义）',
@@ -431,7 +439,7 @@ en: {
   savedAt:'Auto-saved {0}', saving:'Saving…', untitled:'Untitled draft', newDraft:'+ New draft', draftsHead:'My drafts (auto-saved on this machine)', sentTag:'sent', draftDeleted:'Draft deleted', nItems:'{0} items',
   draftsTip:'Drafts live in ~/.drawprompt/drafts on this machine. Deleted ones go to a .trash folder first.', draftsTipLocal:'Drafts live in this browser. When opened by an agent they are also saved to disk.',
   help:[['Ctrl+Z Ctrl+Shift+Z', 'Undo / redo'], ['Alt+↑ Alt+↓', 'Back to the map above / open the selected node\'s map'], ['V', 'Select / move (drag empty space to box-select)'], ['P H', 'Pen / highlighter'], ['R O A', 'Box / circle / arrow (drag shape to shape to connect)'], ['T M', 'Text / mind-map node'], ['E I', 'Eraser / insert image'], ['Tab Enter', 'With a node selected: add child / sibling'], ['←↑↓→', 'Move between map nodes'], ['Dbl-click F2', 'Edit text (boxes, circles, arrows take text too)'], ['1–6', 'Colour (recolours the selection)'], ['Space-drag', 'Pan; Ctrl+wheel zoom; two-finger pinch'], ['Stylus', 'Pressure, tail eraser, palm rejection'], ['Ctrl ↵', 'Hand to agent']], helpTitle:'Shortcuts & gestures',
-  mapsDrafts:'Maps · Drafts', mapsHead:'Project maps', vizOn:'Live map is on: your agent keeps these maps current while it works', vizOff:'Live map is off: your agent only opens the board when it asks you something', mapHome:'Project map', tipUpKey:'Back to the map above (Alt+↑)', mapNew:'updated', mapsFresh:'Your agent changed another map', mapChanged:'Agent updated the map "{0}"', mapOpen:'Open', subAdded:'Agent added a deeper map: {0}. Click the blue ↳ on that node', tipSub:'A blue ↳ on a node means there is a deeper map inside. Click it to go in', tipUp:'You are inside a deeper map. The dark button at the top left goes back up (Alt+↑)', subWanted:'Nothing drawn here yet. Your agent has been told you want this part; you can also start it yourself', subMade:'New deeper map. Its node on the map above now opens it', subName:'Give the node a name first', subOffline:'Deeper maps open when the board is started by your agent', mapRemoved:'Removed from the map list (the drawing is kept in your drafts)', askOpened:'Your agent opened this page. Your map is one click back, top left', liveShared:'Agent can see this · {0}',
+  mapsDrafts:'Maps · Drafts', pageChanged:'Your agent updated another page', addedOff:'Your agent added {0} item(s) outside your view', replyPh:'Reply to your agent', stopBtn:'⏸ Pause', stopTip:'Ask the agent to stop and check with you before going on', replySent:'Sent. Your agent sees it at its next step', stopSent:'Asked the agent to pause. It sees this between two steps', tipLive:'This board stays open: your agent keeps the map current while it works. Add to it any time, or reply in a line at the top. You can switch this off under Maps · Drafts', mapsHead:'Project maps', vizOn:'Live map is on: your agent keeps these maps current while it works', vizOff:'Live map is off: your agent only opens the board when it asks you something', mapHome:'Project map', tipUpKey:'Back to the map above (Alt+↑)', mapNew:'updated', mapsFresh:'Your agent changed another map', mapChanged:'Agent updated the map "{0}"', mapOpen:'Open', subAdded:'Agent added a deeper map: {0}. Click the blue ↳ on that node', tipSub:'A blue ↳ on a node means there is a deeper map inside. Click it to go in', tipUp:'You are inside a deeper map. The dark button at the top left goes back up (Alt+↑)', subWanted:'Nothing drawn here yet. Your agent has been told you want this part; you can also start it yourself', subMade:'New deeper map. Its node on the map above now opens it', subName:'Give the node a name first', subOffline:'Deeper maps open when the board is started by your agent', mapRemoved:'Removed from the map list (the drawing is kept in your drafts)', askOpened:'Your agent opened this page. Your map is one click back, top left', liveShared:'Agent can see this · {0}',
   md:{ mapLine:'Map: {0}', mapHome:'home (the project map)', subOf:'(opens map "{0}")', liveNotes:'- Notes now read: {0}', chgAgent:'## What the user changed (compared with the agent\'s version)', marksH:'## The user\'s stamps and notes', markLine:'- {0}: {1}', cmLine:'- Note on {0}: {1}', stName:{ ok:'fine / agreed', no:'no / rejected', q:'has a question', bang:'important / do first', stop:'do not touch this yet' }, agName:{ done:'done', doing:'in progress', todo:'not started', new:'new', changed:'changed' }, agOf:'[{0}]', refOf:'(file {0})', stOf:'[user: {0}]', cStamp:'- Stamped {0} as "{1}"', cUnstamp:'- Removed "{1}" from {0}', cCm:'- Note on {0}: {1}', cCmDel:'- Removed the note on {0}', cOrder:'- Order under {0} is now: {1}', sep:', ', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
     boxes:'## Boxes / circles (position relative to the whole sketch)', box:'Box', circle:'Circle', boxLine:'- {0} {1}, at {2}{3}', inside:', inside {0}', texts:'## Loose text labels', textLine:'- "{0}" ({1})',
     visual:'## Parts you must look at the image for', strokes:'- {0} freehand strokes', marks:', {0} highlighter strokes (usually emphasis)', images:'- {0} image(s) pasted by the user (marks on top usually point at specific spots)', colors:'- Colours used: {0} (different colours may carry different meaning)',
@@ -489,7 +497,7 @@ ja: {
   savedAt:'自動保存 {0}', saving:'保存中…', untitled:'無題の下書き', newDraft:'＋ 新しい下書き', draftsHead:'下書き（この PC に自動保存）', sentTag:'送信済み', draftDeleted:'下書きを削除しました', nItems:'{0} 個',
   draftsTip:'下書きはこの PC の ~/.drawprompt/drafts にあります。削除したものはまず .trash に入ります。', draftsTipLocal:'下書きはこのブラウザ内にあります。Agent 経由で開くとディスクにも保存されます。',
   help:[['Ctrl+Z Ctrl+Shift+Z', '元に戻す / やり直す'], ['Alt+↑ Alt+↓', '上の階層のマップへ / 選択ノードのマップを開く'], ['V', '選択 / 移動（空白をドラッグで範囲選択）'], ['P H', 'ペン / 蛍光ペン'], ['R O A', '四角 / 丸 / 矢印（図形から図形へドラッグで接続）'], ['T M', 'テキスト / マップのノード'], ['E I', '消しゴム / 画像挿入'], ['Tab Enter', 'ノード選択中：子 / 兄弟を追加'], ['←↑↓→', 'ノード間を移動'], ['ダブルクリック F2', '文字を編集（四角、丸、矢印にも書けます）'], ['1–6', '色（選択中はその色に変更）'], ['Space+ドラッグ', '移動。Ctrl+ホイールで拡大縮小、2 本指ピンチ'], ['ペン', '筆圧、テール消しゴム、手のひら誤タッチ防止'], ['Ctrl ↵', 'Agent に渡す']], helpTitle:'ショートカットとジェスチャー',
-  mapsDrafts:'マップ · 下書き', mapsHead:'プロジェクトのマップ', vizOn:'ライブマップ オン：Agent が作業しながらこれらのマップを更新します', vizOff:'ライブマップ オフ：Agent は質問があるときだけボードを開きます', mapHome:'プロジェクトマップ', tipUpKey:'上の階層のマップへ戻る（Alt+↑）', mapNew:'更新あり', mapsFresh:'Agent が別のマップを更新しました', mapChanged:'Agent がマップ「{0}」を更新しました', mapOpen:'開く', subAdded:'Agent が詳細マップを追加しました：{0}。そのノードの青い ↳ をクリック', tipSub:'ノードの青い ↳ は、中に詳しいマップがある印です。クリックで入れます', tipUp:'詳細マップの中にいます。左上の濃いボタンで上の階層へ戻れます（Alt+↑）', subWanted:'ここはまだ描かれていません。見たいことは Agent に伝えました。自分で描き始めてもOK', subMade:'新しい詳細マップです。上の階層のノードから開けます', subName:'先にノードに名前を付けてください', subOffline:'詳細マップは Agent がボードを開いたときに使えます', mapRemoved:'マップ一覧から外しました（絵は下書きに残っています）', askOpened:'Agent がこのページを開きました。左上から元のマップへ戻れます', liveShared:'Agent に見えています · {0}',
+  mapsDrafts:'マップ · 下書き', pageChanged:'Agent が別のページを更新しました', addedOff:'Agent が画面の外に {0} 件追加しました', replyPh:'Agent に一言', stopBtn:'⏸ 待って', stopTip:'Agent に手を止めて確認してもらう', replySent:'送信しました。Agent は次のステップで読みます', stopSent:'Agent に一時停止を頼みました。次のステップの前に読みます', tipLive:'このボードは開いたままです。Agent が作業しながらマップを更新します。いつでも書き足したり、上の欄で一言返したりできます。「マップ · 下書き」でオフにできます', mapsHead:'プロジェクトのマップ', vizOn:'ライブマップ オン：Agent が作業しながらこれらのマップを更新します', vizOff:'ライブマップ オフ：Agent は質問があるときだけボードを開きます', mapHome:'プロジェクトマップ', tipUpKey:'上の階層のマップへ戻る（Alt+↑）', mapNew:'更新あり', mapsFresh:'Agent が別のマップを更新しました', mapChanged:'Agent がマップ「{0}」を更新しました', mapOpen:'開く', subAdded:'Agent が詳細マップを追加しました：{0}。そのノードの青い ↳ をクリック', tipSub:'ノードの青い ↳ は、中に詳しいマップがある印です。クリックで入れます', tipUp:'詳細マップの中にいます。左上の濃いボタンで上の階層へ戻れます（Alt+↑）', subWanted:'ここはまだ描かれていません。見たいことは Agent に伝えました。自分で描き始めてもOK', subMade:'新しい詳細マップです。上の階層のノードから開けます', subName:'先にノードに名前を付けてください', subOffline:'詳細マップは Agent がボードを開いたときに使えます', mapRemoved:'マップ一覧から外しました（絵は下書きに残っています）', askOpened:'Agent がこのページを開きました。左上から元のマップへ戻れます', liveShared:'Agent に見えています · {0}',
   md:{ mapLine:'マップ：{0}', mapHome:'ホーム（プロジェクトマップ）', subOf:'（マップ「{0}」を開く）', liveNotes:'- メモ欄の現在の内容：{0}', chgAgent:'## ユーザーが変えたこと（Agent が描いた版との比較）', chgSent:'## ユーザーが変えたこと（前回渡した版との比較）', chgNone:'変更なし：ユーザーはこの絵をそのまま承認しました。', chgTip:'これらの変更がユーザーの言いたいことです。最初に読んでください。',
     marksH:'## ユーザーのスタンプとメモ', markLine:'- {0}：{1}', cmLine:'- {0} へのメモ：{1}', stName:{ ok:'問題なし / 同意', no:'いらない / 却下', q:'質問あり', bang:'重要 / 先にやる', stop:'まだ触らないで' }, agName:{ done:'完了', doing:'作業中', todo:'未着手', new:'新規', changed:'変更' }, agOf:'[{0}]', refOf:'（ファイル {0}）', stOf:'【ユーザー：{0}】',
     cStamp:'- {0} に「{1}」のスタンプ', cUnstamp:'- {0} の「{1}」を取り消し', cCm:'- {0} にメモ：{1}', cCmDel:'- {0} のメモを削除', cOrder:'- {0} の下の順番を変更：{1}', sep:'、',
@@ -552,7 +560,7 @@ ko: {
   savedAt:'자동 저장 {0}', saving:'저장 중…', untitled:'제목 없는 초안', newDraft:'＋ 새 초안', draftsHead:'내 초안 (이 PC에 자동 저장)', sentTag:'전달됨', draftDeleted:'초안을 삭제했습니다', nItems:'{0}개',
   draftsTip:'초안은 이 PC의 ~/.drawprompt/drafts에 있습니다. 삭제하면 먼저 .trash로 갑니다.', draftsTipLocal:'초안은 이 브라우저에 있습니다. Agent가 열면 디스크에도 저장됩니다.',
   help:[['Ctrl+Z Ctrl+Shift+Z', '실행 취소 / 다시 실행'], ['Alt+↑ Alt+↓', '위 단계 지도로 / 선택한 노드의 지도 열기'], ['V', '선택 / 이동 (빈 곳 드래그로 범위 선택)'], ['P H', '펜 / 형광펜'], ['R O A', '상자 / 원 / 화살표 (도형에서 도형으로 끌면 연결)'], ['T M', '텍스트 / 마인드맵 노드'], ['E I', '지우개 / 이미지 넣기'], ['Tab Enter', '노드 선택 중: 하위 / 같은 단계 추가'], ['←↑↓→', '노드 사이 이동'], ['더블클릭 F2', '글자 수정 (상자, 원, 화살표에도 쓸 수 있음)'], ['1–6', '색 (선택한 것의 색도 바뀜)'], ['Space+드래그', '이동. Ctrl+휠 확대/축소, 두 손가락 핀치'], ['펜', '필압, 뒤쪽 지우개, 손바닥 오입력 방지'], ['Ctrl ↵', 'Agent에게 넘기기']], helpTitle:'단축키와 제스처',
-  mapsDrafts:'지도 · 초안', mapsHead:'프로젝트 지도', vizOn:'실시간 지도 켜짐: Agent가 작업하면서 이 지도들을 계속 갱신합니다', vizOff:'실시간 지도 꺼짐: Agent는 질문이 있을 때만 보드를 엽니다', mapHome:'프로젝트 지도', tipUpKey:'위 단계 지도로 돌아가기 (Alt+↑)', mapNew:'업데이트됨', mapsFresh:'Agent가 다른 지도를 바꿨습니다', mapChanged:'Agent가 지도 "{0}"을(를) 업데이트했습니다', mapOpen:'열기', subAdded:'Agent가 세부 지도를 추가했습니다: {0}. 그 노드의 파란 ↳ 를 클릭하세요', tipSub:'노드의 파란 ↳ 는 안에 더 자세한 지도가 있다는 뜻입니다. 클릭하면 들어갑니다', tipUp:'세부 지도 안에 있습니다. 왼쪽 위의 진한 버튼으로 위 단계로 돌아갑니다 (Alt+↑)', subWanted:'아직 그려진 것이 없습니다. 이 부분을 보고 싶다고 Agent에게 알렸습니다. 직접 시작해도 됩니다', subMade:'새 세부 지도입니다. 위 지도의 그 노드에서 열 수 있습니다', subName:'먼저 노드에 이름을 붙이세요', subOffline:'세부 지도는 Agent가 보드를 열었을 때 사용할 수 있습니다', mapRemoved:'지도 목록에서 뺐습니다 (그림은 초안에 남아 있습니다)', askOpened:'Agent가 이 페이지를 열었습니다. 왼쪽 위에서 원래 지도로 돌아갈 수 있습니다', liveShared:'Agent가 볼 수 있음 · {0}',
+  mapsDrafts:'지도 · 초안', pageChanged:'Agent가 다른 페이지를 업데이트했습니다', addedOff:'Agent가 화면 밖에 {0}개를 추가했습니다', replyPh:'Agent에게 한마디', stopBtn:'⏸ 잠깐', stopTip:'Agent에게 멈추고 먼저 물어보라고 하기', replySent:'보냈습니다. Agent가 다음 단계에서 읽습니다', stopSent:'Agent에게 잠시 멈추라고 했습니다. 다음 단계 전에 읽습니다', tipLive:'이 보드는 계속 열려 있습니다. Agent가 작업하면서 지도를 갱신합니다. 언제든 추가하거나 위쪽 칸에서 한마디 답할 수 있습니다. "지도 · 초안"에서 끌 수 있습니다', mapsHead:'프로젝트 지도', vizOn:'실시간 지도 켜짐: Agent가 작업하면서 이 지도들을 계속 갱신합니다', vizOff:'실시간 지도 꺼짐: Agent는 질문이 있을 때만 보드를 엽니다', mapHome:'프로젝트 지도', tipUpKey:'위 단계 지도로 돌아가기 (Alt+↑)', mapNew:'업데이트됨', mapsFresh:'Agent가 다른 지도를 바꿨습니다', mapChanged:'Agent가 지도 "{0}"을(를) 업데이트했습니다', mapOpen:'열기', subAdded:'Agent가 세부 지도를 추가했습니다: {0}. 그 노드의 파란 ↳ 를 클릭하세요', tipSub:'노드의 파란 ↳ 는 안에 더 자세한 지도가 있다는 뜻입니다. 클릭하면 들어갑니다', tipUp:'세부 지도 안에 있습니다. 왼쪽 위의 진한 버튼으로 위 단계로 돌아갑니다 (Alt+↑)', subWanted:'아직 그려진 것이 없습니다. 이 부분을 보고 싶다고 Agent에게 알렸습니다. 직접 시작해도 됩니다', subMade:'새 세부 지도입니다. 위 지도의 그 노드에서 열 수 있습니다', subName:'먼저 노드에 이름을 붙이세요', subOffline:'세부 지도는 Agent가 보드를 열었을 때 사용할 수 있습니다', mapRemoved:'지도 목록에서 뺐습니다 (그림은 초안에 남아 있습니다)', askOpened:'Agent가 이 페이지를 열었습니다. 왼쪽 위에서 원래 지도로 돌아갈 수 있습니다', liveShared:'Agent가 볼 수 있음 · {0}',
   md:{ mapLine:'지도: {0}', mapHome:'홈 (프로젝트 지도)', subOf:'(지도 "{0}" 열림)', liveNotes:'- 메모란의 현재 내용: {0}', chgAgent:'## 사용자가 바꾼 것 (Agent가 그린 버전 대비)', chgSent:'## 사용자가 바꾼 것 (지난번 넘긴 버전 대비)', chgNone:'변경 없음: 사용자가 이 그림을 그대로 확인했습니다.', chgTip:'이 변경이 사용자가 하려는 말입니다. 먼저 읽으세요.',
     marksH:'## 사용자의 도장과 메모', markLine:'- {0}: {1}', cmLine:'- {0}에 남긴 메모: {1}', stName:{ ok:'괜찮음 / 동의', no:'필요 없음 / 거부', q:'질문 있음', bang:'중요 / 먼저 할 것', stop:'아직 건드리지 말 것' }, agName:{ done:'완료', doing:'진행 중', todo:'시작 전', new:'새로 추가', changed:'변경' }, agOf:'[{0}]', refOf:'(파일 {0})', stOf:'[사용자: {0}]',
     cStamp:'- {0}에 "{1}" 도장', cUnstamp:'- {0}의 "{1}" 취소', cCm:'- {0}에 메모: {1}', cCmDel:'- {0}의 메모 삭제', cOrder:'- {0} 아래 순서 변경: {1}', sep:', ',
@@ -615,7 +623,7 @@ es: {
   savedAt:'Guardado {0}', saving:'Guardando…', untitled:'Borrador sin título', newDraft:'+ Nuevo borrador', draftsHead:'Mis borradores (guardados en este equipo)', sentTag:'enviado', draftDeleted:'Borrador eliminado', nItems:'{0} elementos',
   draftsTip:'Los borradores están en ~/.drawprompt/drafts de este equipo. Los eliminados van primero a una carpeta .trash.', draftsTipLocal:'Los borradores están en este navegador. Si lo abre un agente, también se guardan en disco.',
   help:[['Ctrl+Z Ctrl+Shift+Z', 'Deshacer / rehacer'], ['Alt+↑ Alt+↓', 'Volver al mapa de arriba / abrir el mapa del nodo seleccionado'], ['V', 'Seleccionar / mover (arrastra en vacío para seleccionar varios)'], ['P H', 'Lápiz / resaltador'], ['R O A', 'Caja / círculo / flecha (arrastra de figura a figura para conectar)'], ['T M', 'Texto / nodo de mapa'], ['E I', 'Borrador / insertar imagen'], ['Tab Enter', 'Con un nodo seleccionado: añadir hijo / hermano'], ['←↑↓→', 'Moverse entre nodos'], ['Doble-clic F2', 'Editar texto (cajas, círculos y flechas también llevan texto)'], ['1–6', 'Color (cambia el de la selección)'], ['Espacio+arrastrar', 'Mover; Ctrl+rueda para zoom; pellizco con dos dedos'], ['Lápiz', 'Presión, borrador trasero, rechazo de palma'], ['Ctrl ↵', 'Entregar al agente']], helpTitle:'Atajos y gestos',
-  mapsDrafts:'Mapas · Borradores', mapsHead:'Mapas del proyecto', vizOn:'Mapa en vivo activado: tu agente mantiene estos mapas al día mientras trabaja', vizOff:'Mapa en vivo desactivado: tu agente solo abre la pizarra cuando te pregunta algo', mapHome:'Mapa del proyecto', tipUpKey:'Volver al mapa de arriba (Alt+↑)', mapNew:'actualizado', mapsFresh:'Tu agente cambió otro mapa', mapChanged:'El agente actualizó el mapa «{0}»', mapOpen:'Abrir', subAdded:'El agente añadió un mapa más detallado: {0}. Haz clic en la ↳ azul de ese nodo', tipSub:'Una ↳ azul en un nodo significa que dentro hay un mapa más detallado. Haz clic para entrar', tipUp:'Estás dentro de un mapa más detallado. El botón oscuro de arriba a la izquierda vuelve al nivel anterior (Alt+↑)', subWanted:'Aquí aún no hay nada dibujado. Tu agente ya sabe que quieres ver esta parte; también puedes empezarla tú', subMade:'Nuevo mapa detallado. Su nodo en el mapa de arriba ahora lo abre', subName:'Ponle primero un nombre al nodo', subOffline:'Los mapas detallados se abren cuando tu agente inicia la pizarra', mapRemoved:'Quitado de la lista de mapas (el dibujo sigue en tus borradores)', askOpened:'Tu agente abrió esta página. Tu mapa está a un clic, arriba a la izquierda', liveShared:'El agente lo ve · {0}',
+  mapsDrafts:'Mapas · Borradores', pageChanged:'El agente actualizó otra página', addedOff:'El agente añadió {0} elemento(s) fuera de tu vista', replyPh:'Responde al agente', stopBtn:'⏸ Pausa', stopTip:'Pide al agente que pare y te consulte antes de seguir', replySent:'Enviado. El agente lo verá en su siguiente paso', stopSent:'Se pidió al agente que pause. Lo verá entre dos pasos', tipLive:'Este tablero se queda abierto: el agente mantiene el mapa al día mientras trabaja. Añade cosas cuando quieras o responde con una línea arriba. Se desactiva en Mapas · Borradores', mapsHead:'Mapas del proyecto', vizOn:'Mapa en vivo activado: tu agente mantiene estos mapas al día mientras trabaja', vizOff:'Mapa en vivo desactivado: tu agente solo abre la pizarra cuando te pregunta algo', mapHome:'Mapa del proyecto', tipUpKey:'Volver al mapa de arriba (Alt+↑)', mapNew:'actualizado', mapsFresh:'Tu agente cambió otro mapa', mapChanged:'El agente actualizó el mapa «{0}»', mapOpen:'Abrir', subAdded:'El agente añadió un mapa más detallado: {0}. Haz clic en la ↳ azul de ese nodo', tipSub:'Una ↳ azul en un nodo significa que dentro hay un mapa más detallado. Haz clic para entrar', tipUp:'Estás dentro de un mapa más detallado. El botón oscuro de arriba a la izquierda vuelve al nivel anterior (Alt+↑)', subWanted:'Aquí aún no hay nada dibujado. Tu agente ya sabe que quieres ver esta parte; también puedes empezarla tú', subMade:'Nuevo mapa detallado. Su nodo en el mapa de arriba ahora lo abre', subName:'Ponle primero un nombre al nodo', subOffline:'Los mapas detallados se abren cuando tu agente inicia la pizarra', mapRemoved:'Quitado de la lista de mapas (el dibujo sigue en tus borradores)', askOpened:'Tu agente abrió esta página. Tu mapa está a un clic, arriba a la izquierda', liveShared:'El agente lo ve · {0}',
   md:{ mapLine:'Mapa: {0}', mapHome:'inicio (el mapa del proyecto)', subOf:'(abre el mapa «{0}»)', liveNotes:'- Las notas ahora dicen: {0}', chgAgent:'## Lo que cambió el usuario (respecto a la versión del agente)', chgSent:'## Lo que cambió el usuario (desde la última entrega)', chgNone:'Sin cambios: el usuario confirmó el dibujo tal cual.', chgTip:'Estos cambios son lo que el usuario te está diciendo. Léelos primero.',
     marksH:'## Sellos y notas del usuario', markLine:'- {0}: {1}', cmLine:'- Nota en {0}: {1}', stName:{ ok:'bien / de acuerdo', no:'no / rechazado', q:'tiene una duda', bang:'importante / hacer primero', stop:'no tocar esto todavía' }, agName:{ done:'hecho', doing:'en curso', todo:'sin empezar', new:'nuevo', changed:'cambiado' }, agOf:'[{0}]', refOf:'(archivo {0})', stOf:'[usuario: {0}]',
     cStamp:'- Selló {0} como «{1}»', cUnstamp:'- Quitó «{1}» de {0}', cCm:'- Nota en {0}: {1}', cCmDel:'- Quitó la nota de {0}', cOrder:'- El orden bajo {0} ahora es: {1}', sep:', ',
@@ -709,8 +717,9 @@ function redo() { if (!H.redo.length) return; H.undo.push(lastSnap); restore(H.r
 // =====================================================================
 // drafts: disk (via local server) first, browser storage as a second copy
 // =====================================================================
+const CID = Math.random().toString(36).slice(2, 10);   // this tab, so the board process can tell its saves from another tab's
 const store = {
-  server:false,
+  server:false, had:false, downAt:0,
   lget(k) { try { return JSON.parse(localStorage.getItem(LS + k) || 'null'); } catch { return null; } },
   lset(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); return true; } catch { return false; } },
   ldel(k) { try { localStorage.removeItem(LS + k); } catch {} },
@@ -721,7 +730,7 @@ const store = {
   },
   async list() {
     let list = null;
-    if (this.server) { try { list = await this.api('GET', '/api/drafts'); } catch { this.server = false; } }
+    if (this.server) { try { list = await this.api('GET', '/api/drafts'); this.had = true; } catch { this.server = false; if (this.had) this.downAt = Date.now(); } }
     if (!list) list = this.lindex();
     return list.sort((a, b) => b.updated - a.updated);
   },
@@ -734,7 +743,10 @@ const store = {
     const idx = this.lindex().filter(x => x.id !== d.id); idx.push(meta);
     const okL = this.lset('d:' + d.id, d) && this.lset('index', idx);
     let okS = false;
-    if (this.server) { try { await this.api('PUT', '/api/drafts/' + d.id, d); okS = true; } catch { this.server = false; } }
+    if (this.server || (this.downAt && Date.now() - this.downAt > 4000)) {   // one failed save must not end saving to disk for the rest of the session: try again a little later
+      try { await this.api('PUT', '/api/drafts/' + d.id + '?c=' + CID, d); okS = true; this.had = true; if (!this.server) { this.server = true; this.downAt = 0; this.syncUp(); } }
+      catch { this.server = false; if (this.had) this.downAt = Date.now(); }
+    }
     return okL || okS ? (okL ? true : 'disk') : false;
   },
   async del(id) {
@@ -815,14 +827,15 @@ $('#drafts').addEventListener('click', async e => {
     toast(t('mapRemoved'), { label:t('undoBtn'), fn:async () => { try { await store.api('POST', '/api/maps/add', m); } catch {} await loadMaps(); } }); return;
   }
   if (mrow) { closePopovers(); openCanvas(mrow.dataset.map); return; }
-  if (e.target.closest('#bNew')) { await saveNow(); newDraft(); setTool('pen'); updateMode(); closePopovers(); return; }
+  if (e.target.closest('#bNew')) { closePopovers(); if (session.daemon) { await openCanvas(freshId()); updateMode(); return; } await saveNow(); newDraft(); setTool('pen'); updateMode(); return; }   // on the shared board every change of page goes through openCanvas, so the agent is never told about a page it is not on
   if (del) {
     e.stopPropagation(); const id = del.dataset.del, backup = await store.get(id);
-    await store.del(id); if (id === D.id) { dirty = false; newDraft(); setTool('pen'); }
+    await store.del(id);
+    if (id === D.id) { dirty = false; if (session.daemon) { liveB = null; clearTimeout(liveT); const home = VIZ && mapAt(''); await openCanvas(home ? home.id : freshId()); } else { newDraft(); setTool('pen'); } }
     renderDrafts();
     toast(t('draftDeleted'), backup ? { label:t('undoBtn'), fn:async () => { await store.put(backup); renderDrafts(); } } : null); return;
   }
-  if (row) { await openDraft(row.dataset.id); closePopovers(); }
+  if (row) { if (session.daemon) { closePopovers(); await openCanvas(row.dataset.id); } else { await openDraft(row.dataset.id); closePopovers(); } }
 });
 $('#bDrafts').onclick = async () => { const b = $('#drafts'); if (b.classList.contains('show')) return closePopovers(); closePopovers(); await saveNow(); await renderDrafts(); b.classList.add('show'); };
 
@@ -1525,7 +1538,18 @@ function applySeed(raw, opt = {}) {
   if (o.mindmap && host && host.type === 'node') {   // grow an existing map
     const walk = (parent, list) => { for (const k of list) { const n = tagged(newNode(parent, { text:k.text }), true); S.els.push(n); reindex(); walk(n, k.kids); } };
     walk(host, parseOutline(o.mindmap)); tidy(rootOf(host)); any = true;
-  } else if (o.mindmap) { const tr = parseOutline(o.mindmap); if (tr.length) below(insertTrees(tr, o.layout === 'down' ? 'down' : 'right', { raw:true, tags:true, at:{ x:c.x, y } })); }
+  } else if (o.mindmap) {
+    let tr = parseOutline(o.mindmap);
+    if (opt.quiet) {   // an update: a line that names a node already on the map grows that node instead of starting a second tree
+      const same = (list, k) => list.find(e => e.type === 'node' && (e.text || '').trim().toLowerCase() === k), roots = new Set();
+      const merge = (node, k) => { const p = parseTags(k.text); if (p.ag) node.ag = p.ag; if (p.ref) node.ref = p.ref; if (p.sub) node.sub = p.sub;
+        for (const c2 of k.kids) { const hit = same(kids(node.id), parseTags(c2.text).text.trim().toLowerCase()); if (hit) merge(hit, c2); else { const grow = (parent, q) => { const n = tagged(newNode(parent, { text:q.text }), true); S.els.push(n); reindex(); q.kids.forEach(x => grow(n, x)); }; grow(node, c2); } }
+        roots.add(rootOf(node)); any = true; };
+      tr = tr.filter(k => { const hit = same(S.els, parseTags(k.text).text.trim().toLowerCase()); if (!hit) return true; merge(hit, k); return false; });
+      roots.forEach(r => tidy(r)); if (roots.size) reindex();
+    }
+    if (tr.length) below(insertTrees(tr, o.layout === 'down' ? 'down' : 'right', { raw:true, tags:true, at:{ x:c.x, y } }));
+  }
   if (o.plan) {   // numbered steps the user can strike out, reorder or stamp
     const P = Array.isArray(o.plan) ? { steps:o.plan } : o.plan, steps = Array.isArray(P.steps) ? P.steps : [];
     const kids = steps.map((s, i) => { const src = typeof s === 'string' ? { text:s } : (s || {}), p = parseTags(src.text); return { text:(p.ag ? `[${p.ag}] ` : '') + (i + 1) + '. ' + p.text + (p.ref ? ' @' + p.ref : '') + (p.sub ? ' >> ' + p.sub : ''), kids:(Array.isArray(src.sub) ? src.sub : []).map(x => ({ text:String(x), kids:[] })) }; });
@@ -1661,7 +1685,11 @@ function toMarkdown() {
       out.push(fmt(M.boxLine, e.type === 'rect' ? M.box : M.circle, label(e), region(e, all), ins ? fmt(M.inside, label(ins)) : '') + markSuffix(e)); }
   }
   const texts = S.els.filter(e => e.type === 'text' && e.text.trim());
-  if (texts.length) { out.push('', M.texts, ''); for (const x of texts) out.push(fmt(M.textLine, flat(x.text), region(x, all))); }
+  if (texts.length) {   // text written inside a box belongs to that box: say so, and do not repeat a box's own title
+    const boxOf = x => { const c = bounds(x), cx = c.x + c.w / 2, cy = c.y + c.h / 2; return boxes.filter(o => { const q = bounds(o); return cx >= q.x && cx <= q.x + q.w && cy >= q.y && cy <= q.y + q.h; }).sort((a, c2) => bounds(a).w * bounds(a).h - bounds(c2).w * bounds(c2).h)[0]; };
+    const tl = []; for (const x of texts) { const bx = boxOf(x); if (bx && !flat(bx.text) && flat(bx.nm) === flat(x.text)) continue; tl.push(fmt(M.textLine, flat(x.text), region(x, all)) + (bx && (flat(bx.text) || flat(bx.nm)) ? fmt(M.inside, label(bx)) : '')); }
+    if (tl.length) out.push('', M.texts, '', ...tl);
+  }
   const strokes = S.els.filter(e => e.type === 'stroke'), mk = strokes.filter(s => s.mk).length, imgs = S.els.filter(e => e.type === 'image').length;
   if (strokes.length || imgs) {
     out.push('', M.visual, '');
@@ -1687,6 +1715,7 @@ async function submit() {
     const agent = session.mode === 'agent';
     const lv = session.mode === 'live', ans = lv && !!j.answered; if (lv) { liveB = makeBase('live'); syncText(); if (ans) { session.prompt = ''; session.asking = false; } }
     $('#sentT').textContent = t(agent || lv ? 'sentT' : 'savedT'); $('#sentS').textContent = t(agent || ans ? 'sentS' : lv ? 'liveSentS' : 'savedS'); $('#sentPath').textContent = j.dir || ''; $('#sent').classList.add('show');
+    { const bm = $('#bBackMap'), on = !!(session.daemon && VIZ && mapAt('') && !curMap()); bm.style.display = on ? '' : 'none'; bm.textContent = '‹ ' + t('mapHome'); }   // a separate sketch is done once handed over: one click back to the map
     if (agent) { justSent = true; store.server = false; }
     updateMode();
   } catch (err) { D.base = prevBase; hudSig = ''; save(); toast(t('sendFail', err.message)); }
@@ -1821,6 +1850,7 @@ $('#send').onclick = submit; $('#bCopyImg').onclick = copyImage; $('#bCopyMd').o
 $('#bHide').onclick = () => { $('#panel').classList.add('hide'); $('#openPanel').classList.add('show'); };
 $('#openPanel').onclick = () => { $('#panel').classList.remove('hide'); $('#openPanel').classList.remove('show'); };
 $('#sent').onclick = () => $('#sent').classList.remove('show');
+$('#bBackMap').onclick = () => goUp();
 const notes = $('#notes');
 notes.addEventListener('input', () => { S.notes = notes.value; save(); hud(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; addNote(L.chips[+b.dataset.i], true); notes.focus(); notes.selectionStart = notes.selectionEnd = notes.value.length; });
@@ -2033,7 +2063,7 @@ function liveFlush() {
   syncText();
 }
 function syncText() {
-  if (!session.daemon || !store.server || !D.id || (!S.els.length && !S.notes.trim())) return;
+  if (!session.daemon || !store.server || !D.id || (!S.els.length && !S.notes.trim() && !syncSig.startsWith(D.id + '\n'))) return;   // an empty page is not news, unless it has just been emptied
   const md = toMarkdown(), sig = D.id + '\n' + md; if (sig === syncSig) return; syncSig = sig;
   store.api('POST', '/api/sync', { id:D.id, title:autoTitle(), markdown:md }).then(() => { if (!dirty) $('#saved').textContent = t('liveShared', new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })); }).catch(() => {});
 }
@@ -2062,7 +2092,9 @@ $('#tourPrev').onclick = () => tourShow(tourI - 1); $('#tourNext').onclick = () 
 function updateLegend() {
   const ag = S.els.some(e => e.ag), tr = !!(D.tour && D.tour.length);
   $('#askLegend').style.display = ag ? '' : 'none'; $('#askLegend').textContent = t('legend'); $('#tourAgain').style.display = tr ? '' : 'none';
-  const pr = curPrompt(); $('#ask').style.display = pr || ag || tr ? 'block' : 'none'; $('#askq').textContent = pr; { const lab = $('#ask').querySelector('.lab'); lab.style.display = pr ? '' : 'none'; lab.textContent = t(session.daemon && !(session.asking && session.promptId === D.id) ? 'sayLab' : 'askLab'); }   // a question waits for a hand-over; anything else is the agent talking
+  const rp = !!(session.daemon && store.server && VIZ);   // while the board is shared, the card is also where you answer in a line
+  $('#reply').classList.toggle('show', rp); $('#replyIn').placeholder = t('replyPh'); $('#replyGo').title = 'Enter'; $('#replyStop').textContent = t('stopBtn'); $('#replyStop').title = t('stopTip');
+  const pr = curPrompt(); $('#ask').style.display = pr || ag || tr || rp ? 'block' : 'none'; $('#askq').textContent = pr; { const lab = $('#ask').querySelector('.lab'); lab.style.display = pr ? '' : 'none'; lab.textContent = t(session.daemon && !(session.asking && session.promptId === D.id) ? 'sayLab' : 'askLab'); }   // a question waits for a hand-over; anything else is the agent talking
 }
 // =====================================================================
 // maps: the project map is a tree of canvases. A node can open a deeper map; the bar at the top leads back up.
@@ -2078,19 +2110,28 @@ const mapsShut = new Set(store.lget('mapsShut') || []);
 const freshId = () => Date.now().toString(36) + uid().slice(0, 4);
 function stashHist() { if (!D.id) return; HIST.delete(D.id); HIST.set(D.id, { undo:H.undo, redo:H.redo, last:lastSnap }); while (HIST.size > 8) HIST.delete(HIST.keys().next().value); }   // undo survives a trip into another map
 function takeHist() { const h = HIST.get(D.id); if (h && h.last === lastSnap) { H.undo = h.undo; H.redo = h.redo; } }
-function tip1(key, text) { if (store.lget('tip:' + key)) return; store.lset('tip:' + key, 1); setTimeout(() => toast(text), 900); }   // a hint the first time something new shows up
+let tipAt = 0;
+function tip1(key, text) { if (store.lget('tip:' + key)) return; store.lset('tip:' + key, 1); const at = Math.max(Date.now() + 900, tipAt + 4200); tipAt = at; setTimeout(() => toast(text, { label:'✓', fn() {} }), at - Date.now()); }   // a hint the first time something new shows up; hints queue up instead of covering each other
+// ---------- a line to the agent, without drawing ----------
+async function sendReply(stop) {
+  const el = $('#replyIn'), msg = el.value.trim(); if (!stop && !msg) { el.focus(); return; }
+  try { await store.api('POST', '/api/say', { msg, stop:!!stop, draftId:D.id, title:autoTitle() }); el.value = ''; el.blur(); toast(t(stop ? 'stopSent' : 'replySent')); } catch { toast('✗'); }
+}
+$('#replyGo').onclick = () => sendReply(false); $('#replyStop').onclick = () => sendReply(true);
+$('#replyIn').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); sendReply(false); } else if (ev.key === 'Escape') ev.target.blur(); });
 async function loadMaps() {
   if (!session.daemon || !store.server) return;
-  try { const j = await store.api('GET', '/api/maps'); MAPS = j.maps || []; VIZ = j.viz !== false; PROJECT = j.project || PROJECT; } catch {}
+  try { const j = await store.api('GET', '/api/maps'); MAPS = j.maps || []; VIZ = j.viz !== false; PROJECT = j.project || PROJECT; for (const id of [...fresh]) if (!MAPS.some(m => m.id === id)) fresh.delete(id); } catch {}
   renderCrumbs(); updateMode(); fabSig = ''; updateFab(); if ($('#drafts').classList.contains('show')) renderDrafts();
 }
 function navHash() { const m = curMap(); return m ? '#map/' + m.path.split('/').map(encodeURIComponent).join('/') : '#d/' + D.id; }
-let navQ = Promise.resolve();
+let navQ = Promise.resolve(), lateT = 0;
 function openCanvas(id, opt) { return (navQ = navQ.then(() => openCanvas0(id, opt || {})).catch(err => { console.warn(err); return false; })); }
 async function openCanvas0(id, opt) {   // show a canvas by id; an id nobody has drawn on yet becomes an empty page
   if (!id) return false;
-  if (editing) endEdit(); if (cmEl) closeCm(true);
   const moved = D.id !== id;
+  if (!moved && (editing || cmEl || drag)) { clearTimeout(lateT); lateT = setTimeout(() => { if (D.id === id) openCanvas(id, opt); }, 700); return true; }   // the agent's change waits until the user has finished the word or the stroke they are on
+  if (editing) endEdit(); if (cmEl) closeCm(true);
   if (moved) {
     liveFlush(); await saveNow();
     if (!(await openDraft(id))) { newDraft(); D.id = id; store.lset('cur', id); if (store.server) store.api('POST', '/api/state', { current:id }).catch(() => {}); setTool('pen'); }
@@ -2140,9 +2181,10 @@ async function enterSub(e) {   // go into the deeper map a node opens
 async function makeSub(e) {   // the user starts a deeper map from a node
   const cur = curMap(), name = e ? flat(e.text).replace(/\//g, '-').slice(0, 60).trim() : '';
   if (!cur || !name) { toast(t('subName')); return; }
-  const base = (cur.path ? cur.path + '/' : '') + name; let pth = normPath(base), k = 2; while (mapAt(pth)) pth = normPath(base + ' ' + k++);
-  const id = freshId();
-  try { await store.api('POST', '/api/maps', { path:pth, id, from:name }); } catch { toast('✗'); return; }
+  const base = (cur.path ? cur.path + '/' : '') + (!cur.path && /^home$/i.test(name) ? name + ' (map)' : name);   // "home" alone is the name of the home map
+  let pth = normPath(base), k = 2; while (mapAt(pth)) pth = normPath(base + ' ' + k++);
+  let id = freshId();
+  try { const r = await store.api('POST', '/api/maps', { path:pth, id, from:name }); if (r && r.id) id = r.id; } catch { toast('✗'); return; }   // the board may already know a map by this name: open that one
   e.sub = pth; fabSig = ''; commit(); await saveNow(); await loadMaps();
   await openCanvas(id);
   if (!S.els.length) { const c = viewCenter(), n = newNode(null, { x:c.x - 60, y:c.y, text:name }); S.els.push(n); commit(); sel.clear(); sel.add(n.id); setTool('select'); req(); }   // start with the node's own name; Tab adds to it
@@ -2204,13 +2246,22 @@ function applyPush(o) {
     if (e && e.type !== 'arrow') { e.sub = pth; touched = true; if (o._link) linked = e; }
   }
   if (touched) {
-    reindex(); if (D.base && D.base.items) { const nb = makeBase(D.base.by); for (const e of S.els) if (!had.has(e.id) && nb.items[e.id]) D.base.items[e.id] = nb.items[e.id]; }
+    reindex();
+    if (D.base && D.base.items) {   // new nodes are numbered after everything the baseline knew, or a later hand-over would report a reordering nobody made
+      const nb = makeBase(D.base.by); let top = Math.max(-1, ...Object.values(D.base.items).map(x => x.i == null ? -1 : x.i));
+      for (const e of S.els) if (!had.has(e.id) && nb.items[e.id]) { const it = nb.items[e.id]; if (it.i != null) it.i = ++top; D.base.items[e.id] = it; }
+    }
     lastSnap = snap(); if (lastSnap !== before) { H.undo.push(before); if (H.undo.length > 200) H.undo.shift(); H.redo = []; }   // the agent's change is one undo step
     ucKey = null; hudSig = ''; fabSig = ''; save(); liveB = makeBase('live');
   }
   if (typeof o.say === 'string' && o.say.trim()) { session.prompt = o.say.trim(); toast(t('liveSay', session.prompt)); }
   updateLegend(); hud(); req();
   if (linked) { const id = linked.id; spot = id; toast(t('subAdded', flat(linked.text))); setTimeout(() => { if (spot === id && tourI < 0) { spot = null; req(); } }, 5000); }
+  else if (touched && !o.focus && !Array.isArray(o.tour)) {   // the camera stays where the user left it; what landed out of sight gets a notice with a way to see it
+    const right = innerWidth - (panelOpen() && innerWidth > 820 ? 400 : 0);
+    const off = S.els.filter(e => !had.has(e.id) && e.type !== 'arrow').filter(e => { const b = bounds(e), x = (b.x + b.w / 2) * cam.z + cam.x, y = (b.y + b.h / 2) * cam.z + cam.y; return x < 0 || y < 60 || x > right || y > innerHeight - 60; }).length;
+    if (off) setTimeout(() => toast(t('addedOff', off), { label:L.tips.fit, fn:() => fitView() }), typeof o.say === 'string' && o.say.trim() ? 2900 : 0);
+  }
   if (Array.isArray(o.tour)) { setTour(o.tour); save(); updateLegend(); tourShow(0); }
   else if (o.focus) { const e = named(o.focus); if (e) { spot = e.id; panTo(e); setTimeout(() => { if (spot === e.id && tourI < 0) { spot = null; req(); } }, 4000); } }
 }
@@ -2220,14 +2271,31 @@ function onEvent(o) {   // one message from the board process
   if (o.maps) loadMaps();
   if (typeof o.viz === 'boolean') { VIZ = o.viz; loadMaps(); }
   if (typeof o.agent === 'string' && o.agent) session.agent = o.agent;
-  if (typeof o.prompt === 'string') { session.prompt = o.prompt; session.promptId = o.open || ''; session.asking = !!o.asking; session.autoAsk = false; updateMode(); if (o.prompt && document.hidden) document.title = '● ' + t('title'); }
+  if (typeof o.prompt === 'string') { session.prompt = o.prompt; session.promptId = o.promptId || o.open || ''; session.asking = !!o.asking; session.autoAsk = false; updateMode(); if (o.prompt && document.hidden) document.title = '● ' + t('title'); }
   if (o.open) { const was = D.id; openCanvas(o.open).then(() => { if (was && was !== D.id && mapOf(was)) toast(t('askOpened')); }); }
   if (o.queue) {
-    if (o.queue === D.id) openCanvas(D.id);
-    else { fresh.add(o.queue); loadMaps().then(() => { const m = mapOf(o.queue); if (m && !o.made) toast(t('mapChanged', mapName(m)), { label:t('mapOpen'), fn:() => openCanvas(o.queue) }); }); }
+    const qid = o.queue, made = o.made;   // decided when its turn comes, not when the message arrived: the user may be on the way to another canvas
+    navQ = navQ.then(async () => {
+      if (qid === D.id) return openCanvas0(qid, {});
+      await loadMaps(); const m = mapOf(qid); if (m) { fresh.add(qid); renderCrumbs(); if ($('#drafts').classList.contains('show')) renderDrafts(); }
+      if (!made) toast(m ? t('mapChanged', mapName(m)) : t('pageChanged'), { label:t('mapOpen'), fn:() => openCanvas(qid) });
+    }).catch(err => { console.warn(err); });
   }
-  if (typeof o.say === 'string' && o.say.trim()) { session.prompt = o.say.trim(); session.promptId = ''; toast(t('liveSay', session.prompt)); updateMode(); }
+  if (typeof o.say === 'string' && o.say.trim()) { if (!session.asking) { session.prompt = o.say.trim(); session.promptId = ''; } toast(t('liveSay', o.say.trim())); updateMode(); }   // a question that is still waiting keeps its place
   if (o.want === 'snapshot') sendSnapshot(o.token, o.id);
+  if (o.saved && o.saved === D.id && o.cid !== CID) { clearTimeout(mirrorT); mirrorT = setTimeout(mirror, 250); }
+}
+let mirrorT = 0;
+async function mirror() {   // another tab or device saved the canvas this one shows: follow it, so an older tab never puts stale content back
+  clearTimeout(mirrorT); if (!session.daemon || !store.server) return;
+  if (dirty || editing || drag || cmEl || document.activeElement === $('#notes')) { mirrorT = setTimeout(mirror, 900); return; }
+  const id = D.id; let d = null; try { d = await store.api('GET', '/api/drafts/' + id); } catch { return; }
+  if (!d || D.id !== id || dirty || editing || drag) return;
+  const s = JSON.stringify(d.els || []); if (s === lastSnap && (d.notes || '') === S.notes) return;
+  S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' }; D.title = d.title; D.updated = d.updated; D.sentAt = d.sentAt || 0; D.persisted = true; if (d.base) D.base = d.base; if (d.tour) D.tour = d.tour;
+  if (s !== lastSnap) { H.undo.push(lastSnap); if (H.undo.length > 200) H.undo.shift(); H.redo = []; }   // the other tab's change is one step here too, so Undo never skips over it
+  reindex(); imgCache.clear(); mcache.clear(); lastSnap = s; for (const k of [...sel]) if (!byId(k)) sel.delete(k);
+  $('#notes').value = S.notes; hudSig = ''; fabSig = ''; liveB = makeBase('live'); syncSig = ''; updateLegend(); hud(); updateFab(); req();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.title.startsWith('● ')) document.title = t('title'); });
 
@@ -2244,6 +2312,7 @@ async function boot() {
   if (session.daemon) {   // shared board: the process tells us which canvas to show; what the agent drew waits in its queue
     MAPS = session.maps || []; VIZ = session.viz !== false; PROJECT = session.project || '';
     const id = session.open || cur; if (id) opened = await openCanvas(id, { nopush:true });
+    if (VIZ) tip1('live', t('tipLive'));
     try { history.replaceState({ id:D.id }, '', navHash()); } catch {}
   }
   else if (session.seed) { newDraft(); opened = true; if (applySeed(session.seed)) { D.base = makeBase('agent'); hudSig = ''; save(); await saveNow(); if (store.server) store.api('POST', '/api/state', { current:D.id, seeded:true, map:!!session.map }).catch(() => {}); toast(t('seeded')); if (D.tour) setTimeout(() => tourShow(0), 600); } }
@@ -2257,7 +2326,7 @@ async function boot() {
     if (!liveB) liveB = makeBase('live');
     try {
       const es = new EventSource('/api/events'); let first = true;
-      es.onopen = () => { if (!first) { store.server = true; loadMaps(); openCanvas(D.id); } first = false; };   // reconnected: catch up on what was missed
+      es.onopen = () => { if (!first) { store.server = true; store.downAt = 0; store.syncUp().then(() => { loadMaps(); navQ = navQ.then(() => openCanvas0(D.id, {})).catch(() => {}); }); } first = false; };   // reconnected: first hand back what was drawn meanwhile, then catch up on what was missed
       es.onmessage = ev => { try { onEvent(JSON.parse(ev.data)); } catch (err) { console.warn(err); } };
     } catch {}
   }

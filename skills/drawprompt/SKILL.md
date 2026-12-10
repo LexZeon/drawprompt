@@ -4,7 +4,7 @@ description: Opens a local sketch board in the user's browser and keeps a live, 
 license: MIT
 compatibility: Requires Node.js 18+ and a web browser on the same machine (or a forwarded port). No other dependencies, no network.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   homepage: https://github.com/LexZeon/drawprompt
 ---
 
@@ -31,7 +31,9 @@ $DP --agent "<your name>" --ask "<one short sentence: what you want them to draw
 - Opens the browser if the board is not already open in one, **blocks until the user clicks "Hand to agent"**, prints the result, exits 0. The board itself keeps running.
 - Tell the user in one sentence that the board is open. If your harness can run a command in the background and notify you on exit, use that; otherwise run it in the foreground with a long timeout (default wait: 30 minutes, `--timeout <minutes>`).
 - Write `--ask` in the user's language, one concrete request ("画一下首页的布局", "Sketch how the modules talk to each other").
-- Exit code 2 with `DRAWPROMPT_TIMEOUT`: they have not finished; their draft is saved. Ask whether they are still drawing, then rerun with `--resume`.
+- `DRAWPROMPT_REPLY` (exit code 0): on the shared board they typed an answer, or pressed Pause, instead of handing a picture over. Their words follow as a `DRAWPROMPT_INBOX`. Treat that as the answer; look at the canvas with `--read` only if you need it.
+- Exit code 2 with `DRAWPROMPT_TIMEOUT`: they have not finished; their draft is saved and your question stays on the board. Ask whether they are still drawing, then rerun with `--resume`; if they hand it over later anyway, it shows up in `--inbox`.
+- A second `--ask` replaces a pending one: the first command prints `DRAWPROMPT_SUPERSEDED` and exits 2.
 
 ## 2. Read the result
 
@@ -73,7 +75,7 @@ $DP --update update.json        # or:  $DP --say "<one line for the user>"
  "tour": [["Login", "one sentence about it"]]}
 ```
 
-Every field is optional. `map` picks the canvas (default: the one you opened last; `"home"` = the home map). States: `done | doing | todo | new | changed | none`.
+Every field is optional. `map` picks the canvas: a map path, `"home"`, or the `draft:` id of any other page. Without it the update goes to the home map, unless a page you opened yourself is in play (a plan you put up with `--live --seed`, or a question that is still open): then it goes there, and the reply says so. States: `done | doing | todo | new | changed | none`. `add` also takes a plain outline: a line that names a node already on the map grows that node (and takes its tag), so `"add": "Backend\n  [new] Queue"` puts Queue under the existing Backend instead of drawing a second Backend. The command answers `shown` when the user is looking at that map, `queued` when they are elsewhere (they get a notice with an Open button) or have no browser open.
 
 **c. Go deeper with sub-maps.** A map is a tree of maps. Keep each one to about 30 nodes; when a part needs detail, give it its own map. The name is a path, which is also how you categorise: `Backend/Auth` sits under `Backend`.
 
@@ -91,6 +93,11 @@ $DP --inbox
 ```
 
 `--update`, `--say`, `--submap` and `--inbox` all print `DRAWPROMPT_INBOX`: what the user stamped, wrote, added, removed or opened since you last looked, and on which map. Their edits reach you a few seconds after they make them; no hand-over needed. You only learn about a "Hold" when you check, so check often. If it says they handed a whole picture over, read it with `--latest`.
+
+The board also has a one-line reply box and a **Pause** button, so the inbox can contain:
+
+- `message from the user: "..."`: something they typed to you. Answer it in the chat, or with `--say` if one line is enough.
+- `PAUSE: the user pressed "Pause"`: stop what you are doing, tell them where you stopped, and ask what they want before you go on.
 
 **e. Look at any map at any time.**
 

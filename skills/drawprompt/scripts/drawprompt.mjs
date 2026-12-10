@@ -48,7 +48,9 @@ Ask and wait (blocks until the user hands the picture over; the board stays open
 Work alongside the user (none of these block)
   --live                 Open the board without asking anything. Combine with --map/--seed/--resume
   --update <file|->      Change a canvas. JSON (all optional):
-                           {"map":"A/B",   (which map; default: the canvas you opened last, "home" = the home map)
+                           {"map":"A/B",   (which map, "home" = the home map; or a draft id for any other page.
+                                            Default: the home map, or the page you opened yourself with --live /
+                                            a question that is still open. The reply says where it landed)
                             "state":{"Node text":"done|doing|todo|new|changed|none"},
                             "say":"one line for the user","focus":"Node text",
                             "add":{"under":"Node text","mindmap":"[new] Child"},
@@ -87,16 +89,19 @@ Other
 
 Result (stdout) starts with DRAWPROMPT_RESULT and lists image / brief / scene paths and
 the draft id, followed by the brief itself. When you pre-drew or the draft was handed over
-before, the brief starts with what the user changed. Exit codes: 0 ok, 2 timed out, 1 error.`;
+before, the brief starts with what the user changed. If the user answers in words on the
+shared board instead, stdout starts with DRAWPROMPT_REPLY followed by their message.
+Exit codes: 0 ok, 2 timed out, 1 error.`;
 
 function parseArgs(argv) {
   const o = { port: 4747, timeout: 30, out: path.join(process.cwd(), '.drawprompt'), open: true, images: [] };
   const opt = i => argv[i + 1] && !argv[i + 1].startsWith('--');
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
+    const need = () => { const v = argv[++i]; if (v === undefined || v === '' || /^--[a-z]/.test(v)) { console.error(`${a} needs a value\n`); o.help = true; o.bad = true; return ''; } return v; };
     switch (a) {
       case '--ask': o.ask = next(); break;
-      case '--seed': o.seedFile = next(); break;
+      case '--seed': o.seedFile = need(); break;
       case '--seed-text': o.seed = next(); break;
       case '--image': o.images.push(path.resolve(next())); break;
       case '--map': o.map = opt(i) ? path.resolve(next()) : process.cwd(); break;
@@ -109,16 +114,17 @@ function parseArgs(argv) {
       case '--viz': o.viz = opt(i) ? String(next()).toLowerCase() : ''; break;
       case '--status': case '--maps': o.status = true; break;
       case '--read': o.read = opt(i) ? next() : ''; break;
-      case '--submap': o.submap = next(); break;
+      case '--submap': o.submap = need(); break;
       case '--from': o.from = next(); break;
-      case '--update': o.update = next(); break;
-      case '--say': o.say = next(); break;
+      case '--update': o.update = need(); break;
+      case '--say': o.say = need(); break;
       case '--inbox': o.inbox = true; break;
       case '--stop': o.stop = true; break;
       case '--serve': o.serve = true; break;
       case '--latest': o.latest = true; break;
       case '--list': o.list = true; break;
       case '--out': o.out = path.resolve(next()); break;
+      case '--project': o.project = path.resolve(next()); break;   // set by the launcher: the board itself runs outside the project folder
       case '--port': o.port = +next() || 4747; break;
       case '--timeout': o.timeout = +next(); break;
       case '--agent': o.agent = next(); break;
@@ -194,19 +200,23 @@ function seedObject(s) { if (!s) return {}; const t = String(s).trim(); if (t.st
 const inboxFile = out => path.join(out, 'inbox.jsonl');
 function inboxAdd(out, entry) { fs.mkdirSync(out, { recursive: true }); ensureIgnore(out); fs.appendFileSync(inboxFile(out), JSON.stringify({ t: Date.now(), ...entry }) + '\n'); }
 function inboxDrain(out) {
-  const f = inboxFile(out); if (!fs.existsSync(f)) return [];
-  const raw = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, '');
+  const f = inboxFile(out), tmp = f + '.taking'; let raw = '';
+  const take = () => { try { raw += fs.readFileSync(tmp, 'utf8'); fs.rmSync(tmp, { force: true }); } catch {} };
+  take();   // left by a read that died half-way
+  try { fs.renameSync(f, tmp); take(); } catch {}   // move, then read: a line the board adds meanwhile lands in a new file instead of being wiped
   if (raw.trim()) fs.appendFileSync(path.join(out, 'inbox.read.jsonl'), raw);
   return raw.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 }
 function printInbox(out) {
   const items = inboxDrain(out);
   if (!items.length) { console.log('DRAWPROMPT_INBOX empty\nThe user has not sent anything since you last checked.'); return; }
-  const lines = ['DRAWPROMPT_INBOX ' + items.length, 'From the user, oldest first. Treat these as their instructions about the picture:'];
+  const lines = ['DRAWPROMPT_INBOX ' + items.length, 'From the user, oldest first. Treat these as their instructions:'];
   for (const it of items) {
     const at = new Date(it.t).toTimeString().slice(0, 5);
     const where = it.map ? (it.map === 'home' ? ' on the home map' : ` on map "${it.map}"`) : it.sketch ? (it.title ? ` on the separate sketch "${it.title}"` : ' on a separate sketch (not a map)') : it.title ? ' on "' + it.title + '"' : '';
-    if (it.result) lines.push('', `[${at}]${where} handed the whole picture over. Read it with:  --latest   (folder: ${it.result})`);
+    if (it.stop) lines.push('', `[${at}] PAUSE: the user pressed "Pause"${where ? ' (they were' + where + ')' : ''}. Stop what you are doing now and ask them what they want before you go on.`, ...(it.msg ? [`They added: "${it.msg}"`] : []));
+    else if (it.msg) lines.push('', `[${at}] message from the user${where ? ' (they were' + where + ')' : ''}:`, `"${it.msg}"`);
+    else if (it.result) lines.push('', `[${at}]${where} handed the whole picture over. Read it with:  --latest   (folder: ${it.result})`);
     else lines.push('', `[${at}]${where}`, ...(it.lines || []).map(String));
   }
   console.log(lines.join('\n'));
@@ -232,9 +242,13 @@ function writeResult(outRoot, body, isMap) {
   ensureIgnore(outRoot);
   const files = { 'sketch.md': String(body.markdown || ''), 'scene.json': JSON.stringify(body.scene || {}) };
   if (typeof body.png === 'string' && body.png.startsWith('data:image/png;base64,')) files['sketch.png'] = Buffer.from(body.png.slice(22), 'base64');
-  fs.rmSync(latest, { recursive: true, force: true }); fs.mkdirSync(latest, { recursive: true });
-  for (const [name, data] of Object.entries(files)) { fs.writeFileSync(path.join(dir, name), data); fs.writeFileSync(path.join(latest, name), data); }
-  fs.writeFileSync(path.join(latest, 'FROM.txt'), dir + '\n');
+  for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), data);
+  const ptr = path.join(outRoot, 'latest.txt');
+  try {   // latest/ is a convenience copy; the dated folder above is the result and is written first
+    fs.rmSync(latest, { recursive: true, force: true }); fs.mkdirSync(latest, { recursive: true });
+    for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(latest, name), data);
+    fs.writeFileSync(path.join(latest, 'FROM.txt'), dir + '\n'); fs.rmSync(ptr, { force: true });
+  } catch { try { fs.writeFileSync(ptr, dir + '\n'); } catch {} }   // a file in latest/ is open in another program (Windows refuses to replace it): --latest follows this pointer instead
   if (isMap) { const h = path.join(outRoot, 'map-history'); fs.mkdirSync(h, { recursive: true }); fs.writeFileSync(path.join(h, stamp + '.md'), files['sketch.md']); }   // how the project map looked over time
   return dir;
 }
@@ -253,7 +267,7 @@ async function liveCall(out, route, body, ms = 4000) {
   try {
     const r = await fetch(`http://127.0.0.1:${info.port}${route}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-dp-key': info.key }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(ms) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok) return { ...j, port: info.port, lan: info.lan || [] };
+    if (r.ok) return j && j.ok === true ? { ...j, port: info.port, lan: info.lan || [] } : null;   // something else answering on a stale port is not a board
     return j && j.error && r.status !== 403 ? { ...j, ok: false, port: info.port } : null;
   } catch { return null; }
 }
@@ -276,10 +290,13 @@ const vizOn = out => readJson(atlasFile(out), {}).viz !== false;
 async function ensureBoard(o) {   // start the shared board in the background unless it is already running
   let r = await liveCall(o.out, '/api/ping'); if (r) return r;
   fs.mkdirSync(o.out, { recursive: true }); ensureIgnore(o.out);
-  let log = 'ignore'; try { log = fs.openSync(path.join(o.out, 'board.log'), 'a'); } catch {}
-  const args = [fileURLToPath(import.meta.url), '--daemon', '--out', o.out, '--port', String(o.port), '--no-open'];
+  // the board must not hold the project folder (as its working directory, or through an open log inside it): Windows would refuse to rename or move the folder while it runs
+  const logDir = path.join(HOME, 'logs'); let log = 'ignore';
+  try { fs.mkdirSync(logDir, { recursive: true }); log = fs.openSync(path.join(logDir, crypto.createHash('sha1').update(o.out).digest('hex').slice(0, 12) + '.log'), 'a'); } catch {}
+  const args = [fileURLToPath(import.meta.url), '--daemon', '--out', o.out, '--port', String(o.port), '--no-open', '--project', process.cwd()];
+  if (o.map) args.push('--map', o.map); if (o.depth) args.push('--depth', String(o.depth));
   if (o.agent) args.push('--agent', o.agent); if (o.lang) args.push('--lang', o.lang); if (o.lan) args.push('--lan');
-  try { const c = spawn(process.execPath, args, { cwd: process.cwd(), detached: true, stdio: ['ignore', log, log], windowsHide: true }); c.on('error', () => {}); c.unref(); } catch { return null; }
+  try { const c = spawn(process.execPath, args, { cwd: fs.existsSync(logDir) ? logDir : os.homedir(), detached: true, stdio: ['ignore', log, log], windowsHide: true }); c.on('error', () => {}); c.unref(); } catch { return null; }
   for (let i = 0; i < 40; i++) { await sleep(150); r = await liveCall(o.out, '/api/ping', null, 800); if (r) return { ...r, started: true }; }
   return null;
 }
@@ -321,8 +338,10 @@ async function cmdAsk(o, d, wait) {
     fails = 0;
     if (s.gone) { console.log('DRAWPROMPT_SUPERSEDED\nA newer --ask replaced this one; its result goes to that command.'); process.exit(2); }
     if (s.done) { printResult(s.dir); printFooter(await liveCall(o.out, '/api/status')); return; }
+    if (s.replied) { console.log(`DRAWPROMPT_REPLY\nThe user answered on the board in words (or pressed Pause) instead of handing a picture over. Nothing was handed over; the board stays open at ${url}, and --read shows the canvas as it is.`); printInbox(o.out); return; }
     if (o.timeout > 0 && Date.now() - t0 > o.timeout * 60000) {
-      await liveCall(o.out, '/api/asked', { token: r.token, cancel: true });
+      const c = await liveCall(o.out, '/api/asked', { token: r.token, cancel: true });
+      if (c && c.done) { printResult(c.dir); printFooter(await liveCall(o.out, '/api/status')); return; }   // handed over in the very last moment
       console.log(`DRAWPROMPT_TIMEOUT\nThe user has not handed the sketch over after ${o.timeout} min. Nothing is lost: the board is still open at ${url} and drafts are auto-saved in ${DRAFTS}.\nAsk the user whether they are still drawing; rerun with --resume to ask again on the same draft, or check --inbox / --read later.`);
       process.exit(2);
     }
@@ -332,19 +351,25 @@ async function cmdAsk(o, d, wait) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help) { console.log(HELP); process.exit(o.bad ? 1 : 0); }
-  if (o.list) { for (const d of listDrafts()) console.log(`${d.id}\t${new Date(d.updated).toISOString().slice(0, 16)}\t${d.sentAt ? 'sent' : 'draft'}\t${d.title || '(untitled)'}`); return; }
+  if (o.list) {   // maps of this project are marked, so a draft id can be told from a map
+    const paths = new Map(loadAtlas(o.out).maps.map(m => [m.id, m.path]));
+    for (const d of listDrafts()) console.log(`${d.id}\t${new Date(d.updated).toISOString().slice(0, 16)}\t${paths.has(d.id) ? 'map:' + (paths.get(d.id) || 'home') : d.sentAt ? 'sent' : 'draft'}\t${d.title || '(untitled)'}`);
+    return;
+  }
   if (o.latest) {
-    const dir = path.join(o.out, 'latest');
+    let dir = path.join(o.out, 'latest');
+    try { const p2 = fs.readFileSync(path.join(o.out, 'latest.txt'), 'utf8').trim(); if (p2 && fs.existsSync(path.join(p2, 'sketch.md'))) dir = p2; } catch {}
     if (!fs.existsSync(path.join(dir, 'sketch.md'))) { console.error(`No sketch saved for this project yet (${dir}).`); process.exit(1); }
     printResult(dir); return;
   }
-  if (o.stop) { const r = await liveCall(o.out, '/api/stop'); console.log(r ? 'Board closed. Drafts and maps are kept.' : 'No board is running for this project.'); return; }
+  if (o.stop) { const r = await liveCall(o.out, '/api/stop'); if (r) for (let i = 0; i < 40 && (await liveCall(o.out, '/api/ping', null, 400)); i++) await sleep(100);   // answer only once it is really gone, so a start right after never meets the old one
+    console.log(r ? 'Board closed. Drafts and maps are kept.' : 'No board is running for this project.'); return; }
   if (o.viz !== undefined) {
     if (o.viz === 'on' || o.viz === 'off') {
       const on = o.viz === 'on', r = await liveCall(o.out, '/api/viz', { on });
       if (!r) { const a = loadAtlas(o.out); a.viz = on; saveAtlas(o.out, a); }
     } else if (o.viz) { console.error('--viz takes on or off'); process.exit(1); }
-    console.log(`DRAWPROMPT_VIZ ${vizOn(o.out) ? 'on\nThe board stays open with the project map; keep the map current while you work.' : 'off\nThe board only opens when you ask something and closes after the hand-over. Do not keep a live map.'}`); return;
+    console.log(`DRAWPROMPT_VIZ ${vizOn(o.out) ? 'on\nThe board stays open with the project map; keep the map current while you work.' : 'off\nDo not keep a live map. Open the board only to ask something (a board that is already open stays open until --stop).'}`); return;
   }
   if (o.status) {
     const st = await liveCall(o.out, '/api/status');
@@ -385,8 +410,10 @@ async function main() {
       const r = await liveCall(o.out, '/api/push', push);
       if (r && r.ok === false) { console.error(`No such map: ${push.map}. Maps: ${(r.maps || []).join(', ')}. Add one with --submap.`); process.exit(1); }
       if (!r) { console.error('No board is running for this project. Start one first:  node drawprompt.mjs --live --map'); process.exit(1); }
-      const where = r.path == null ? '' : r.path ? ` on map "${r.path}"` : ' on the home map';
-      console.log(r.clients ? `DRAWPROMPT_UPDATED shown${where} (${boardUrl(r)})` : `DRAWPROMPT_UPDATED queued${where}: the board is not open in a browser right now. It appears when the user opens ${boardUrl(r)}`);
+      const where = r.sketch ? (push.map ? ` on the page${r.title ? ' "' + r.title + '"' : ''}` : ` on the separate page${r.title ? ' "' + r.title + '"' : ''} you opened last, which is not a map (to change a map, add "map": "home" or its path)`) : r.path == null ? '' : r.path ? ` on map "${r.path}"` : ' on the home map';
+      console.log(!r.clients ? `DRAWPROMPT_UPDATED queued${where}: the board is not open in a browser right now. It appears when the user opens ${boardUrl(r)}`
+        : (r.path != null || r.sketch) && !r.onScreen ? `DRAWPROMPT_UPDATED queued${where}: the user is looking at another canvas. They get a notice with an "Open" button, and it is applied when they open it (${boardUrl(r)})`
+        : `DRAWPROMPT_UPDATED shown${where} (${boardUrl(r)})`);
     }
     printInbox(o.out); return;
   }
@@ -394,7 +421,8 @@ async function main() {
   if (!fs.existsSync(APP)) { console.error('Board file missing: ' + APP); process.exit(1); }
   fs.mkdirSync(DRAFTS, { recursive: true });
   if (o.daemon) return runServer(o, 'live');
-  if (!o.serve && !o.foreground && (o.live || (vizOn(o.out) && !o.once))) {   // default: one shared board per project that stays open
+  const running = !o.once && !o.serve && !o.foreground && !o.live ? await liveCall(o.out, '/api/ping') : null;   // a board that is already open is the one to ask on, whatever the visualization setting
+  if (!o.serve && !o.foreground && (o.live || running || (vizOn(o.out) && !o.once))) {   // default: one shared board per project that stays open
     const d = await ensureBoard(o);
     if (d) return cmdAsk(o, d, !o.live);
     console.error('[drawprompt] could not start the board in the background here; running it in this process instead.');
@@ -413,23 +441,39 @@ async function runServer(o, mode) {
   const live = mode === 'live', mapFile = path.join(o.out, 'map.json');
   if (live) { const r = await liveCall(o.out, '/api/ping'); if (r) { console.log(`DRAWPROMPT_LIVE already running at ${boardUrl(r)}`); return; } }
   let port = o.port, done = false, mapSaved = !(o.map && o.seed), seedUsed = false;
-  const key = crypto.randomBytes(12).toString('hex'), clients = new Set(), snaps = new Map();
+  const key = crypto.randomBytes(12).toString('hex'), clients = new Set(), snaps = new Map(), gone = new Map();
+  const PROJ = o.project || process.cwd();   // the project this board belongs to (the process itself may run elsewhere)
   const A = live ? loadAtlas(o.out) : null;
-  let ask = null, shown = '', agentCur = '', lastSay = '', sayId = '', agentName = o.agent || '', lang = o.lang || '', lastTouch = Date.now(), lanUrls = [];
+  let ask = null, idle = null, shown = '', agentCur = '', lastSay = '', sayId = '', agentName = o.agent || '', lang = o.lang || '', lastTouch = Date.now(), lanUrls = [];
   const cast = obj => { const msg = JSON.stringify(obj); for (const c of clients) c.write(`data: ${msg}\n\n`); };
   const keep = () => saveAtlas(o.out, A);
   const findMap = p => { const q = /^(\/|home)$/i.test(String(p).trim()) ? '' : normPath(p); return A.maps.find(m => m.path === q) || null; };
   const mapOfId = id => A.maps.find(m => m.id === id) || null;
   const pathOfId = id => { const m = mapOfId(id); return m ? m.path : null; };
+  const titleOf = id => { try { const f = draftPath(id); return fs.statSync(f).size < 3e6 ? String(readJson(f, {}).title || '').slice(0, 80) : ''; } catch { return ''; } };
+  // ----- a question's life: asked -> (handed over | answered in a line | given up) -----
+  const endAsk = () => { const a = ask; ask = null; if (a && agentCur === a.id && pathOfId(a.id) == null) agentCur = a.prev && mapOfId(a.prev) ? a.prev : ''; return a; };   // a question on a page of its own is over: the agent's next plain --update is about the map again
+  const askToLine = () => { if (!lastSay) { lastSay = ask.prompt; sayId = ask.id; } const a = endAsk(); cast({ prompt: lastSay, promptId: sayId, asking: false }); return a; };   // nobody waits any more: the question stays on its page as a standing line
+  const resultToInbox = (dir, id, title) => { const mp = okId(id) ? pathOfId(id) : null; inboxAdd(o.out, { result: dir, title: String(title || '').slice(0, 80), ...(mp == null ? {} : { map: mp || 'home' }) }); };
+  const sweepAsk = () => {   // the command that asked was stopped (a harness timeout, Ctrl+C): neither the question nor its answer may be left hanging
+    if (!ask) return;
+    if (ask.done) { if (Date.now() - ask.doneAt > 6000) { resultToInbox(ask.dir, ask.id, ask.title); endAsk(); } }
+    else if (Date.now() - ask.seen > 8000) idle = askToLine();
+  };
   const ensureHome = (dir, depth) => {   // visualization on: there is always one map
     let h = A.maps.find(m => m.path === '');
+    if (h && (dir || depth) && A.skeleton && !fs.existsSync(draftPath(h.id))) {   // still the automatic skeleton and nobody has opened it: draw it for the folder / depth that was asked for
+      const want = folderMap(dir && fs.existsSync(dir) ? dir : PROJ, depth || 2), q = A.queue[h.id] || [];
+      if (!(q[0] && q[0].seed === want)) { A.queue[h.id] = [{ seed: want, map: true }, ...q.filter(x => !x.seed)]; keep(); }
+      return h;
+    }
     if (h && (fs.existsSync(draftPath(h.id)) || (A.queue[h.id] || []).some(x => x.seed))) return h;
     if (h) A.maps = A.maps.filter(m => m !== h);
     h = { path: '', id: newId(), title: '', at: Date.now() }; A.maps.unshift(h);
-    const root = dir && fs.existsSync(dir) ? dir : process.cwd();
+    const root = dir && fs.existsSync(dir) ? dir : PROJ;
     A.queue[h.id] = [{ seed: folderMap(root, depth || 2), map: true }]; A.skeleton = true; keep(); return h;
   };
-  const enqueue = (id, op) => { const q = A.queue[id] || (A.queue[id] = []); q.push(op); if (q.length > 200) q.shift(); };
+  const enqueue = (id, op) => { const q = A.queue[id] || (A.queue[id] = []); q.push(op); if (q.length > 200) { const i = q.findIndex(x => !x.seed); q.splice(i < 0 ? 0 : i, 1); } };   // the oldest update goes first; what the map was seeded with stays
   const place = b => {   // which canvas is this request about? create it if needed
     let id; const imgs = Array.isArray(b.images) && b.images.length ? b.images : null;
     const withImgs = s => { if (!imgs) return s; const obj = seedObject(s); obj.images = (obj.images || []).concat(imgs); return JSON.stringify(obj); };
@@ -441,14 +485,15 @@ async function runServer(o, mode) {
     else id = ensureHome().id;
     agentCur = id; shown = id; keep(); return id;
   };
-  const status = () => ({ ok: true, viz: A.viz !== false, clients: clients.size, shown, skeleton: !!A.skeleton, asking: !!(ask && !ask.done), project: path.basename(process.cwd()),
+  const status = () => ({ ok: true, viz: A.viz !== false, clients: clients.size, shown, skeleton: !!A.skeleton, asking: !!(ask && !ask.done), project: path.basename(PROJ),
     maps: A.maps.map(m => ({ path: m.path, id: m.id, title: m.title || '', by: m.by || '', pending: (A.queue[m.id] || []).length })) });
   const session = local => live
-    ? { mode, daemon: true, agent: agentName, prompt: (ask && !ask.done && ask.prompt) || lastSay || '', promptId: (ask && !ask.done && ask.id) || (lastSay && sayId) || '', asking: !!(ask && !ask.done), open: (ask && !ask.done && ask.id) || shown || (A.viz !== false ? ensureHome().id : ''), ...status(), seed: '', resume: '', map: false, layout: '', lang, cwd: local ? process.cwd() : '', current: readJson(STATE, {}).current || '' }
-    : { mode, agent: o.agent || '', prompt: o.ask || '', seed: seedUsed ? '' : o.seed || '', map: !!o.map, layout: o.layout || '', resume: seedUsed ? (readJson(STATE, {}).current || '') : o.resume || '', lang: o.lang || '', cwd: local ? process.cwd() : '', current: readJson(STATE, {}).current || '' };
+    ? { mode, daemon: true, agent: agentName, prompt: (ask && !ask.done && ask.prompt) || lastSay || '', promptId: (ask && !ask.done && ask.id) || (lastSay && sayId) || '', asking: !!(ask && !ask.done), open: (ask && !ask.done && ask.id) || shown || (A.viz !== false ? ensureHome().id : ''), ...status(), seed: '', resume: '', map: false, layout: '', lang, cwd: local ? PROJ : '', current: readJson(STATE, {}).current || '' }
+    : { mode, agent: o.agent || '', prompt: o.ask || '', seed: seedUsed ? '' : o.seed || '', map: !!o.map, layout: o.layout || '', resume: seedUsed ? (readJson(STATE, {}).current || '') : o.resume || '', lang: o.lang || '', cwd: local ? PROJ : '', current: readJson(STATE, {}).current || '' };
   const send = (res, code, obj) => { const b = Buffer.from(JSON.stringify(obj)); res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'content-length': b.length, 'cache-control': 'no-store' }); res.end(b); };
   const readBody = req => new Promise((ok, bad) => { const chunks = []; let n = 0; req.on('data', c => { n += c.length; if (n > MAX_BODY) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { bad(e); } }); req.on('error', bad); });
-  const quit = code => { try { if (live) fs.rmSync(liveFile(o.out), { force: true }); } catch {} process.exit(code); };
+  const mine = () => { const cur = readJson(liveFile(o.out), null); return !!cur && cur.key === key; };
+  const quit = code => { try { if (live && mine()) fs.rmSync(liveFile(o.out), { force: true }); } catch {} process.exit(code); };   // never remove another board's file
   const nowDir = () => { const d = path.join(o.out, 'now'); fs.mkdirSync(d, { recursive: true }); ensureIgnore(o.out); return d; };
 
   const server = http.createServer(async (req, res) => {
@@ -463,6 +508,8 @@ async function runServer(o, mode) {
         if (!good.includes(host)) return send(res, 403, { ok: false, error: 'forbidden host' });
         const origin = req.headers.origin;
         if (origin && !good.some(h => origin === 'http://' + h)) return send(res, 403, { ok: false, error: 'forbidden origin' });
+        const sfs = req.headers['sec-fetch-site'];   // a page on another site can still fire a blind GET: it must not count as a connected browser or reach the API
+        if (sfs && sfs !== 'same-origin' && sfs !== 'none' && p.startsWith('/api/')) return send(res, 403, { ok: false, error: 'forbidden origin' });
       } else {
         // another device: only with --lan, and only with the secret from the link the user was given
         if (!o.lan) return send(res, 403, { ok: false, error: 'local only' });
@@ -487,6 +534,7 @@ async function runServer(o, mode) {
         if (m === 'GET') { if (!fs.existsSync(draftPath(id))) return send(res, 404, { ok: false }); const b = fs.readFileSync(draftPath(id)); res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(b); }
         if (m === 'PUT' || m === 'POST') {
           const d = await readBody(req); d.id = id; saveDraft(id, d); writeAtomic(STATE, JSON.stringify({ current: id }));
+          if (live) cast({ saved: id, cid: String(url.searchParams.get('c') || '').slice(0, 16) });   // other tabs showing this canvas follow
           return send(res, 200, { ok: true });
         }
         if (m === 'DELETE') { trashDraft(id); return send(res, 200, { ok: true }); }
@@ -496,7 +544,10 @@ async function runServer(o, mode) {
         res.write('retry: 2000\n\n'); clients.add(res); req.on('close', () => clients.delete(res));
         return;
       }
-      if (m === 'POST' && p === '/api/say') { const b = await readBody(req); const lines = (Array.isArray(b.lines) ? b.lines : []).map(x => String(x).slice(0, 500)).slice(0, 40); if (lines.length) { const mp = live && okId(b.draftId) ? pathOfId(b.draftId) : null; inboxAdd(o.out, { title: String(b.title || '').slice(0, 80), ...(mp == null ? (live ? { sketch: true } : {}) : { map: mp || 'home' }), lines }); } return send(res, 200, { ok: true }); }
+      if (m === 'POST' && p === '/api/say') { const b = await readBody(req); const lines = (Array.isArray(b.lines) ? b.lines : []).map(x => String(x).slice(0, 500)).slice(0, 40);
+        const msg = typeof b.msg === 'string' ? b.msg.replace(/\s+/g, ' ').trim().slice(0, 1000) : '';   // a line typed to the agent, or the Pause button: no drawing involved
+        if (msg || b.stop === true) { const mp0 = live && okId(b.draftId) ? pathOfId(b.draftId) : null; inboxAdd(o.out, { ...(mp0 == null ? {} : { map: mp0 || 'home' }), ...(msg ? { msg } : {}), ...(b.stop === true ? { stop: true } : {}) }); if (ask && !ask.done) ask.replied = true; }
+        if (lines.length) { const mp = live && okId(b.draftId) ? pathOfId(b.draftId) : null; inboxAdd(o.out, { title: String(b.title || '').slice(0, 80), ...(mp == null ? (live ? { sketch: true } : {}) : { map: mp || 'home' }), lines }); } return send(res, 200, { ok: true }); }
       if (live && m === 'GET' && p === '/api/maps') return send(res, 200, status());
       if (live && m === 'POST' && p === '/api/queue') {   // the page takes what the agent queued for the canvas it shows
         const b = await readBody(req), ops = okId(b.id) ? A.queue[b.id] || [] : [];
@@ -519,12 +570,13 @@ async function runServer(o, mode) {
       }
       if (live && m === 'POST' && p === '/api/maps/del') {
         const b = await readBody(req), mp = okId(b.id) ? mapOfId(b.id) : null; if (!mp || !mp.path) return send(res, 400, { ok: false });
-        A.maps = A.maps.filter(x => x !== mp); delete A.queue[mp.id]; keep(); cast({ maps: 1 });
+        A.maps = A.maps.filter(x => x !== mp); if (A.queue[mp.id]) gone.set(mp.id, A.queue[mp.id]); delete A.queue[mp.id]; keep(); cast({ maps: 1 });
         inboxAdd(o.out, { map: mp.path, lines: [`Removed the sub-map "${mp.path}".`] });
         return send(res, 200, { ok: true });
       }
       if (live && m === 'POST' && p === '/api/maps/add') {   // undo of a removal
         const b = await readBody(req), pth = normPath(b.path); if (!pth || !okId(b.id) || A.maps.some(x => x.path === pth)) return send(res, 400, { ok: false });
+        if (gone.has(b.id)) { A.queue[b.id] = gone.get(b.id); gone.delete(b.id); }   // what the agent drew for it and nobody had opened yet comes back too
         A.maps.push({ path: pth, id: b.id, title: String(b.title || '').slice(0, 80), at: Date.now(), by: b.by === 'agent' ? 'agent' : 'user' }); keep(); cast({ maps: 1 });
         inboxAdd(o.out, { map: pth, lines: [`Put the sub-map "${pth}" back (undid the removal).`] });
         return send(res, 200, { ok: true });
@@ -543,16 +595,23 @@ async function runServer(o, mode) {
         if (p === '/api/ask') {
           if (b.agent) agentName = String(b.agent).slice(0, 60);
           if (b.lang) lang = String(b.lang).slice(0, 8);
+          const prev = pathOfId(agentCur) != null ? agentCur : (ask && ask.prev) || '';
           const id = place(b), prompt = String(b.prompt || '').slice(0, 2000);
-          if (b.wait) { ask = { token: crypto.randomBytes(8).toString('hex'), prompt, id, done: false, dir: '' }; lastSay = ''; } else if (prompt) { lastSay = prompt; sayId = id; }
+          if (b.wait) { ask = { token: crypto.randomBytes(8).toString('hex'), prompt, id, done: false, dir: '', seen: Date.now(), prev }; idle = null; lastSay = ''; } else if (prompt) { lastSay = prompt; sayId = id; }
           cast({ open: id, prompt, asking: !!b.wait, agent: agentName, maps: 1 });
           if (!clients.size && b.open !== false) openBrowser(`http://127.0.0.1:${port}/`);
           return send(res, 200, { ok: true, token: b.wait ? ask.token : '', clients: clients.size, id });
         }
         if (p === '/api/asked') {
+          if (!ask && idle && idle.token === b.token && !b.cancel) {   // the waiting command was only slow (the computer slept): its question is live again
+            ask = idle; idle = null; agentCur = ask.id; if (lastSay === ask.prompt && sayId === ask.id) lastSay = '';
+            cast({ prompt: ask.prompt, promptId: ask.id, asking: true });
+          }
           if (!ask || ask.token !== b.token) return send(res, 200, { ok: true, gone: true });
-          if (b.cancel) { ask = null; cast({ prompt: '', asking: false }); return send(res, 200, { ok: true }); }
-          if (ask.done) { const dir = ask.dir; ask = null; return send(res, 200, { ok: true, done: true, dir }); }
+          ask.seen = Date.now();
+          if (ask.done) { const dir = ask.dir; endAsk(); return send(res, 200, { ok: true, done: true, dir }); }   // also when the command was about to give up
+          if (b.cancel) { askToLine(); return send(res, 200, { ok: true }); }   // the agent stopped waiting: a later hand-over goes to the inbox
+          if (ask.replied) { askToLine(); return send(res, 200, { ok: true, replied: true }); }   // answered in a line instead of a picture: the line is in the inbox
           return send(res, 200, { ok: true, done: false });
         }
         if (p === '/api/read') {
@@ -583,19 +642,32 @@ async function runServer(o, mode) {
           return send(res, 200, { ok: true, id, path: pth, parent: par.path, node, clients: clients.size });
         }
         // /api/push: change a canvas that is (or will be) open
-        let target = agentCur || shown || ensureHome().id;
-        if (typeof b.map === 'string') { const mp = findMap(b.map); if (!mp) return send(res, 400, { ok: false, error: 'no such map', maps: A.maps.map(x => x.path || 'home') }); target = mp.id; }
+        let target = agentCur || (A.viz !== false ? ensureHome().id : shown || ensureHome().id);   // no page of the agent's own in play: a plain update is about the project map
+        if (typeof b.map === 'string') {   // a map by path, or any page by its draft id
+          const mp = findMap(b.map); if (mp) target = mp.id; else if (okId(b.map) && fs.existsSync(draftPath(b.map))) target = b.map;
+          else return send(res, 400, { ok: false, error: 'no such map', maps: A.maps.map(x => x.path || 'home') });
+        }
         const { say, map: _m, ...ops } = b;
         if (typeof say === 'string' && say.trim()) { lastSay = say.trim().slice(0, 500); sayId = ''; cast({ say: lastSay }); }
         if (Object.keys(ops).length) { enqueue(target, ops); keep(); cast({ queue: target }); }
-        return send(res, 200, { ok: true, clients: clients.size, path: Object.keys(ops).length ? pathOfId(target) : null });
+        const has = Object.keys(ops).length > 0, tp = has ? pathOfId(target) : null, sk = has && tp == null;
+        return send(res, 200, { ok: true, clients: clients.size, onScreen: clients.size > 0 && shown === target, path: tp, sketch: sk, title: sk ? titleOf(target) : '' });
       }
       if (m === 'POST' && p === '/api/submit') {
         const body = await readBody(req);
         const dir = writeResult(o.out, body, live ? pathOfId(body.draftId) === '' : !!o.map);
-        const answered = !!(live && ask && !ask.done);
+        const answered = !!(live && ask && !ask.done && Date.now() - ask.seen < 8000);   // only while the command that asked is still there to take it
         send(res, 200, { ok: true, dir, answered });
-        if (live) { if (answered) { ask.done = true; ask.dir = dir; lastSay = ''; } else { const mp = okId(body.draftId) ? pathOfId(body.draftId) : null; inboxAdd(o.out, { result: dir, title: String(body.title || '').slice(0, 80), ...(mp == null ? {} : { map: mp || 'home' }) }); } return; }
+        if (live) {
+          if (answered) { ask.done = true; ask.dir = dir; ask.doneAt = Date.now(); ask.title = String(body.title || ''); lastSay = ''; }
+          else {
+            const over = (ask && !ask.done) || (sayId && body.draftId === sayId && idle);   // the picture answers a question nobody is waiting on any more
+            if (ask && !ask.done) endAsk();
+            if (over) { idle = null; lastSay = ''; sayId = ''; cast({ prompt: '', asking: false }); }
+            resultToInbox(dir, body.draftId, body.title);
+          }
+          return;
+        }
         if (mode === 'serve') { console.log(`\n[drawprompt] saved ${dir}`); return; }
         if (!done) { done = true; printResult(dir); setTimeout(() => process.exit(0), 400); }
         return;
@@ -625,6 +697,8 @@ async function runServer(o, mode) {
     process.on('SIGINT', () => quit(0)); process.on('SIGTERM', () => quit(0));
     setInterval(() => { for (const c of clients) c.write(': keep-alive\n\n'); }, 25000).unref?.();
     setInterval(() => { if (!clients.size && Date.now() - lastTouch > 8 * 3600e3) quit(0); }, 600e3).unref?.();   // nobody has looked or called for 8 hours
+    let miss = 0; setInterval(() => { miss = mine() ? 0 : miss + 1; if (miss >= 2) process.exit(0); }, 10000).unref?.();   // .drawprompt was removed or another board took over: no command can reach this one any more
+    setInterval(sweepAsk, 3000).unref?.();
     if (A.viz !== false) ensureHome(o.map, o.depth);
     if (!o.daemon) {   // kept in the foreground on purpose (harnesses that stop detached processes)
       place({ seed: o.seed, images: o.images.map(loadImage), map: !!o.map, mapDir: o.map, depth: o.depth, resume: o.resume }); lastSay = o.ask || o.say || ''; sayId = lastSay ? shown : '';
