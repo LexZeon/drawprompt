@@ -132,20 +132,21 @@ Or pick the way your tools already use:
 To do it by hand you need [Node.js](https://nodejs.org) 18 or newer, nothing else.
 
 ```bash
-git clone https://github.com/LexZeon/drawprompt
-cd drawprompt
-node install.mjs
+git clone --depth 1 https://github.com/LexZeon/drawprompt
+node drawprompt/install.mjs
 ```
 
-The installer finds the agents on this machine and copies the skill into each one's skills folder: Claude Code, Codex, OpenCode, Gemini CLI, Cursor, Copilot, Windsurf, Goose, Amp, and the shared `~/.agents/skills`.
+Run both from your project folder; the two lines are the same in PowerShell, cmd, bash and zsh. The `drawprompt` folder can be deleted afterwards.
+
+A skill is just a folder with a `SKILL.md` in it, so the installer does one simple thing: it copies that folder to the shared skills folder `~/.agents/skills`, which Codex, Antigravity, OpenCode, DeepSeek Harness and other agents read, and gives a copy to each agent it finds that only reads a folder of its own (Claude Code, Antigravity, Gemini CLI, Cursor, Copilot, Windsurf, Goose, Amp). When an agent runs it inside a sandbox that keeps your home folder read-only, it installs into the current project's `.agents/skills` instead and says so. It only ever writes its own `drawprompt` folder.
 
 | You want | Run |
 | --- | --- |
-| Only the current project | `node install.mjs --project` |
-| Only one agent | `node install.mjs --agent codex` |
-| Any other skills folder | `node install.mjs --dir <path>` |
-| An agent without skills | `node install.mjs --snippet`, then paste the output into its `AGENTS.md` or rules file |
-| Remove it (your drafts stay) | `node install.mjs --uninstall` |
+| Only the current project | `node drawprompt/install.mjs --project` |
+| Only one agent | `node drawprompt/install.mjs --agent claude-code` |
+| Any other skills folder | `node drawprompt/install.mjs --dir <path>` |
+| An agent without skills | `node drawprompt/install.mjs --snippet`, then paste the output into its `AGENTS.md` or rules file |
+| Remove it (your drafts stay) | `node drawprompt/install.mjs --uninstall` |
 
 Restart your agent, then just say what you want:
 
@@ -207,6 +208,8 @@ Once the board has been opened in a project, it stays open in a browser tab and 
 - 📋 **Templates that get you understood in one go.** The Project brief lays out the goal, the users, what is in and out of scope, the limits and what counts as done. Also: add a feature, fix a problem, system layout, user journey, flowchart, wireframe, timeline, compare, writing outline, study plan, trip plan.
 - ⌨️ **No drawing needed.** Type notes, type an indented outline that becomes a mind map, or dictate.
 - 🖼️ **Mark up a screenshot.** Paste or drop an image and circle things on it.
+- 📎 **Drop in files, folders and pictures.** Each file becomes a card with an icon. Drop it on a block and it hangs there and travels with it. The agent gets the file's address on your computer, so it opens the real thing. Pasting a path, or dragging one out of your editor, makes a card too.
+- 🧷 **Everything can be connected.** A line can start and end on anything: a block, a piece of text, a picture, a file, even a freehand scribble. Every connection is written out for the agent as "A → B".
 
 **The agent draws**
 
@@ -222,6 +225,7 @@ Once the board has been opened in a project, it stays open in a browser tab and 
 - 💾 **Drafts are never lost.** Everything auto-saves to `~/.drawprompt/drafts`. Reopen, revise and send again. Delete only moves to `.trash`.
 - 📌 **Each project remembers its map.** Next time it opens the one you corrected.
 - 📱 **Draw on a tablet.** With `--lan`, a device on the same network opens the board through a link that carries a secret key. Off by default.
+- 🪟 **Sits beside the chat.** In an app with its own browser pane (Claude desktop, Codex, Antigravity and the like) the agent opens the board there instead of in a separate browser window. It fits a narrow pane.
 - 🌍 **Five languages:** 简体中文, English, 日本語, 한국어, Español. The board follows your browser and has a language menu. The text handed to the agent follows the same language.
 - 🪶 **Zero dependencies.** One HTML file and one Node script.
 
@@ -270,6 +274,7 @@ The board itself is a small background process, one per project, started the fir
 
 - The board runs on your computer. The script only answers requests from `127.0.0.1`, and nothing is uploaded.
 - While the live map is on, the agent can read what is on the board at any time, not only when you click **Hand to agent**. The board says so next to the button. Turn the switch off in the **Maps · Drafts** menu if you want it to see a picture only when you hand it over.
+- A file you drop on the board is looked up in your project folder (same name, size and time), so the agent gets its real address. A file from somewhere else is copied into the project's `.drawprompt/files/` when it is 20 MB or smaller; a bigger one is not copied, and its card asks you to paste the path. The board never searches the rest of your disk. These addresses are part of the text the agent reads.
 - `--lan` is off unless you ask for it. When on, other devices need the secret key in the link.
 - Voice input uses your browser's built-in speech recognition and starts only when you tap the microphone. Some browsers send the audio to their own cloud service. If that matters to you, use system dictation (`Win+H` on Windows, `Fn` twice on a Mac) or type.
 - A sketch enters the agent's context like any picture you send it.

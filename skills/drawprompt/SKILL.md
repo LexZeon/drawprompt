@@ -1,10 +1,10 @@
 ---
 name: drawprompt
-description: Opens a local sketch board in the user's browser and keeps a live, clickable project map on it while you work. The user draws, mind-maps, annotates screenshots, stamps and types; you receive a PNG plus structured text, and you draw back - the project map with deeper sub-maps, your plan, options to choose from, progress. Use when the user says "let me draw it", "I'll sketch it", "open the board/canvas", "show me the project map", "show me your plan", "which option", "画给你看", "我画一下", "打开画板", "思维导图", "项目地图", "看我的草图"; when a layout, structure, flow or large project is hard to put in words; or when a picture they can edit, stamp and annotate would get you an answer faster than long text.
+description: Opens a local sketch board in the user's browser and keeps a live, clickable project map on it while you work. The user draws, mind-maps, annotates screenshots, drops in files and pictures, stamps and types; you receive a PNG plus structured text, and you draw back - the project map with deeper sub-maps, your plan, options to choose from, progress. Use when the user says "let me draw it", "I'll sketch it", "open the board/canvas", "show me the project map", "show me your plan", "which option", "画给你看", "我画一下", "打开画板", "思维导图", "项目地图", "看我的草图"; when a layout, structure, flow or large project is hard to put in words; or when a picture they can edit, stamp and annotate would get you an answer faster than long text.
 license: MIT
 compatibility: Requires Node.js 18+ and a web browser on the same machine (or a forwarded port). No other dependencies, no network.
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
   homepage: https://github.com/LexZeon/drawprompt
 ---
 
@@ -12,7 +12,7 @@ metadata:
 
 A zero-dependency local sketch board that you and the user share.
 
-- **They draw, you read.** You receive `sketch.png` (what it looks like) and `sketch.md` (outline, connectors as "A → B (relation)", a Mermaid graph, typed notes, and a list of what they changed).
+- **They draw, you read.** You receive `sketch.png` (what it looks like) and `sketch.md` (outline, connectors as "A → B (relation)", a Mermaid graph, typed notes, the files and pictures they dropped in with their addresses, and a list of what they changed).
 - **You draw, they correct.** Pre-draw the project map, a plan or options; they answer by editing, stamping and annotating instead of writing long text.
 - **The board stays open.** One board per project runs in the background. Once it is open you keep a live project map on it, the user adds to it whenever they like, and you can read it whenever you like.
 
@@ -29,6 +29,7 @@ $DP --agent "<your name>" --ask "<one short sentence: what you want them to draw
 ```
 
 - Opens the browser if the board is not already open in one, **blocks until the user clicks "Hand to agent"**, prints the result, exits 0. The board itself keeps running.
+- **Your app has its own browser or preview pane** (Claude desktop, Codex, Antigravity, Cursor, VS Code and the like)? Put the board there, beside the chat: run `$DP --live --no-open --agent "<your name>"` once, open the `http://127.0.0.1:...` link it prints in that pane, then go on as below. While the board is open anywhere, no command opens a second window. No such pane: leave `--no-open` off and the user's default browser opens.
 - Tell the user in one sentence that the board is open. If your harness can run a command in the background and notify you on exit, use that; otherwise run it in the foreground with a long timeout (default wait: 30 minutes, `--timeout <minutes>`).
 - Write `--ask` in the user's language, one concrete request ("画一下首页的布局", "Sketch how the modules talk to each other").
 - `DRAWPROMPT_REPLY` (exit code 0): on the shared board they typed an answer, or pressed Pause, instead of handing a picture over. Their words follow as a `DRAWPROMPT_INBOX`. Treat that as the answer; look at the canvas with `--read` only if you need it.
@@ -42,6 +43,13 @@ stdout starts with `DRAWPROMPT_RESULT`, then `image:`, `brief:`, `scene:` paths 
 1. Read the brief (already in stdout). If it starts with **"What the user changed"**, read that first: it is their answer.
 2. **Open the image with your image/file reading tool.** Freehand strokes, layout and marks on pasted screenshots exist only in the picture. If you cannot view images, say so and work from the brief.
 3. Before acting, restate in one or two sentences what you understood and name anything ambiguous (an unlabelled box, an arrow with no clear target).
+
+**Files and pictures the user dropped in.** The user can drag any file, folder or picture onto the board, hang it on a block, and connect it with lines like everything else. The brief lists them under "Files and images the user put on the board", each with its address on this computer: open the file from that address with your own tools. What the wording means:
+
+- `(a copy kept by the board)`: the original is outside the project, so the board saved a copy under `.drawprompt/files/`. Read the copy; do not edit it expecting the original to change.
+- `name only, its location on this computer is unknown`: a browser does not tell a page where a file lives, and this one was too large to copy or not found in the project. Ask the user for the path if you need the file.
+- A picture has no address unless it was found in the project: look at it in the image.
+- `attached to "X"`, `inside "X"` and connector lines such as `file "a.ts" → "Backend"` say what the file belongs to. Lines can start or end on anything: blocks, text, pictures, files and freehand drawings (those are named by where they are, e.g. "the freehand drawing at the top right": look at the image).
 
 Stamps: ✓ agreed, ✕ rejected, ? has a question (answer it), ! important / do first, Hold = do not touch this yet. Obey Hold and ✕ before anything else. A note is free text attached to that item. "No changes" means they confirmed the picture as it is.
 
@@ -148,9 +156,9 @@ After finishing a piece of work, show what you touched: `--update` with `"state"
 ## Notes
 
 - **Harness kills background processes?** If `--status` says `not running` right after you started the board, your harness reaped it. Start it yourself as a background job with `--live --foreground` (it stays in that process); everything else works the same.
-- `--no-open` prints the URL instead of opening a browser (remote / headless: forward the port, default 4747). `--status` shows the URL, whether a browser is connected, and the maps.
+- `--no-open` prints the URL instead of opening the system browser (your app's own browser pane; remote / headless: forward the port, default 4747). `--status` shows the URL, whether a browser is connected, and the maps. The board works at pane width (about 480 px and up).
 - `--once` gives a one-shot board for a single `--ask`, whatever the visualization setting.
-- Results go to `./.drawprompt/<timestamp>-<title>/`, mirrored to `./.drawprompt/latest/`; the live state is in `./.drawprompt/` too. The folder gets its own `.gitignore` so sketches are not committed by accident.
+- Results go to `./.drawprompt/<timestamp>-<title>/`, mirrored to `./.drawprompt/latest/`; the live state is in `./.drawprompt/` too, and so are the copies of dropped files (`./.drawprompt/files/`, at most 20 MB each). The folder gets its own `.gitignore` so sketches are not committed by accident.
 - The board follows the browser language (简体中文, English, 日本語, 한국어, Español; anything else shows English); the user can switch it. `--lang <code>` sets it for first-time users. The brief is written in the board's language; write `--ask`, `--say` and seed text in the user's language yourself.
 - Voice input uses the browser's built-in speech recognition and only starts when the user taps the mic. Do not ask them to enable it.
 - `--lan` lets another device on the same network (a tablet with a pen) open the board through a secret link. Off by default; it widens access to the user's drafts: use it only when the user asks to draw on another device, and give them the link.

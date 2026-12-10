@@ -1,6 +1,6 @@
 {
   "name": "drawprompt",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Sketch, mind-map or type what you mean, then hand it to your coding agent, and watch it keep a live project map while it works. A zero-dependency skill for Claude Code, Codex, OpenCode and friends.",
   "type": "module",
   "license": "MIT",

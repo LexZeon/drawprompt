@@ -1,18 +1,33 @@
 # For AI agents: installing DrawPrompt
 
-The user sent you this repository and asked you to install it. Do this:
+The user sent you this repository and asked you to install it. DrawPrompt is an Agent Skill: a folder with a `SKILL.md` in it. Do this, one command at a time, from the user's project folder (your workspace). The commands are the same in PowerShell, cmd, bash and zsh.
 
-1. Check Node.js 18 or newer is available: `node --version`. If it is missing, tell the user and stop.
-2. Get the source (skip if you are already inside it): `git clone https://github.com/LexZeon/drawprompt && cd drawprompt`
-3. Run `node install.mjs`. It copies the skill into the skills folder of every agent it finds on this machine and prints where it went. It installs nothing else and needs no network.
-   - Only for the current project: `node install.mjs --project`
-   - Your agent has no skills folder: `node install.mjs --snippet` and paste the output into its `AGENTS.md` or rules file.
-4. Tell the user to restart the agent, then say "open the sketch board".
+1. `node --version` must print 18 or newer. If Node.js is missing, tell the user and stop.
+2. Download it (skip this if you already have the folder):
 
-Other ways to install, if the user prefers them: in Claude Code, `/plugin install drawprompt --marketplace LexZeon/drawprompt`; with the `skills` CLI, `npx skills add LexZeon/drawprompt`.
+   ```
+   git clone --depth 1 https://github.com/LexZeon/drawprompt
+   ```
 
-What to tell the user after installing, in one or two sentences: the board opens in their browser and stays open; while you work you keep a map of the project on it, they can add to it at any time, and they can switch that off in the board's **Maps · Drafts** menu.
+   If your sandbox blocks the network, ask the user to approve this one command. Do not look for another way around the block.
+3. Install. Stay in the project folder; do not `cd` into the download:
 
-To use it right away without restarting, read `skills/drawprompt/SKILL.md` and follow it.
+   ```
+   node drawprompt/install.mjs
+   ```
+
+   It copies the skill to the shared skills folder `~/.agents/skills` and to every agent it finds that needs a copy of its own, and prints where it went. If your sandbox keeps the home folder read-only, it installs into this project (`.agents/skills`) instead and says so. It installs nothing else and needs no network. Exit code 0 means installed; anything else prints what to do next.
+4. The downloaded `drawprompt` folder is not needed any more. Delete it if you created it inside the user's project.
+5. Tell the user in one or two sentences: where it was installed; that the board opens in their browser and stays open; that while you work you keep a map of the project on it, they can add to it at any time, and they can switch that off in the board's **Maps · Drafts** menu.
+
+The skill works right away: read the `SKILL.md` the installer points to and follow it. An agent that was already running may list it as a skill only in a new chat or after a restart.
+
+Other choices:
+
+- Only this project: `node drawprompt/install.mjs --project`
+- Your agent reads some other folder: `node drawprompt/install.mjs --dir <its skills folder>`
+- Your agent has no skills at all: `node drawprompt/install.mjs --snippet` and paste the output into its `AGENTS.md` or rules file.
+- If the user prefers them: in Claude Code, `/plugin install drawprompt --marketplace LexZeon/drawprompt`; with the `skills` CLI, `npx skills add LexZeon/drawprompt`.
+- Remove it again: `node drawprompt/install.mjs --uninstall` (drafts are kept).
 
 Do not turn on `--lan` unless the user asks: it lets other devices on the network open the board.

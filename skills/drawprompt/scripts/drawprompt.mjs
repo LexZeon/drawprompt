@@ -85,7 +85,9 @@ Other
   --foreground           Keep the board in this process instead of the background (for
                          harnesses that stop detached processes; run it as a background job)
   --once                 One-shot board for this call only, whatever --viz says
-  --no-open              Do not open a browser (prints the URL)
+  --no-open              Do not open the system browser; print the URL instead. Use it when
+                         your app has its own browser or preview pane (open the URL there, so
+                         the board sits beside the chat), and on remote or headless machines
 
 Result (stdout) starts with DRAWPROMPT_RESULT and lists image / brief / scene paths and
 the draft id, followed by the brief itself. When you pre-drew or the draft was handed over
@@ -177,6 +179,46 @@ function folderMap(root, depth = 2, cap = 12) {
   };
   walk(root, 1);
   return JSON.stringify({ mindmap: lines.join('\n'), layout: 'right' });
+}
+
+// ---------- files the user dropped on the board ----------
+// A browser never tells a page where a dropped file lives. The board looks for it in the project (same name, size and
+// time) so the agent gets the real address; only a small file from somewhere else is copied into .drawprompt/files.
+const FILE_MAX = 20 * 1024 * 1024;
+const SKIP_DEEP = new Set(['node_modules', '.git', '.drawprompt', 'venv', '.venv', '__pycache__', '.next', '.cache']);
+const safeName = s => path.basename(String(s || 'file')).replace(/[\/:*?"<>|\x00-\x1f]/g, '_').slice(-120) || 'file';
+const foundAt = (root, full, extra) => { const rel = path.relative(root, full); return { path: full, name: path.basename(full), ...(rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? { rel: rel.split(path.sep).join('/') } : {}), ...extra }; };
+function locateFile(root, q) {
+  const name = String((q && q.name) || ''), dir = !!(q && q.dir), size = Number(q && q.size), mtime = Number(q && q.mtime) || 0;
+  if (!name || /[\/]/.test(name)) return null;
+  const same = process.platform === 'linux' ? (a, b) => a === b : (a, b) => a.toLowerCase() === b.toLowerCase();
+  const t0 = Date.now(), queue = [[root, 0]]; let seen = 0, loose = null;   // breadth first: the nearest match wins
+  while (queue.length) {
+    const [d, depth] = queue.shift();
+    let ents; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { continue; }
+    for (const e of ents) {
+      if (++seen > 60000 || Date.now() - t0 > 1500) return loose;
+      const full = path.join(d, e.name);
+      if (e.isDirectory()) {
+        if (dir && same(e.name, name)) return foundAt(root, full, { dir: true });
+        if (depth < 12 && !SKIP_DEEP.has(e.name)) queue.push([full, depth + 1]);
+      } else if (!dir && same(e.name, name)) {
+        let st; try { st = fs.statSync(full); } catch { continue; }
+        if (st.size !== size) continue;
+        if (!mtime || Math.abs(st.mtimeMs - mtime) < 2500) return foundAt(root, full, { size: st.size });
+        loose = loose || foundAt(root, full, { size: st.size });   // same name and size, saved at another time: still the likeliest one
+      }
+    }
+  }
+  return loose;
+}
+function checkPath(root, raw) {   // an address the user typed, pasted or dragged out of an editor: does this computer have it?
+  let s = String(raw || '').trim().replace(/^"(.*)"$/, '$1'); if (!s || s.length > 1024) return null;
+  if (/^file:\/\//i.test(s)) { try { s = fileURLToPath(s); } catch { return null; } }
+  else if (/^~[\/]/.test(s)) s = path.join(os.homedir(), s.slice(2));
+  const full = path.resolve(root, s);
+  let st; try { st = fs.statSync(full); } catch { return null; }
+  return foundAt(root, full, st.isDirectory() ? { dir: true } : { size: st.size });
 }
 
 // --image: read a picture into the seed so the user can circle things on it
@@ -307,6 +349,7 @@ function mapLines(st) {
 function printFooter(st) {   // every reply reminds the agent that the board is shared and stays open
   if (!st) return;
   const L = ['', '----- shared board (stays open) -----', `url: ${boardUrl(st)}   browser connected: ${st.clients ? 'yes' : 'no'}   visualization: ${st.viz ? 'on' : 'off'}`];
+  if (!st.clients) L.push('Nobody has the board open. If your app has its own browser or preview pane, open the url there; otherwise give the user the link.');
   if (st.viz) {
     L.push('maps:', ...mapLines(st));
     L.push('Keep the project map current while you work; the user watches it and can add to it at any time:',
@@ -326,7 +369,7 @@ async function cmdAsk(o, d, wait) {
   if (o.lan && !(r.lan || []).length) console.error('[drawprompt] this board was started without --lan. Run --stop first, then start again with --lan.');
   for (const u of r.lan || []) console.error('[drawprompt] other devices on this network (secret link, anyone who has it can read and change the drafts): ' + u);
   if (!wait) {
-    console.log(`DRAWPROMPT_LIVE board ${d.started ? 'started' : 'already running'} at ${url}${r.clients ? '' : o.open ? '  (opening the browser)' : '  (not open in a browser: give the user this link)'}`);
+    console.log(`DRAWPROMPT_LIVE board ${d.started ? 'started' : 'already running'} at ${url}${r.clients ? '' : o.open ? '  (opening the browser)' : '  (not open anywhere yet: open this link in your app\'s own browser pane if it has one, otherwise give it to the user)'}`);
     printFooter(await liveCall(o.out, '/api/status')); return;
   }
   console.error(`[drawprompt] board: ${url}`); console.error('[drawprompt] waiting for the user to hand the sketch over…');
@@ -492,6 +535,7 @@ async function runServer(o, mode) {
     : { mode, agent: o.agent || '', prompt: o.ask || '', seed: seedUsed ? '' : o.seed || '', map: !!o.map, layout: o.layout || '', resume: seedUsed ? (readJson(STATE, {}).current || '') : o.resume || '', lang: o.lang || '', cwd: local ? PROJ : '', current: readJson(STATE, {}).current || '' };
   const send = (res, code, obj) => { const b = Buffer.from(JSON.stringify(obj)); res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'content-length': b.length, 'cache-control': 'no-store' }); res.end(b); };
   const readBody = req => new Promise((ok, bad) => { const chunks = []; let n = 0; req.on('data', c => { n += c.length; if (n > MAX_BODY) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { bad(e); } }); req.on('error', bad); });
+  const readRaw = (req, max) => new Promise((ok, bad) => { const chunks = []; let n = 0; req.on('data', c => { n += c.length; if (n > max) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); }); req.on('end', () => ok(Buffer.concat(chunks))); req.on('error', bad); });
   const mine = () => { const cur = readJson(liveFile(o.out), null); return !!cur && cur.key === key; };
   const quit = code => { try { if (live && mine()) fs.rmSync(liveFile(o.out), { force: true }); } catch {} process.exit(code); };   // never remove another board's file
   const nowDir = () => { const d = path.join(o.out, 'now'); fs.mkdirSync(d, { recursive: true }); ensureIgnore(o.out); return d; };
@@ -652,6 +696,16 @@ async function runServer(o, mode) {
         if (Object.keys(ops).length) { enqueue(target, ops); keep(); cast({ queue: target }); }
         const has = Object.keys(ops).length > 0, tp = has ? pathOfId(target) : null, sk = has && tp == null;
         return send(res, 200, { ok: true, clients: clients.size, onScreen: clients.size > 0 && shown === target, path: tp, sketch: sk, title: sk ? titleOf(target) : '' });
+      }
+      if (m === 'POST' && p.startsWith('/api/files/')) {   // where a dropped file lives; only for a browser on this computer
+        if (!local) return send(res, 403, { ok: false, error: 'this computer only' });
+        if (p === '/api/files/locate') { const b = await readBody(req); return send(res, 200, { ok: true, ...(locateFile(PROJ, b) || {}) }); }
+        if (p === '/api/files/check') { const b = await readBody(req); return send(res, 200, { ok: true, files: (Array.isArray(b.paths) ? b.paths : []).slice(0, 24).map(x => checkPath(PROJ, x)) }); }
+        if (p === '/api/files/put') {
+          const buf = await readRaw(req, FILE_MAX), dir = path.join(o.out, 'files'); fs.mkdirSync(dir, { recursive: true }); ensureIgnore(o.out);
+          const full = path.join(dir, Date.now().toString(36) + '-' + safeName(url.searchParams.get('name'))); fs.writeFileSync(full, buf);
+          return send(res, 200, { ok: true, path: full });
+        }
       }
       if (m === 'POST' && p === '/api/submit') {
         const body = await readBody(req);

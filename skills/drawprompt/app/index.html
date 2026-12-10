@@ -262,9 +262,10 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
 @media (max-width:820px){
   #panel{width:calc(100vw - 32px);top:auto;bottom:74px;max-height:60vh}
   #saved,#brand .txt{display:none!important}
-  #ask{top:112px;left:76px;right:16px;transform:none;max-width:none;text-align:left;padding:7px 14px 8px}
+  #ask{top:122px;left:76px;right:16px;transform:none;max-width:none;text-align:left;padding:7px 14px 8px}
   #ask .q{font-size:15px}
-  #nav{bottom:auto;top:60px;left:auto;right:16px;flex-wrap:wrap;max-width:60vw}
+  #nav{bottom:auto;top:60px;left:auto;right:16px;flex-wrap:nowrap;max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
+  #nav>*{flex:none}
   #tpl{width:calc(100vw - 96px)}
 }
 @media (max-width:520px){#nav{left:16px;right:16px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#nav>*{flex:none}}
@@ -373,24 +374,24 @@ zh: {
   tips:{ undo:'撤销 Ctrl+Z', redo:'重做 Ctrl+Shift+Z', zoomOut:'缩小', zoomIn:'放大', fit:'看全部', clear:'清空画布（可撤销）', help:'快捷键', lang:'Language / 语言', fingerDraw:'手指：画画（点击改为移动画布）', fingerPan:'手指：移动画布（点击改为画画）' },
   colors:['墨', '朱砂', '靛青', '松绿', '藤黄', '黛紫'], sizes:['细', '中', '粗'],
   rels:['依赖', '调用', '数据流', '包含', '然后', '导致'], relLab:'关系', relNone:'无',
-  fab:{ enter:'进入', sub:'子地图', edit:'改字', child:'子项', sibling:'同级', del:'删除', tidy:'整理' },
+  fab:{ path:'位置', enter:'进入', sub:'子地图', edit:'改字', child:'子项', sibling:'同级', del:'删除', tidy:'整理' },
   chips:['我想要的效果是：', '最重要的是：', '不要：', '参考：', '红色表示：'],
   tplG1:'让 Agent 一次听懂 · 填空就行', tplG2:'画结构 · 插入后双击改字', rec:'推荐',
   empty:'画布还是空的，先画点什么或写几句', emptyCanvas:'画布是空的', cleared:'已清空', undoBtn:'撤销',
   copied:'图片已复制，粘贴到 Claude Code / Codex 对话里就行', copyFail:'浏览器不让复制图片，已改为下载', mdCopied:'文字说明已复制',
   sendFail:'没送出去：{0}。草稿没丢，可以先用「复制图片」', quota:'浏览器暂存空间满了（图片较大），草稿仍会存到磁盘',
-  imgAdded:'图片已放上来，可以直接在上面圈画标注', listToMap:'已把列表变成思维导图', tplTip:'双击任意文字就能改；选中节点按 Tab 加子项',
+  imgAdded:'图片已放上来，可以直接在上面圈画标注', fileAdded:'文件已放上来。拖到方块上就附在它上面，也可以用连线连起来', fileNameOnly:'只记下了文件名：直接打开的画板读不到文件在哪', fileBig:'文件比较大，没有拷贝。双击卡片，把它的完整路径贴进去就行', dirNoPath:'没在项目里找到这个文件夹。双击卡片，把它的完整路径贴进去', attachedTo:'已附到「{0}」上，拖开就取消', pathPh:'粘贴完整路径，按回车', pathBad:'这台电脑上找不到这个路径', pathOk:'已记下它的位置', fileMetaNo:'还不知道位置', fileMetaCopy:'已存一份副本', listToMap:'已把列表变成思维导图', tplTip:'双击任意文字就能改；选中节点按 Tab 加子项',
   stamps:{ ok:['✓', '没问题'], no:['✕', '不要'], q:['?', '有疑问'], bang:['!', '重要 / 优先'], stop:['停', '先别动这里'] }, fabCm:'留言', cmPh:'想对这里说什么？回车保存', cmMic:'语音', cmDel:'删掉', cmOk:'好了', openRef:'打开', tourLab:'Agent 讲解', tourPrev:'上一步', tourNext:'下一步', tourEnd:'结束', tourAgain:'再讲一遍', legend:'● 做完  ◐ 正在做  ○ 还没动  ＋ 新增  ～ 改过', modeLive:'和 {0} 共享中：你加的、盖的章、写的字它都看得到。按钮是把整张图现在交给它', liveSay:'Agent：{0}', liveSent:'已告诉 Agent', liveSentS:'画板可以一直开着，Agent 的进度会实时出现在图上。\n你随时可以盖章、留言，或者改完再交一次。', planTitle:'计划', optTitle:'方案 {0}', tplG3:'不只写代码', tidied:'已整理', seeded:'Agent 先画了个草稿，随便改', chg:'你的改动 {0} 处，会一起告诉 Agent', chgZero:'还没改动；原样交回 = 确认这张图', mapAsk:'这是我理解的项目地图。哪里不对直接改：改名、拖动、连线、圈出来都行，改完交给我。', penSeen:'检测到手写笔：手指改为移动画布，笔来画',
   outlineApplied:'大纲已应用到画布', outlineEmpty:'大纲是空的',
   savedAt:'已自动保存 {0}', saving:'保存中…', untitled:'未命名草稿', newDraft:'＋ 新草稿', draftsHead:'我的草稿（自动保存在本机）', sentTag:'已发送', draftDeleted:'草稿已删除', nItems:'{0} 个元素',
   draftsTip:'草稿存在本机的 ~/.drawprompt/drafts，删除的会先进 .trash 文件夹。', draftsTipLocal:'草稿存在这个浏览器里。通过 Agent 打开画板时会同时存到磁盘。',
   help:[['Ctrl+Z Ctrl+Shift+Z', '撤销 / 重做'], ['Alt+↑ Alt+↓', '回到上一层地图 / 进入选中节点的子地图'], ['V', '选择 / 拖动（拖空白处框选）'], ['P H', '画笔 / 荧光笔'], ['R O A', '方框 / 圆圈 / 箭头（从图形拖到图形自动连上）'], ['T M', '文字 / 思维导图节点'], ['E I', '橡皮 / 插入图片'], ['Tab Enter', '选中节点：加子项 / 加同级'], ['←↑↓→', '在导图节点之间移动'], ['双击 F2', '改文字（方框、圆圈、箭头也能写字）'], ['1–6', '换颜色（选中时直接改色）'], ['空格拖动', '平移；Ctrl+滚轮缩放；双指捏合'], ['手写笔', '有压感；笔尾橡皮可擦；手掌不会误触'], ['Ctrl ↵', '交给 Agent']], helpTitle:'快捷键与手势',
   mapsDrafts:'地图 · 草稿', pageChanged:'Agent 更新了另一页草图', addedOff:'Agent 加了 {0} 处在你画面外的内容', replyPh:'回 Agent 一句', stopBtn:'⏸ 停一下', stopTip:'让 Agent 先停手，问清楚再继续', replySent:'已发给 Agent，它下一步就会看到', stopSent:'已请 Agent 停一下。它在两步之间才会看到', tipLive:'这块画板会一直开着：Agent 边干活边更新地图，你随时可以加东西，或在顶部回它一句。不想要可以在「地图 · 草稿」里关掉', mapsHead:'项目地图', vizOn:'实时地图已开：Agent 一边干活一边更新这些地图', vizOff:'实时地图已关：Agent 只在问你问题时才打开画板', mapHome:'项目地图', tipUpKey:'回到上一层地图（Alt+↑）', mapNew:'有更新', mapsFresh:'Agent 改了别的地图', mapChanged:'Agent 更新了地图「{0}」', mapOpen:'打开', subAdded:'Agent 加了一张子地图：{0}。点那个节点上的蓝色 ↳ 进去', tipSub:'节点上有蓝色 ↳，表示里面还有一张更细的地图，点它进去', tipUp:'你在子地图里。左上角的深色按钮回到上一层（Alt+↑）', subWanted:'这里还没画。已经告诉 Agent 你想看这部分，你也可以自己先画', subMade:'新的子地图。上一层的那个节点现在会打开它', subName:'先给节点起个名字', subOffline:'子地图要在 Agent 打开画板时才能进入', mapRemoved:'已从地图列表移除（画的内容还在草稿里）', askOpened:'Agent 打开了这一页。左上角一点就回到你的地图', liveShared:'Agent 看得到 · {0}',
-  md:{ mapLine:'地图：{0}', mapHome:'主地图（项目地图）', subOf:'（可点开地图「{0}」）', liveNotes:'- 文字说明现在是：{0}', chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', marksH:'## 用户的标记和留言', markLine:'- {0}：{1}', cmLine:'- {0} 留言：{1}', stName:{ ok:'没问题 / 同意', no:'不要 / 否决', q:'有疑问', bang:'重要 / 优先', stop:'先别动这里' }, agName:{ done:'已完成', doing:'进行中', todo:'未开始', new:'新增', changed:'改过' }, agOf:'[{0}]', refOf:'（文件 {0}）', stOf:'【用户：{0}】', cStamp:'- 给{0}标了「{1}」', cUnstamp:'- 取消了{0}上的「{1}」', cCm:'- 在{0}上留言：{1}', cCmDel:'- 删掉了{0}上的留言', cOrder:'- {0}下面的顺序改成了：{1}', sep:'、', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
+  md:{ fileQ:'文件「{0}」', dirQ:'文件夹「{0}」', imgQ:'图片「{0}」', imgAt:'画面{0}的图片', strokeAt:'画面{0}的手绘', filesH:'## 文件和图片（用户放上来的）', fileLine:'- {0}：{1}{2}', fileAt:'`{0}`（{1}）', fileCopy:'`{0}`（{1}，画板存的一份副本）', dirAt:'`{0}`', fileNoPath:'只知道名字，不知道它在电脑上的位置；需要的话请用户告诉你', imgOrig:'原图 `{0}`', imgSee:'在画面{0}，看图', attached:'，附在 {0} 上', cAttach:'- 把{0}附到了 {1} 上', cDetach:'- 把{0}从 {1} 上拿开了', mapLine:'地图：{0}', mapHome:'主地图（项目地图）', subOf:'（可点开地图「{0}」）', liveNotes:'- 文字说明现在是：{0}', chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', marksH:'## 用户的标记和留言', markLine:'- {0}：{1}', cmLine:'- {0} 留言：{1}', stName:{ ok:'没问题 / 同意', no:'不要 / 否决', q:'有疑问', bang:'重要 / 优先', stop:'先别动这里' }, agName:{ done:'已完成', doing:'进行中', todo:'未开始', new:'新增', changed:'改过' }, agOf:'[{0}]', refOf:'（文件 {0}）', stOf:'【用户：{0}】', cStamp:'- 给{0}标了「{1}」', cUnstamp:'- 取消了{0}上的「{1}」', cCm:'- 在{0}上留言：{1}', cCmDel:'- 删掉了{0}上的留言', cOrder:'- {0}下面的顺序改成了：{1}', sep:'、', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
     boxes:'## 方框 / 圆圈（位置以整张图为参照）', box:'方框', circle:'圆圈', boxLine:'- {0} {1}，在画面{2}{3}', inside:'，位于 {0} 里面', texts:'## 散落的文字标注', textLine:'- 「{0}」（画面{1}）',
     visual:'## 只能看图理解的部分', strokes:'- 手绘笔画 {0} 笔', marks:'，荧光笔 {0} 笔（通常表示强调）', images:'- 用户贴进来的图片 {0} 张（上面的圈画多半是在指具体位置）', colors:'- 用到的颜色：{0}（不同颜色可能代表不同含义）',
     foot:'文字以本文件为准；空间位置、手绘和标注请看同目录的 sketch.png。', q:'「{0}」', noText:'（无字{0}）', empty:'（空）',
-    kinds:{ node:'节点', rect:'方框', ellipse:'圆圈', text:'文字', image:'图片', stroke:'笔画' }, reg:['左上', '上方', '右上', '中左', '正中', '中右', '左下', '下方', '右下'] },
+    kinds:{ file:'文件', node:'节点', rect:'方框', ellipse:'圆圈', text:'文字', image:'图片', stroke:'笔画' }, reg:['左上', '上方', '右上', '中左', '正中', '中右', '左下', '下方', '右下'] },
   sum:{ head:'会发送：一张草图 PNG ＋ 结构化文字', node:'导图 <em>{0}</em> 个节点', shape:'图形 <em>{0}</em>', arrow:'连线 <em>{0}</em>', text:'文字 <em>{0}</em>', stroke:'笔画 <em>{0}</em>', image:'图片 <em>{0}</em>', notes:'说明 <em>{0}</em> 字', empty:'画布是空的。' },
   T:{
     brief:['项目简报', '大项目用这个：目标、用户、范围、限制、验收，一次说清'],
@@ -427,24 +428,24 @@ en: {
   tips:{ undo:'Undo Ctrl+Z', redo:'Redo Ctrl+Shift+Z', zoomOut:'Zoom out', zoomIn:'Zoom in', fit:'Fit all', clear:'Clear canvas (undoable)', help:'Shortcuts', lang:'Language / 语言', fingerDraw:'Finger draws (tap to make it pan)', fingerPan:'Finger pans (tap to make it draw)' },
   colors:['Ink', 'Vermilion', 'Indigo', 'Pine', 'Ochre', 'Plum'], sizes:['Thin', 'Medium', 'Thick'],
   rels:['depends on', 'calls', 'data flow', 'contains', 'then', 'causes'], relLab:'Relation', relNone:'none',
-  fab:{ enter:'Open map', sub:'Deeper map', edit:'Edit', child:'Child', sibling:'Sibling', del:'Delete', tidy:'Tidy' },
+  fab:{ path:'Path', enter:'Open map', sub:'Deeper map', edit:'Edit', child:'Child', sibling:'Sibling', del:'Delete', tidy:'Tidy' },
   chips:['What I want: ', 'Most important: ', 'Do not: ', 'Reference: ', 'Red means: '],
   tplG1:'Get understood in one go · fill the blanks', tplG2:'Structure · double-click to edit', rec:'START HERE',
   empty:'The canvas is empty. Draw something or write a few words first', emptyCanvas:'Canvas is empty', cleared:'Cleared', undoBtn:'Undo',
   copied:'Image copied. Paste it into your Claude Code / Codex chat', copyFail:'Browser blocked image copy; downloaded instead', mdCopied:'Text copied',
   sendFail:'Could not send: {0}. Your draft is safe; use Copy image for now', quota:'Browser storage is full (large images); the draft is still saved to disk',
-  imgAdded:'Image placed. Draw right on top of it to annotate', listToMap:'Turned your list into a mind map', tplTip:'Double-click any text to edit; select a node and press Tab for a child',
+  imgAdded:'Image placed. Draw right on top of it to annotate', fileAdded:'File placed. Drop it on a block to attach it, or connect it with a line', fileNameOnly:'Only the name was kept: a board opened from disk cannot tell where a file lives', fileBig:'Large file, not copied. Double-click the card and paste its full path', dirNoPath:'Folder not found in the project. Double-click the card and paste its full path', attachedTo:'Attached to "{0}". Drag it away to detach', pathPh:'Paste the full path, press Enter', pathBad:'No such path on this computer', pathOk:'Location saved', fileMetaNo:'location unknown', fileMetaCopy:'copy saved', listToMap:'Turned your list into a mind map', tplTip:'Double-click any text to edit; select a node and press Tab for a child',
   stamps:{ ok:['✓', 'Fine'], no:['✕', 'No'], q:['?', 'Question'], bang:['!', 'Important / first'], stop:['Hold', 'Do not touch this yet'] }, fabCm:'Note', cmPh:'What do you want to say about this? Enter saves', cmMic:'Voice', cmDel:'Remove', cmOk:'Done', openRef:'Open', tourLab:'Agent walkthrough', tourPrev:'Back', tourNext:'Next', tourEnd:'Close', tourAgain:'Replay walkthrough', legend:'● done  ◐ in progress  ○ not started  ＋ new  ～ changed', modeLive:'Shared with {0}: it sees what you add, stamp or write here. The button hands over the whole picture right now', liveSay:'Agent: {0}', liveSent:'Told the agent', liveSentS:'Keep the board open: the agent\'s progress shows up on the picture as it works.\nStamp, leave notes, or edit and hand it over again any time.', planTitle:'Plan', optTitle:'Option {0}', tplG3:'Beyond code', tidied:'Tidied', seeded:'Your agent drafted this first. Change anything', chg:'{0} edit(s) of yours will be reported to the agent', chgZero:'No edits yet. Handing it back as is = confirming it', mapAsk:'This is the project as I understand it. Fix whatever is wrong: rename, drag, connect, circle things. Hand it back when done.', penSeen:'Pen detected: finger now pans, pen draws',
   outlineApplied:'Outline applied to canvas', outlineEmpty:'Outline is empty',
   savedAt:'Auto-saved {0}', saving:'Saving…', untitled:'Untitled draft', newDraft:'+ New draft', draftsHead:'My drafts (auto-saved on this machine)', sentTag:'sent', draftDeleted:'Draft deleted', nItems:'{0} items',
   draftsTip:'Drafts live in ~/.drawprompt/drafts on this machine. Deleted ones go to a .trash folder first.', draftsTipLocal:'Drafts live in this browser. When opened by an agent they are also saved to disk.',
   help:[['Ctrl+Z Ctrl+Shift+Z', 'Undo / redo'], ['Alt+↑ Alt+↓', 'Back to the map above / open the selected node\'s map'], ['V', 'Select / move (drag empty space to box-select)'], ['P H', 'Pen / highlighter'], ['R O A', 'Box / circle / arrow (drag shape to shape to connect)'], ['T M', 'Text / mind-map node'], ['E I', 'Eraser / insert image'], ['Tab Enter', 'With a node selected: add child / sibling'], ['←↑↓→', 'Move between map nodes'], ['Dbl-click F2', 'Edit text (boxes, circles, arrows take text too)'], ['1–6', 'Colour (recolours the selection)'], ['Space-drag', 'Pan; Ctrl+wheel zoom; two-finger pinch'], ['Stylus', 'Pressure, tail eraser, palm rejection'], ['Ctrl ↵', 'Hand to agent']], helpTitle:'Shortcuts & gestures',
   mapsDrafts:'Maps · Drafts', pageChanged:'Your agent updated another page', addedOff:'Your agent added {0} item(s) outside your view', replyPh:'Reply to your agent', stopBtn:'⏸ Pause', stopTip:'Ask the agent to stop and check with you before going on', replySent:'Sent. Your agent sees it at its next step', stopSent:'Asked the agent to pause. It sees this between two steps', tipLive:'This board stays open: your agent keeps the map current while it works. Add to it any time, or reply in a line at the top. You can switch this off under Maps · Drafts', mapsHead:'Project maps', vizOn:'Live map is on: your agent keeps these maps current while it works', vizOff:'Live map is off: your agent only opens the board when it asks you something', mapHome:'Project map', tipUpKey:'Back to the map above (Alt+↑)', mapNew:'updated', mapsFresh:'Your agent changed another map', mapChanged:'Agent updated the map "{0}"', mapOpen:'Open', subAdded:'Agent added a deeper map: {0}. Click the blue ↳ on that node', tipSub:'A blue ↳ on a node means there is a deeper map inside. Click it to go in', tipUp:'You are inside a deeper map. The dark button at the top left goes back up (Alt+↑)', subWanted:'Nothing drawn here yet. Your agent has been told you want this part; you can also start it yourself', subMade:'New deeper map. Its node on the map above now opens it', subName:'Give the node a name first', subOffline:'Deeper maps open when the board is started by your agent', mapRemoved:'Removed from the map list (the drawing is kept in your drafts)', askOpened:'Your agent opened this page. Your map is one click back, top left', liveShared:'Agent can see this · {0}',
-  md:{ mapLine:'Map: {0}', mapHome:'home (the project map)', subOf:'(opens map "{0}")', liveNotes:'- Notes now read: {0}', chgAgent:'## What the user changed (compared with the agent\'s version)', marksH:'## The user\'s stamps and notes', markLine:'- {0}: {1}', cmLine:'- Note on {0}: {1}', stName:{ ok:'fine / agreed', no:'no / rejected', q:'has a question', bang:'important / do first', stop:'do not touch this yet' }, agName:{ done:'done', doing:'in progress', todo:'not started', new:'new', changed:'changed' }, agOf:'[{0}]', refOf:'(file {0})', stOf:'[user: {0}]', cStamp:'- Stamped {0} as "{1}"', cUnstamp:'- Removed "{1}" from {0}', cCm:'- Note on {0}: {1}', cCmDel:'- Removed the note on {0}', cOrder:'- Order under {0} is now: {1}', sep:', ', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
+  md:{ fileQ:'file "{0}"', dirQ:'folder "{0}"', imgQ:'image "{0}"', imgAt:'the image at the {0}', strokeAt:'the freehand drawing at the {0}', filesH:'## Files and images the user put on the board', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, a copy kept by the board)', dirAt:'`{0}`', fileNoPath:'name only, its location on this computer is unknown; ask the user where it is if you need it', imgOrig:'original at `{0}`', imgSee:'at the {0}, see the picture', attached:', attached to {0}', cAttach:'- Attached {0} to {1}', cDetach:'- Took {0} off {1}', mapLine:'Map: {0}', mapHome:'home (the project map)', subOf:'(opens map "{0}")', liveNotes:'- Notes now read: {0}', chgAgent:'## What the user changed (compared with the agent\'s version)', marksH:'## The user\'s stamps and notes', markLine:'- {0}: {1}', cmLine:'- Note on {0}: {1}', stName:{ ok:'fine / agreed', no:'no / rejected', q:'has a question', bang:'important / do first', stop:'do not touch this yet' }, agName:{ done:'done', doing:'in progress', todo:'not started', new:'new', changed:'changed' }, agOf:'[{0}]', refOf:'(file {0})', stOf:'[user: {0}]', cStamp:'- Stamped {0} as "{1}"', cUnstamp:'- Removed "{1}" from {0}', cCm:'- Note on {0}: {1}', cCmDel:'- Removed the note on {0}', cOrder:'- Order under {0} is now: {1}', sep:', ', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
     boxes:'## Boxes / circles (position relative to the whole sketch)', box:'Box', circle:'Circle', boxLine:'- {0} {1}, at {2}{3}', inside:', inside {0}', texts:'## Loose text labels', textLine:'- "{0}" ({1})',
     visual:'## Parts you must look at the image for', strokes:'- {0} freehand strokes', marks:', {0} highlighter strokes (usually emphasis)', images:'- {0} image(s) pasted by the user (marks on top usually point at specific spots)', colors:'- Colours used: {0} (different colours may carry different meaning)',
     foot:'Treat this file as the source for text; see sketch.png in the same folder for layout, freehand and annotations.', q:'"{0}"', noText:'(unlabelled {0})', empty:'(empty)',
-    kinds:{ node:'node', rect:'box', ellipse:'circle', text:'text', image:'image', stroke:'stroke' }, reg:['top-left', 'top', 'top-right', 'left', 'centre', 'right', 'bottom-left', 'bottom', 'bottom-right'] },
+    kinds:{ file:'file', node:'node', rect:'box', ellipse:'circle', text:'text', image:'image', stroke:'stroke' }, reg:['top-left', 'top', 'top-right', 'left', 'centre', 'right', 'bottom-left', 'bottom', 'bottom-right'] },
   sum:{ head:'Sends: one sketch PNG + structured text', node:'<em>{0}</em> map nodes', shape:'<em>{0}</em> shapes', arrow:'<em>{0}</em> connectors', text:'<em>{0}</em> labels', stroke:'<em>{0}</em> strokes', image:'<em>{0}</em> images', notes:'<em>{0}</em> chars of notes', empty:'Canvas is empty.' },
   T:{
     brief:['Project brief', 'For big projects: goal, users, scope, limits, done-criteria in one go'],
@@ -481,13 +482,13 @@ ja: {
   tips:{ undo:'元に戻す Ctrl+Z', redo:'やり直す Ctrl+Shift+Z', zoomOut:'縮小', zoomIn:'拡大', fit:'全体を表示', clear:'キャンバスを消去（元に戻せます）', help:'ショートカット', lang:'言語 / Language', fingerDraw:'指：描く（タップで移動に切替）', fingerPan:'指：移動（タップで描くに切替）' },
   colors:['墨', '朱', '藍', '松葉', '山吹', '紫'], sizes:['細', '中', '太'],
   rels:['依存', '呼び出し', 'データの流れ', '含む', '次に', '原因'], relLab:'関係', relNone:'なし',
-  fab:{ enter:'開く', sub:'詳細マップ', edit:'文字', child:'子', sibling:'兄弟', del:'削除', tidy:'整える' },
+  fab:{ path:'場所', enter:'開く', sub:'詳細マップ', edit:'文字', child:'子', sibling:'兄弟', del:'削除', tidy:'整える' },
   chips:['こうしたい：', '一番大事：', 'やめて：', '参考：', '赤の意味：'],
   tplG1:'一度で Agent に伝える · 空欄を埋めるだけ', tplG2:'構造を描く · ダブルクリックで編集', tplG3:'コード以外にも', rec:'おすすめ',
   empty:'キャンバスが空です。何か描くか、数行書いてください', emptyCanvas:'キャンバスが空です', cleared:'消去しました', undoBtn:'元に戻す',
   copied:'画像をコピーしました。Claude Code / Codex のチャットに貼り付けてください', copyFail:'ブラウザが画像コピーを拒否したため、ダウンロードしました', mdCopied:'テキストをコピーしました',
   sendFail:'送れませんでした：{0}。下書きは無事です。ひとまず「画像をコピー」を使ってください', quota:'ブラウザの保存領域がいっぱいです（画像が大きい）。下書きはディスクに保存されます',
-  imgAdded:'画像を置きました。そのまま上に書き込めます', listToMap:'リストをマインドマップにしました', tplTip:'文字はダブルクリックで編集。ノードを選んで Tab で子を追加',
+  imgAdded:'画像を置きました。そのまま上に書き込めます', fileAdded:'ファイルを置きました。ブロックにドロップすると添付、線でつなぐこともできます', fileNameOnly:'名前だけ記録しました。ディスクから直接開いたボードはファイルの場所を読めません', fileBig:'大きいファイルなのでコピーしていません。カードをダブルクリックしてフルパスを貼り付けてください', dirNoPath:'プロジェクト内にこのフォルダが見つかりません。カードをダブルクリックしてフルパスを貼り付けてください', attachedTo:'「{0}」に添付しました。ドラッグして離すと外れます', pathPh:'フルパスを貼り付けて Enter', pathBad:'このパソコンにそのパスはありません', pathOk:'場所を記録しました', fileMetaNo:'場所が不明', fileMetaCopy:'コピーを保存済み', listToMap:'リストをマインドマップにしました', tplTip:'文字はダブルクリックで編集。ノードを選んで Tab で子を追加',
   stamps:{ ok:['✓', '問題なし'], no:['✕', 'いらない'], q:['?', '質問あり'], bang:['!', '重要 / 先に'], stop:['待', 'まだ触らないで'] }, fabCm:'メモ', cmPh:'ここについて言いたいことは？ Enter で保存', cmMic:'音声', cmDel:'消す', cmOk:'OK', openRef:'開く',
   tourLab:'Agent の案内', tourPrev:'戻る', tourNext:'次へ', tourEnd:'閉じる', tourAgain:'もう一度案内', legend:'● 完了  ◐ 作業中  ○ 未着手  ＋ 新規  ～ 変更',
   modeLive:'{0} と共有中：追加・スタンプ・メモはそのまま伝わります。ボタンで絵全体を今すぐ渡せます', liveSay:'Agent：{0}', liveSent:'Agent に伝えました', liveSentS:'ボードは開いたままでOK。Agent の進み具合が絵の上に出ます。\nいつでもスタンプやメモを付けたり、直して渡し直せます。',
@@ -498,7 +499,7 @@ ja: {
   draftsTip:'下書きはこの PC の ~/.drawprompt/drafts にあります。削除したものはまず .trash に入ります。', draftsTipLocal:'下書きはこのブラウザ内にあります。Agent 経由で開くとディスクにも保存されます。',
   help:[['Ctrl+Z Ctrl+Shift+Z', '元に戻す / やり直す'], ['Alt+↑ Alt+↓', '上の階層のマップへ / 選択ノードのマップを開く'], ['V', '選択 / 移動（空白をドラッグで範囲選択）'], ['P H', 'ペン / 蛍光ペン'], ['R O A', '四角 / 丸 / 矢印（図形から図形へドラッグで接続）'], ['T M', 'テキスト / マップのノード'], ['E I', '消しゴム / 画像挿入'], ['Tab Enter', 'ノード選択中：子 / 兄弟を追加'], ['←↑↓→', 'ノード間を移動'], ['ダブルクリック F2', '文字を編集（四角、丸、矢印にも書けます）'], ['1–6', '色（選択中はその色に変更）'], ['Space+ドラッグ', '移動。Ctrl+ホイールで拡大縮小、2 本指ピンチ'], ['ペン', '筆圧、テール消しゴム、手のひら誤タッチ防止'], ['Ctrl ↵', 'Agent に渡す']], helpTitle:'ショートカットとジェスチャー',
   mapsDrafts:'マップ · 下書き', pageChanged:'Agent が別のページを更新しました', addedOff:'Agent が画面の外に {0} 件追加しました', replyPh:'Agent に一言', stopBtn:'⏸ 待って', stopTip:'Agent に手を止めて確認してもらう', replySent:'送信しました。Agent は次のステップで読みます', stopSent:'Agent に一時停止を頼みました。次のステップの前に読みます', tipLive:'このボードは開いたままです。Agent が作業しながらマップを更新します。いつでも書き足したり、上の欄で一言返したりできます。「マップ · 下書き」でオフにできます', mapsHead:'プロジェクトのマップ', vizOn:'ライブマップ オン：Agent が作業しながらこれらのマップを更新します', vizOff:'ライブマップ オフ：Agent は質問があるときだけボードを開きます', mapHome:'プロジェクトマップ', tipUpKey:'上の階層のマップへ戻る（Alt+↑）', mapNew:'更新あり', mapsFresh:'Agent が別のマップを更新しました', mapChanged:'Agent がマップ「{0}」を更新しました', mapOpen:'開く', subAdded:'Agent が詳細マップを追加しました：{0}。そのノードの青い ↳ をクリック', tipSub:'ノードの青い ↳ は、中に詳しいマップがある印です。クリックで入れます', tipUp:'詳細マップの中にいます。左上の濃いボタンで上の階層へ戻れます（Alt+↑）', subWanted:'ここはまだ描かれていません。見たいことは Agent に伝えました。自分で描き始めてもOK', subMade:'新しい詳細マップです。上の階層のノードから開けます', subName:'先にノードに名前を付けてください', subOffline:'詳細マップは Agent がボードを開いたときに使えます', mapRemoved:'マップ一覧から外しました（絵は下書きに残っています）', askOpened:'Agent がこのページを開きました。左上から元のマップへ戻れます', liveShared:'Agent に見えています · {0}',
-  md:{ mapLine:'マップ：{0}', mapHome:'ホーム（プロジェクトマップ）', subOf:'（マップ「{0}」を開く）', liveNotes:'- メモ欄の現在の内容：{0}', chgAgent:'## ユーザーが変えたこと（Agent が描いた版との比較）', chgSent:'## ユーザーが変えたこと（前回渡した版との比較）', chgNone:'変更なし：ユーザーはこの絵をそのまま承認しました。', chgTip:'これらの変更がユーザーの言いたいことです。最初に読んでください。',
+  md:{ fileQ:'ファイル「{0}」', dirQ:'フォルダ「{0}」', imgQ:'画像「{0}」', imgAt:'{0}の画像', strokeAt:'{0}の手書き', filesH:'## ユーザーが置いたファイルと画像', fileLine:'- {0}：{1}{2}', fileAt:'`{0}`（{1}）', fileCopy:'`{0}`（{1}、ボードが保存したコピー）', dirAt:'`{0}`', fileNoPath:'名前だけで、このパソコン上の場所は不明。必要ならユーザーに場所を聞いてください', imgOrig:'元の画像 `{0}`', imgSee:'{0}にあります（画像を見てください）', attached:'、{0} に添付', cAttach:'- {0} を {1} に添付', cDetach:'- {0} を {1} から外した', mapLine:'マップ：{0}', mapHome:'ホーム（プロジェクトマップ）', subOf:'（マップ「{0}」を開く）', liveNotes:'- メモ欄の現在の内容：{0}', chgAgent:'## ユーザーが変えたこと（Agent が描いた版との比較）', chgSent:'## ユーザーが変えたこと（前回渡した版との比較）', chgNone:'変更なし：ユーザーはこの絵をそのまま承認しました。', chgTip:'これらの変更がユーザーの言いたいことです。最初に読んでください。',
     marksH:'## ユーザーのスタンプとメモ', markLine:'- {0}：{1}', cmLine:'- {0} へのメモ：{1}', stName:{ ok:'問題なし / 同意', no:'いらない / 却下', q:'質問あり', bang:'重要 / 先にやる', stop:'まだ触らないで' }, agName:{ done:'完了', doing:'作業中', todo:'未着手', new:'新規', changed:'変更' }, agOf:'[{0}]', refOf:'（ファイル {0}）', stOf:'【ユーザー：{0}】',
     cStamp:'- {0} に「{1}」のスタンプ', cUnstamp:'- {0} の「{1}」を取り消し', cCm:'- {0} にメモ：{1}', cCmDel:'- {0} のメモを削除', cOrder:'- {0} の下の順番を変更：{1}', sep:'、',
     cAdd:'- {0} を追加{1}', cUnder:'（{0} の下）', cDel:'- {0} を削除', cRen:'- {0} を {1} に変更', cMove:'- {0} を {1} の下から {2} の下へ移動', cTop:'最上位', cLinkAdd:'- 新しい線：{0} → {1}{2}', cLinkDel:'- 線を削除：{0} → {1}{2}', cLinkChg:'- 線 {0} → {1} を {2} → {3}{4} に変更',
@@ -507,7 +508,7 @@ ja: {
     boxes:'## 四角 / 丸（位置は絵全体が基準）', box:'四角', circle:'丸', boxLine:'- {0} {1}、{2}{3}', inside:'、{0} の中', texts:'## ばらばらのテキスト', textLine:'- 「{0}」（{1}）',
     visual:'## 画像を見ないと分からない部分', strokes:'- 手描きの線 {0} 本', marks:'、蛍光ペン {0} 本（たいてい強調）', images:'- ユーザーが貼った画像 {0} 枚（上の書き込みは具体的な場所を指していることが多い）', colors:'- 使った色：{0}（色ごとに意味が違うかもしれません）',
     foot:'テキストはこのファイルが正です。配置、手描き、書き込みは同じフォルダの sketch.png を見てください。', q:'「{0}」', noText:'（文字なしの{0}）', empty:'（空）',
-    kinds:{ node:'ノード', rect:'四角', ellipse:'丸', text:'テキスト', image:'画像', stroke:'線' }, reg:['左上', '上', '右上', '左', '中央', '右', '左下', '下', '右下'] },
+    kinds:{ file:'ファイル', node:'ノード', rect:'四角', ellipse:'丸', text:'テキスト', image:'画像', stroke:'線' }, reg:['左上', '上', '右上', '左', '中央', '右', '左下', '下', '右下'] },
   sum:{ head:'送るもの：スケッチ PNG 1 枚 ＋ 構造化テキスト', node:'ノード <em>{0}</em>', shape:'図形 <em>{0}</em>', arrow:'線 <em>{0}</em>', text:'テキスト <em>{0}</em>', stroke:'手描き <em>{0}</em> 本', image:'画像 <em>{0}</em>', notes:'メモ <em>{0}</em> 字', empty:'キャンバスは空です。' },
   T:{
     brief:['プロジェクト概要', '大きな企画向け：目的、利用者、範囲、制約、完了条件を一度で'],
@@ -544,13 +545,13 @@ ko: {
   tips:{ undo:'실행 취소 Ctrl+Z', redo:'다시 실행 Ctrl+Shift+Z', zoomOut:'축소', zoomIn:'확대', fit:'전체 보기', clear:'캔버스 비우기 (취소 가능)', help:'단축키', lang:'언어 / Language', fingerDraw:'손가락: 그리기 (눌러서 이동으로)', fingerPan:'손가락: 이동 (눌러서 그리기로)' },
   colors:['먹', '주홍', '쪽빛', '솔잎', '황토', '자주'], sizes:['가늘게', '보통', '굵게'],
   rels:['의존', '호출', '데이터 흐름', '포함', '다음에', '원인'], relLab:'관계', relNone:'없음',
-  fab:{ enter:'열기', sub:'세부 지도', edit:'글자', child:'하위', sibling:'같은 단계', del:'삭제', tidy:'정리' },
+  fab:{ path:'위치', enter:'열기', sub:'세부 지도', edit:'글자', child:'하위', sibling:'같은 단계', del:'삭제', tidy:'정리' },
   chips:['원하는 것: ', '가장 중요한 것: ', '하지 말 것: ', '참고: ', '빨간색의 뜻: '],
   tplG1:'한 번에 Agent에게 전하기 · 빈칸만 채우세요', tplG2:'구조 그리기 · 더블클릭으로 수정', tplG3:'코드 말고도', rec:'추천',
   empty:'캔버스가 비어 있습니다. 먼저 그리거나 몇 줄 적어 주세요', emptyCanvas:'캔버스가 비어 있습니다', cleared:'비웠습니다', undoBtn:'취소',
   copied:'이미지를 복사했습니다. Claude Code / Codex 대화에 붙여넣으세요', copyFail:'브라우저가 이미지 복사를 막아 다운로드했습니다', mdCopied:'텍스트를 복사했습니다',
   sendFail:'보내지 못했습니다: {0}. 초안은 안전합니다. 우선 "이미지 복사"를 쓰세요', quota:'브라우저 저장 공간이 찼습니다(이미지가 큼). 초안은 디스크에 저장됩니다',
-  imgAdded:'이미지를 올렸습니다. 그 위에 바로 표시하세요', listToMap:'목록을 마인드맵으로 바꿨습니다', tplTip:'글자는 더블클릭으로 수정. 노드를 선택하고 Tab으로 하위 추가',
+  imgAdded:'이미지를 올렸습니다. 그 위에 바로 표시하세요', fileAdded:'파일을 올렸습니다. 블록 위에 놓으면 첨부되고, 선으로 이을 수도 있습니다', fileNameOnly:'이름만 기록했습니다. 디스크에서 직접 연 보드는 파일 위치를 알 수 없습니다', fileBig:'파일이 커서 복사하지 않았습니다. 카드를 두 번 클릭해 전체 경로를 붙여 넣으세요', dirNoPath:'프로젝트에서 이 폴더를 찾지 못했습니다. 카드를 두 번 클릭해 전체 경로를 붙여 넣으세요', attachedTo:'"{0}"에 첨부했습니다. 끌어서 떼면 해제됩니다', pathPh:'전체 경로를 붙여 넣고 Enter', pathBad:'이 컴퓨터에 그런 경로가 없습니다', pathOk:'위치를 기록했습니다', fileMetaNo:'위치 모름', fileMetaCopy:'사본 저장됨', listToMap:'목록을 마인드맵으로 바꿨습니다', tplTip:'글자는 더블클릭으로 수정. 노드를 선택하고 Tab으로 하위 추가',
   stamps:{ ok:['✓', '괜찮음'], no:['✕', '필요 없음'], q:['?', '질문 있음'], bang:['!', '중요 / 먼저'], stop:['멈춤', '아직 건드리지 마세요'] }, fabCm:'메모', cmPh:'여기에 대해 하고 싶은 말은? Enter로 저장', cmMic:'음성', cmDel:'지우기', cmOk:'확인', openRef:'열기',
   tourLab:'Agent 안내', tourPrev:'이전', tourNext:'다음', tourEnd:'닫기', tourAgain:'다시 안내', legend:'● 완료  ◐ 진행 중  ○ 시작 전  ＋ 새로 추가  ～ 변경',
   modeLive:'{0}와 공유 중: 추가한 것, 도장, 메모가 그대로 전달됩니다. 버튼은 그림 전체를 지금 넘깁니다', liveSay:'Agent: {0}', liveSent:'Agent에게 알렸습니다', liveSentS:'보드는 계속 열어 두세요. Agent의 진행 상황이 그림 위에 나타납니다.\n언제든 도장을 찍거나 메모를 남기고, 고쳐서 다시 넘길 수 있습니다.',
@@ -561,7 +562,7 @@ ko: {
   draftsTip:'초안은 이 PC의 ~/.drawprompt/drafts에 있습니다. 삭제하면 먼저 .trash로 갑니다.', draftsTipLocal:'초안은 이 브라우저에 있습니다. Agent가 열면 디스크에도 저장됩니다.',
   help:[['Ctrl+Z Ctrl+Shift+Z', '실행 취소 / 다시 실행'], ['Alt+↑ Alt+↓', '위 단계 지도로 / 선택한 노드의 지도 열기'], ['V', '선택 / 이동 (빈 곳 드래그로 범위 선택)'], ['P H', '펜 / 형광펜'], ['R O A', '상자 / 원 / 화살표 (도형에서 도형으로 끌면 연결)'], ['T M', '텍스트 / 마인드맵 노드'], ['E I', '지우개 / 이미지 넣기'], ['Tab Enter', '노드 선택 중: 하위 / 같은 단계 추가'], ['←↑↓→', '노드 사이 이동'], ['더블클릭 F2', '글자 수정 (상자, 원, 화살표에도 쓸 수 있음)'], ['1–6', '색 (선택한 것의 색도 바뀜)'], ['Space+드래그', '이동. Ctrl+휠 확대/축소, 두 손가락 핀치'], ['펜', '필압, 뒤쪽 지우개, 손바닥 오입력 방지'], ['Ctrl ↵', 'Agent에게 넘기기']], helpTitle:'단축키와 제스처',
   mapsDrafts:'지도 · 초안', pageChanged:'Agent가 다른 페이지를 업데이트했습니다', addedOff:'Agent가 화면 밖에 {0}개를 추가했습니다', replyPh:'Agent에게 한마디', stopBtn:'⏸ 잠깐', stopTip:'Agent에게 멈추고 먼저 물어보라고 하기', replySent:'보냈습니다. Agent가 다음 단계에서 읽습니다', stopSent:'Agent에게 잠시 멈추라고 했습니다. 다음 단계 전에 읽습니다', tipLive:'이 보드는 계속 열려 있습니다. Agent가 작업하면서 지도를 갱신합니다. 언제든 추가하거나 위쪽 칸에서 한마디 답할 수 있습니다. "지도 · 초안"에서 끌 수 있습니다', mapsHead:'프로젝트 지도', vizOn:'실시간 지도 켜짐: Agent가 작업하면서 이 지도들을 계속 갱신합니다', vizOff:'실시간 지도 꺼짐: Agent는 질문이 있을 때만 보드를 엽니다', mapHome:'프로젝트 지도', tipUpKey:'위 단계 지도로 돌아가기 (Alt+↑)', mapNew:'업데이트됨', mapsFresh:'Agent가 다른 지도를 바꿨습니다', mapChanged:'Agent가 지도 "{0}"을(를) 업데이트했습니다', mapOpen:'열기', subAdded:'Agent가 세부 지도를 추가했습니다: {0}. 그 노드의 파란 ↳ 를 클릭하세요', tipSub:'노드의 파란 ↳ 는 안에 더 자세한 지도가 있다는 뜻입니다. 클릭하면 들어갑니다', tipUp:'세부 지도 안에 있습니다. 왼쪽 위의 진한 버튼으로 위 단계로 돌아갑니다 (Alt+↑)', subWanted:'아직 그려진 것이 없습니다. 이 부분을 보고 싶다고 Agent에게 알렸습니다. 직접 시작해도 됩니다', subMade:'새 세부 지도입니다. 위 지도의 그 노드에서 열 수 있습니다', subName:'먼저 노드에 이름을 붙이세요', subOffline:'세부 지도는 Agent가 보드를 열었을 때 사용할 수 있습니다', mapRemoved:'지도 목록에서 뺐습니다 (그림은 초안에 남아 있습니다)', askOpened:'Agent가 이 페이지를 열었습니다. 왼쪽 위에서 원래 지도로 돌아갈 수 있습니다', liveShared:'Agent가 볼 수 있음 · {0}',
-  md:{ mapLine:'지도: {0}', mapHome:'홈 (프로젝트 지도)', subOf:'(지도 "{0}" 열림)', liveNotes:'- 메모란의 현재 내용: {0}', chgAgent:'## 사용자가 바꾼 것 (Agent가 그린 버전 대비)', chgSent:'## 사용자가 바꾼 것 (지난번 넘긴 버전 대비)', chgNone:'변경 없음: 사용자가 이 그림을 그대로 확인했습니다.', chgTip:'이 변경이 사용자가 하려는 말입니다. 먼저 읽으세요.',
+  md:{ fileQ:'파일 "{0}"', dirQ:'폴더 "{0}"', imgQ:'이미지 "{0}"', imgAt:'{0}의 이미지', strokeAt:'{0}의 손그림', filesH:'## 사용자가 올린 파일과 이미지', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, 보드가 저장한 사본)', dirAt:'`{0}`', fileNoPath:'이름만 있고 이 컴퓨터에서의 위치는 모름. 필요하면 사용자에게 위치를 물어보세요', imgOrig:'원본 `{0}`', imgSee:'{0}에 있음(이미지를 보세요)', attached:', {0}에 첨부', cAttach:'- {0}을(를) {1}에 첨부', cDetach:'- {0}을(를) {1}에서 뗌', mapLine:'지도: {0}', mapHome:'홈 (프로젝트 지도)', subOf:'(지도 "{0}" 열림)', liveNotes:'- 메모란의 현재 내용: {0}', chgAgent:'## 사용자가 바꾼 것 (Agent가 그린 버전 대비)', chgSent:'## 사용자가 바꾼 것 (지난번 넘긴 버전 대비)', chgNone:'변경 없음: 사용자가 이 그림을 그대로 확인했습니다.', chgTip:'이 변경이 사용자가 하려는 말입니다. 먼저 읽으세요.',
     marksH:'## 사용자의 도장과 메모', markLine:'- {0}: {1}', cmLine:'- {0}에 남긴 메모: {1}', stName:{ ok:'괜찮음 / 동의', no:'필요 없음 / 거부', q:'질문 있음', bang:'중요 / 먼저 할 것', stop:'아직 건드리지 말 것' }, agName:{ done:'완료', doing:'진행 중', todo:'시작 전', new:'새로 추가', changed:'변경' }, agOf:'[{0}]', refOf:'(파일 {0})', stOf:'[사용자: {0}]',
     cStamp:'- {0}에 "{1}" 도장', cUnstamp:'- {0}의 "{1}" 취소', cCm:'- {0}에 메모: {1}', cCmDel:'- {0}의 메모 삭제', cOrder:'- {0} 아래 순서 변경: {1}', sep:', ',
     cAdd:'- {0} 추가{1}', cUnder:' ({0} 아래)', cDel:'- {0} 삭제', cRen:'- {0} → {1}(으)로 이름 변경', cMove:'- {0}: {1} 아래에서 {2} 아래로 이동', cTop:'최상위', cLinkAdd:'- 새 연결선: {0} → {1}{2}', cLinkDel:'- 연결선 삭제: {0} → {1}{2}', cLinkChg:'- 연결선 {0} → {1} 변경: {2} → {3}{4}',
@@ -570,7 +571,7 @@ ko: {
     boxes:'## 상자 / 원 (위치는 그림 전체 기준)', box:'상자', circle:'원', boxLine:'- {0} {1}, {2}{3}', inside:', {0} 안', texts:'## 흩어진 텍스트', textLine:'- "{0}" ({1})',
     visual:'## 이미지를 봐야 알 수 있는 부분', strokes:'- 손그림 {0}획', marks:', 형광펜 {0}획 (보통 강조)', images:'- 사용자가 붙인 이미지 {0}장 (위의 표시는 대개 특정 위치를 가리킴)', colors:'- 사용한 색: {0} (색마다 뜻이 다를 수 있음)',
     foot:'텍스트는 이 파일이 기준입니다. 배치, 손그림, 표시는 같은 폴더의 sketch.png를 보세요.', q:'"{0}"', noText:'(글자 없는 {0})', empty:'(비어 있음)',
-    kinds:{ node:'노드', rect:'상자', ellipse:'원', text:'텍스트', image:'이미지', stroke:'획' }, reg:['왼쪽 위', '위', '오른쪽 위', '왼쪽', '가운데', '오른쪽', '왼쪽 아래', '아래', '오른쪽 아래'] },
+    kinds:{ file:'파일', node:'노드', rect:'상자', ellipse:'원', text:'텍스트', image:'이미지', stroke:'획' }, reg:['왼쪽 위', '위', '오른쪽 위', '왼쪽', '가운데', '오른쪽', '왼쪽 아래', '아래', '오른쪽 아래'] },
   sum:{ head:'보내는 것: 스케치 PNG 1장 + 구조화된 텍스트', node:'노드 <em>{0}</em>', shape:'도형 <em>{0}</em>', arrow:'연결선 <em>{0}</em>', text:'텍스트 <em>{0}</em>', stroke:'손그림 <em>{0}</em>획', image:'이미지 <em>{0}</em>', notes:'메모 <em>{0}</em>자', empty:'캔버스가 비어 있습니다.' },
   T:{
     brief:['프로젝트 개요', '큰 프로젝트용: 목표, 사용자, 범위, 제약, 완료 기준을 한 번에'],
@@ -607,13 +608,13 @@ es: {
   tips:{ undo:'Deshacer Ctrl+Z', redo:'Rehacer Ctrl+Shift+Z', zoomOut:'Alejar', zoomIn:'Acercar', fit:'Ver todo', clear:'Vaciar lienzo (se puede deshacer)', help:'Atajos', lang:'Idioma / Language', fingerDraw:'El dedo dibuja (pulsa para que mueva)', fingerPan:'El dedo mueve (pulsa para que dibuje)' },
   colors:['Tinta', 'Bermellón', 'Índigo', 'Pino', 'Ocre', 'Ciruela'], sizes:['Fino', 'Medio', 'Grueso'],
   rels:['depende de', 'llama a', 'flujo de datos', 'contiene', 'luego', 'causa'], relLab:'Relación', relNone:'ninguna',
-  fab:{ enter:'Abrir', sub:'Mapa detallado', edit:'Editar', child:'Hijo', sibling:'Hermano', del:'Eliminar', tidy:'Ordenar' },
+  fab:{ path:'Ruta', enter:'Abrir', sub:'Mapa detallado', edit:'Editar', child:'Hijo', sibling:'Hermano', del:'Eliminar', tidy:'Ordenar' },
   chips:['Lo que quiero: ', 'Lo más importante: ', 'No quiero: ', 'Referencia: ', 'El rojo significa: '],
   tplG1:'Que te entiendan a la primera · rellena los huecos', tplG2:'Estructura · doble clic para editar', tplG3:'Más allá del código', rec:'EMPIEZA AQUÍ',
   empty:'El lienzo está vacío. Dibuja algo o escribe unas palabras', emptyCanvas:'El lienzo está vacío', cleared:'Vaciado', undoBtn:'Deshacer',
   copied:'Imagen copiada. Pégala en tu chat de Claude Code / Codex', copyFail:'El navegador bloqueó la copia; se descargó la imagen', mdCopied:'Texto copiado',
   sendFail:'No se pudo enviar: {0}. Tu borrador está a salvo; usa Copiar imagen por ahora', quota:'El almacenamiento del navegador está lleno (imágenes grandes); el borrador se guarda en disco',
-  imgAdded:'Imagen colocada. Dibuja encima para anotarla', listToMap:'Tu lista ahora es un mapa mental', tplTip:'Doble clic en cualquier texto para editar; selecciona un nodo y pulsa Tab para un hijo',
+  imgAdded:'Imagen colocada. Dibuja encima para anotarla', fileAdded:'Archivo colocado. Suéltalo sobre un bloque para adjuntarlo, o únelo con una línea', fileNameOnly:'Solo se guardó el nombre: un tablero abierto desde el disco no sabe dónde está el archivo', fileBig:'Archivo grande, no se copió. Haz doble clic en la tarjeta y pega su ruta completa', dirNoPath:'No se encontró la carpeta en el proyecto. Haz doble clic en la tarjeta y pega su ruta completa', attachedTo:'Adjuntado a «{0}». Arrástralo fuera para soltarlo', pathPh:'Pega la ruta completa y pulsa Intro', pathBad:'No existe esa ruta en este equipo', pathOk:'Ubicación guardada', fileMetaNo:'ubicación desconocida', fileMetaCopy:'copia guardada', listToMap:'Tu lista ahora es un mapa mental', tplTip:'Doble clic en cualquier texto para editar; selecciona un nodo y pulsa Tab para un hijo',
   stamps:{ ok:['✓', 'Bien'], no:['✕', 'No'], q:['?', 'Tengo una duda'], bang:['!', 'Importante / primero'], stop:['Alto', 'No toques esto todavía'] }, fabCm:'Nota', cmPh:'¿Qué quieres decir sobre esto? Enter guarda', cmMic:'Voz', cmDel:'Quitar', cmOk:'Listo', openRef:'Abrir',
   tourLab:'Recorrido del agente', tourPrev:'Atrás', tourNext:'Siguiente', tourEnd:'Cerrar', tourAgain:'Repetir recorrido', legend:'● hecho  ◐ en curso  ○ sin empezar  ＋ nuevo  ～ cambiado',
   modeLive:'Compartido con {0}: ve lo que añades, sellas o escribes. El botón le entrega el dibujo completo ahora', liveSay:'Agente: {0}', liveSent:'Agente avisado', liveSentS:'Deja el tablero abierto: el avance del agente aparece sobre el dibujo.\nPon sellos, deja notas o edita y entrega otra vez cuando quieras.',
@@ -624,7 +625,7 @@ es: {
   draftsTip:'Los borradores están en ~/.drawprompt/drafts de este equipo. Los eliminados van primero a una carpeta .trash.', draftsTipLocal:'Los borradores están en este navegador. Si lo abre un agente, también se guardan en disco.',
   help:[['Ctrl+Z Ctrl+Shift+Z', 'Deshacer / rehacer'], ['Alt+↑ Alt+↓', 'Volver al mapa de arriba / abrir el mapa del nodo seleccionado'], ['V', 'Seleccionar / mover (arrastra en vacío para seleccionar varios)'], ['P H', 'Lápiz / resaltador'], ['R O A', 'Caja / círculo / flecha (arrastra de figura a figura para conectar)'], ['T M', 'Texto / nodo de mapa'], ['E I', 'Borrador / insertar imagen'], ['Tab Enter', 'Con un nodo seleccionado: añadir hijo / hermano'], ['←↑↓→', 'Moverse entre nodos'], ['Doble-clic F2', 'Editar texto (cajas, círculos y flechas también llevan texto)'], ['1–6', 'Color (cambia el de la selección)'], ['Espacio+arrastrar', 'Mover; Ctrl+rueda para zoom; pellizco con dos dedos'], ['Lápiz', 'Presión, borrador trasero, rechazo de palma'], ['Ctrl ↵', 'Entregar al agente']], helpTitle:'Atajos y gestos',
   mapsDrafts:'Mapas · Borradores', pageChanged:'El agente actualizó otra página', addedOff:'El agente añadió {0} elemento(s) fuera de tu vista', replyPh:'Responde al agente', stopBtn:'⏸ Pausa', stopTip:'Pide al agente que pare y te consulte antes de seguir', replySent:'Enviado. El agente lo verá en su siguiente paso', stopSent:'Se pidió al agente que pause. Lo verá entre dos pasos', tipLive:'Este tablero se queda abierto: el agente mantiene el mapa al día mientras trabaja. Añade cosas cuando quieras o responde con una línea arriba. Se desactiva en Mapas · Borradores', mapsHead:'Mapas del proyecto', vizOn:'Mapa en vivo activado: tu agente mantiene estos mapas al día mientras trabaja', vizOff:'Mapa en vivo desactivado: tu agente solo abre la pizarra cuando te pregunta algo', mapHome:'Mapa del proyecto', tipUpKey:'Volver al mapa de arriba (Alt+↑)', mapNew:'actualizado', mapsFresh:'Tu agente cambió otro mapa', mapChanged:'El agente actualizó el mapa «{0}»', mapOpen:'Abrir', subAdded:'El agente añadió un mapa más detallado: {0}. Haz clic en la ↳ azul de ese nodo', tipSub:'Una ↳ azul en un nodo significa que dentro hay un mapa más detallado. Haz clic para entrar', tipUp:'Estás dentro de un mapa más detallado. El botón oscuro de arriba a la izquierda vuelve al nivel anterior (Alt+↑)', subWanted:'Aquí aún no hay nada dibujado. Tu agente ya sabe que quieres ver esta parte; también puedes empezarla tú', subMade:'Nuevo mapa detallado. Su nodo en el mapa de arriba ahora lo abre', subName:'Ponle primero un nombre al nodo', subOffline:'Los mapas detallados se abren cuando tu agente inicia la pizarra', mapRemoved:'Quitado de la lista de mapas (el dibujo sigue en tus borradores)', askOpened:'Tu agente abrió esta página. Tu mapa está a un clic, arriba a la izquierda', liveShared:'El agente lo ve · {0}',
-  md:{ mapLine:'Mapa: {0}', mapHome:'inicio (el mapa del proyecto)', subOf:'(abre el mapa «{0}»)', liveNotes:'- Las notas ahora dicen: {0}', chgAgent:'## Lo que cambió el usuario (respecto a la versión del agente)', chgSent:'## Lo que cambió el usuario (desde la última entrega)', chgNone:'Sin cambios: el usuario confirmó el dibujo tal cual.', chgTip:'Estos cambios son lo que el usuario te está diciendo. Léelos primero.',
+  md:{ fileQ:'archivo «{0}»', dirQ:'carpeta «{0}»', imgQ:'imagen «{0}»', imgAt:'la imagen de {0}', strokeAt:'el dibujo a mano de {0}', filesH:'## Archivos e imágenes que puso el usuario', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, una copia guardada por el tablero)', dirAt:'`{0}`', fileNoPath:'solo el nombre; no se sabe dónde está en este equipo. Si lo necesitas, pregunta al usuario', imgOrig:'original en `{0}`', imgSee:'{0}, mira la imagen', attached:', adjunto a {0}', cAttach:'- Adjuntó {0} a {1}', cDetach:'- Quitó {0} de {1}', mapLine:'Mapa: {0}', mapHome:'inicio (el mapa del proyecto)', subOf:'(abre el mapa «{0}»)', liveNotes:'- Las notas ahora dicen: {0}', chgAgent:'## Lo que cambió el usuario (respecto a la versión del agente)', chgSent:'## Lo que cambió el usuario (desde la última entrega)', chgNone:'Sin cambios: el usuario confirmó el dibujo tal cual.', chgTip:'Estos cambios son lo que el usuario te está diciendo. Léelos primero.',
     marksH:'## Sellos y notas del usuario', markLine:'- {0}: {1}', cmLine:'- Nota en {0}: {1}', stName:{ ok:'bien / de acuerdo', no:'no / rechazado', q:'tiene una duda', bang:'importante / hacer primero', stop:'no tocar esto todavía' }, agName:{ done:'hecho', doing:'en curso', todo:'sin empezar', new:'nuevo', changed:'cambiado' }, agOf:'[{0}]', refOf:'(archivo {0})', stOf:'[usuario: {0}]',
     cStamp:'- Selló {0} como «{1}»', cUnstamp:'- Quitó «{1}» de {0}', cCm:'- Nota en {0}: {1}', cCmDel:'- Quitó la nota de {0}', cOrder:'- El orden bajo {0} ahora es: {1}', sep:', ',
     cAdd:'- Añadió {0}{1}', cUnder:', bajo {0}', cDel:'- Eliminó {0}', cRen:'- {0} ahora se llama {1}', cMove:'- {0} pasó de estar bajo {1} a estar bajo {2}', cTop:'el nivel superior', cLinkAdd:'- Conector nuevo: {0} → {1}{2}', cLinkDel:'- Conector eliminado: {0} → {1}{2}', cLinkChg:'- El conector {0} → {1} ahora es {2} → {3}{4}',
@@ -633,7 +634,7 @@ es: {
     boxes:'## Cajas / círculos (posición respecto a todo el boceto)', box:'Caja', circle:'Círculo', boxLine:'- {0} {1}, {2}{3}', inside:', dentro de {0}', texts:'## Textos sueltos', textLine:'- «{0}» ({1})',
     visual:'## Partes para las que debes mirar la imagen', strokes:'- {0} trazos a mano', marks:', {0} trazos de resaltador (normalmente énfasis)', images:'- {0} imagen(es) pegadas por el usuario (las marcas encima suelen señalar puntos concretos)', colors:'- Colores usados: {0} (cada color puede significar algo distinto)',
     foot:'Para el texto, este archivo es la referencia; mira sketch.png en la misma carpeta para la disposición, los trazos a mano y las anotaciones.', q:'«{0}»', noText:'({0} sin texto)', empty:'(vacío)',
-    kinds:{ node:'nodo', rect:'caja', ellipse:'círculo', text:'texto', image:'imagen', stroke:'trazo' }, reg:['arriba a la izquierda', 'arriba', 'arriba a la derecha', 'a la izquierda', 'en el centro', 'a la derecha', 'abajo a la izquierda', 'abajo', 'abajo a la derecha'] },
+    kinds:{ file:'archivo', node:'nodo', rect:'caja', ellipse:'círculo', text:'texto', image:'imagen', stroke:'trazo' }, reg:['arriba a la izquierda', 'arriba', 'arriba a la derecha', 'a la izquierda', 'en el centro', 'a la derecha', 'abajo a la izquierda', 'abajo', 'abajo a la derecha'] },
   sum:{ head:'Se envía: un PNG del boceto + texto estructurado', node:'<em>{0}</em> nodos', shape:'<em>{0}</em> figuras', arrow:'<em>{0}</em> conectores', text:'<em>{0}</em> textos', stroke:'<em>{0}</em> trazos', image:'<em>{0}</em> imágenes', notes:'<em>{0}</em> caracteres de notas', empty:'El lienzo está vacío.' },
   T:{
     brief:['Resumen de proyecto', 'Para proyectos grandes: objetivo, usuarios, alcance, límites y criterio de hecho de una vez'],
@@ -706,6 +707,7 @@ const H = { undo:[], redo:[] };
 let lastSnap = '[]';
 const snap = () => JSON.stringify(S.els);
 function commit() {
+  followHosts();
   const s = snap();
   if (s !== lastSnap) { H.undo.push(lastSnap); if (H.undo.length > 200) H.undo.shift(); H.redo = []; lastSnap = s; save(); }
   req();
@@ -857,19 +859,86 @@ function rootOf(n) { let g = 0; while (n.parent && g++ < 99) { const p = byId(n.
 function depth(n) { let d = 0; while (n.parent && d < 99) { const p = byId(n.parent); if (!p) break; n = p; d++; } return d; }
 const isDown = n => rootOf(n).layout === 'down';
 function nodeBox(n) { const m = measure(n.text || ' ', n.fs), w = Math.max(m.w + 30, 64), h = m.h + 18; return { x:n.x, y:n.y - h / 2, w, h }; }
+// ---------- files and pictures as things on the board ----------
+// A file card stands for a file on this computer. The agent gets its address, so a big file costs nothing.
+let dropHover = null;
+const NOSKIP = new Set(), FILE_COPY_MAX = 20 * 1048576;
+const midCut = (s, n = 30) => s.length > n ? s.slice(0, n - 12) + '…' + s.slice(-10) : s;
+function fileBox(e) { const m = measure(midCut(e.name || ' '), 16); return { x:e.x, y:e.y, w:clamp(m.w + 64, 156, 340), h:52 }; }
+const human = n => n == null ? '' : n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(1) + ' GB';
+const EXT_KIND = {};
+for (const [k, list] of Object.entries({ code:'js ts tsx jsx mjs cjs py go rs java c cc cpp h hpp cs rb php swift kt sh ps1 bat vue svelte html htm css scss less sql lua dart', data:'json yaml yml toml xml csv tsv env ini lock', doc:'md txt doc docx rtf log', pdf:'pdf', sheet:'xls xlsx numbers', slide:'ppt pptx key', image:'png jpg jpeg gif webp svg bmp ico psd fig', media:'mp3 wav m4a mp4 mov mkv webm', zip:'zip rar 7z tar gz' })) for (const x of list.split(' ')) EXT_KIND[x] = k;
+const KIND_COL = { code:'#2f5d8a', data:'#2e7d6b', doc:'#6b6558', pdf:'#c8442f', sheet:'#3c8a3f', slide:'#d0782a', image:'#8a4fa8', media:'#b0583a', zip:'#8a6d3b', dir:'#c9952c', other:'#8c8576' };
+const extOf = name => { const m = /\.([A-Za-z0-9]{1,8})$/.exec(name || ''); return m ? m[1].toLowerCase() : ''; };
+const fileKind = e => e.kind === 'dir' ? 'dir' : EXT_KIND[extOf(e.name)] || 'other';
+const fileRef = e => e.ref || (e.type === 'file' && (e.rel || e.path)) || '';
+const nameOf = e => flat(e.text || e.nm || e.name) || L.md.kinds[e.type] || '';
+const dirHint = e => { const s = (e.rel || e.path || '').replace(/\\/g, '/'), i = s.lastIndexOf('/'), d = i < 0 ? '' : s.slice(0, i); return e.rel ? (d ? d + '/' : './') : d.length > 28 ? '…' + d.slice(-27) : d; };
+const fileMeta = e => [e.kind === 'dir' ? '' : human(e.size), !e.path ? t('fileMetaNo') : e.copy ? t('fileMetaCopy') : dirHint(e)].filter(Boolean).join('  ·  ');
+function drawFileIcon(c, x, y, e) {   // a sheet with a folded corner and the extension on a coloured band; a folder for a folder
+  const k = fileKind(e), col = KIND_COL[k], w = 28, h = 36;
+  c.lineWidth = 1.5; c.lineJoin = 'round'; c.strokeStyle = col;
+  if (k === 'dir') { c.fillStyle = hexA(col, .25); c.beginPath(); c.moveTo(x, y + 6); c.lineTo(x + 10, y + 6); c.lineTo(x + 13, y + 10); c.lineTo(x + w, y + 10); c.lineTo(x + w, y + h - 6); c.lineTo(x, y + h - 6); c.closePath(); c.fill(); c.stroke(); return; }
+  c.fillStyle = '#fffdf8'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + w - 9, y); c.lineTo(x + w, y + 9); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(x + w - 9, y); c.lineTo(x + w - 9, y + 9); c.lineTo(x + w, y + 9); c.stroke();
+  const ext = extOf(e.name).slice(0, 4).toUpperCase();
+  if (ext) { c.fillStyle = col; c.fillRect(x + .75, y + h - 15, w - 1.5, 14.25); c.fillStyle = '#fff'; c.font = `bold ${ext.length > 3 ? 8 : 9}px ui-sans-serif,system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ext, x + w / 2, y + h - 7.5); }
+  else { c.lineWidth = 1.3; c.globalAlpha = .55; c.beginPath(); for (const yy of [15, 21, 27]) { c.moveTo(x + 6, y + yy); c.lineTo(x + w - 6, y + yy); } c.stroke(); c.globalAlpha = 1; }
+}
+const HOSTABLE = new Set(['node', 'rect', 'ellipse', 'text', 'image', 'file']);
+function hostAt(p, skip) {   // the block under the pointer that a file or a picture would hang on
+  for (let i = S.els.length - 1; i >= 0; i--) { const e = S.els[i]; if (!HOSTABLE.has(e.type) || skip.has(e.id) || !inBox(p, bounds(e), 3 / cam.z)) continue; const H = e.host ? byId(e.host) : e; if (H && !skip.has(H.id)) return H; }
+  return null;
+}
+const dockables = list => list.filter(e => (e.type === 'file' || (e.type === 'image' && (e.host || Math.max(e.w, e.h) <= 260))) && !(e.host && list.some(o => o.id === e.host)));
+function hang(e, H) {   // dropped on a block: inside a roomy frame it simply sits there, otherwise it hangs under the block and travels with it
+  followHosts();
+  const hb = bounds(H), b = bounds(e);
+  if ((H.type === 'rect' || H.type === 'ellipse') && b.x >= hb.x && b.y >= hb.y && b.x + b.w <= hb.x + hb.w && b.y + b.h <= hb.y + hb.h) { unhang(e); return false; }
+  if (e.host && e.host !== H.id) unhang(e);
+  if (e.type === 'image') { const k = 240 / Math.max(e.w, e.h); if (k < 1) { e.w *= k; e.h *= k; } }
+  let y = hb.y + hb.h + 14; for (const o of S.els) if (o !== e && o.host === H.id) { const q = bounds(o); y = Math.max(y, q.y + q.h + 8); }
+  const nb = bounds(e), down = H.type === 'node' && isDown(H);
+  e.host = H.id; e.x = down ? hb.x + hb.w / 2 - nb.w / 2 : hb.x + 14; e.y = y; e.hx = e.x - hb.x; e.hy = e.y - hb.y;
+  if (H.type === 'node') { tidy(rootOf(H)); followHosts(); }
+  return true;
+}
+function unhang(e) { if (!e.host) return; const H = byId(e.host); delete e.host; delete e.hx; delete e.hy; if (H && H.type === 'node') tidy(rootOf(H)); }
+function followHosts() {   // whatever hangs on a block moves when the block moves
+  let held = null;
+  for (const e of S.els) {
+    if (!e.host) continue;
+    const H = byId(e.host);
+    if (!H || H.host) { delete e.host; delete e.hx; delete e.hy; continue; }
+    if (drag && drag.mode === 'move') { held = held || new Set(drag.ids.map(x => x.id)); if (held.has(e.id) && !held.has(H.id)) continue; }
+    const hb = bounds(H); e.x = hb.x + (e.hx || 0); e.y = hb.y + (e.hy || 0);
+  }
+}
+function drawTethers(c) {
+  for (const e of S.els) {
+    if (!e.host) continue; const H = byId(e.host); if (!H) continue;
+    const hb = bounds(H), b = bounds(e), x = clamp(b.x + 16, hb.x + 6, hb.x + hb.w - 6);
+    c.save(); c.strokeStyle = 'rgba(110,98,78,.75)'; c.lineWidth = 1.6; c.lineCap = 'round'; c.setLineDash([1, 5]); c.beginPath();
+    if (b.y >= hb.y + hb.h - 2) { c.moveTo(x, hb.y + hb.h + 2); c.lineTo(x, b.y - 1); }   // hanging underneath: a short stitch
+    else { const p = clipTo(H, center(b)), q = clipTo(e, center(hb)); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); }
+    c.stroke(); c.restore();
+  }
+}
 function subtree(n, out = []) { out.push(n); for (const k of kids(n.id)) subtree(k, out); return out; }
 function tidy(root) {
   const down = root.layout === 'down', GX = down ? 22 : 60, GY = down ? 60 : 14, ext = new Map();
+  const docks = new Map(); for (const e of S.els) if (e.host) { const q = bounds(e), d = docks.get(e.host) || { h:8, w:0 }; d.h += q.h + 8; d.w = Math.max(d.w, q.w + 14); docks.set(e.host, d); }   // room for what hangs under a node
+  const dk = n => docks.get(n.id) || { h:0, w:0 };
   const size = n => {
-    const ks = kids(n.id), b = nodeBox(n), own = down ? b.w : b.h;
+    const ks = kids(n.id), b = nodeBox(n), own = down ? Math.max(b.w, dk(n).w) : b.h + dk(n).h;
     if (!ks.length) { ext.set(n.id, own); return own; }
     const v = Math.max(own, ks.reduce((a, k) => a + size(k), 0) + (down ? GX : GY) * (ks.length - 1)); ext.set(n.id, v); return v;
   };
   const place = n => {
     const ks = kids(n.id); if (!ks.length) return;
     const b = nodeBox(n), total = ks.reduce((a, k) => a + ext.get(k.id), 0) + (down ? GX : GY) * (ks.length - 1);
-    if (down) { let cx = b.x + b.w / 2 - total / 2; for (const k of ks) { const kb = nodeBox(k), e = ext.get(k.id); k.x = cx + e / 2 - kb.w / 2; k.y = b.y + b.h + GY + kb.h / 2; cx += e + GX; place(k); } }
-    else { let y = n.y - total / 2; for (const k of ks) { const e = ext.get(k.id); k.x = b.x + b.w + GX; k.y = y + e / 2; y += e + GY; place(k); } }
+    if (down) { let cx = b.x + b.w / 2 - total / 2; for (const k of ks) { const kb = nodeBox(k), e = ext.get(k.id); k.x = cx + e / 2 - kb.w / 2; k.y = b.y + b.h + dk(n).h + GY + kb.h / 2; cx += e + GX; place(k); } }
+    else { let y = n.y + dk(n).h / 2 - total / 2; for (const k of ks) { const e = ext.get(k.id); k.x = b.x + Math.max(b.w, dk(n).w) + GX; k.y = y + e / 2 - dk(k).h / 2; y += e + GY; place(k); } }
   };
   size(root); place(root);
 }
@@ -907,8 +976,9 @@ function bounds(e) {
       const pad = e.size / 2 + 1; b = { x:x0 - pad, y:y0 - pad, w:x1 - x0 + pad * 2, h:y1 - y0 + pad * 2, n:e.pts.length }; bcache.set(e, b); return b;
     }
     case 'rect': case 'ellipse': case 'image': return { x:Math.min(e.x, e.x + e.w), y:Math.min(e.y, e.y + e.h), w:Math.abs(e.w), h:Math.abs(e.h) };
-    case 'text': { const m = measure(e.text || ' ', e.fs); return { x:e.x, y:e.y, w:Math.max(m.w, 10), h:m.h }; }
+    case 'text': { const m = measure(e.text || ' ', e.fs || 22); return { x:e.x, y:e.y, w:Math.max(m.w, 10), h:m.h }; }
     case 'node': return nodeBox(e);
+    case 'file': return fileBox(e);
     case 'arrow': { const [a, b] = arrowPts(e); return { x:Math.min(a.x, b.x), y:Math.min(a.y, b.y), w:Math.abs(a.x - b.x), h:Math.abs(a.y - b.y) }; }
   }
   return { x:0, y:0, w:0, h:0 };
@@ -950,8 +1020,8 @@ function hit(e, p, tol) {
 }
 let coarse = false;
 function hitTop(p, filter) { const tol = (coarse ? 14 : 6) / cam.z; for (let i = S.els.length - 1; i >= 0; i--) { const e = S.els[i]; if (filter && !filter(e)) continue; if (hit(e, p, tol)) return e; } return null; }
-const BINDABLE = new Set(['node', 'rect', 'ellipse', 'text', 'image']);
-function hitBind(p, exceptId) { for (let i = S.els.length - 1; i >= 0; i--) { const e = S.els[i]; if (e.id !== exceptId && BINDABLE.has(e.type) && inBox(p, bounds(e), (coarse ? 10 : 4) / cam.z)) return e; } return null; }
+const BINDABLE = new Set(['node', 'rect', 'ellipse', 'text', 'image', 'file', 'stroke']);   // a line can start or end on anything except another line
+function hitBind(p, exceptId) { for (let i = S.els.length - 1; i >= 0; i--) { const e = S.els[i]; if (e.id !== exceptId && BINDABLE.has(e.type) && (e.type === 'stroke' ? hit(e, p, (coarse ? 12 : 6) / cam.z) : inBox(p, bounds(e), (coarse ? 10 : 4) / cam.z))) return e; } return null; }
 
 // =====================================================================
 // drawing
@@ -1048,6 +1118,16 @@ function drawEl(c, e, live) {
       if (im.complete && im.naturalWidth) c.drawImage(im, b.x, b.y, b.w, b.h);
       break;
     }
+    case 'file': {
+      const b = bounds(e), miss = !e.path;
+      c.shadowColor = 'rgba(70,50,20,.16)'; c.shadowBlur = 10; c.shadowOffsetY = 3; c.fillStyle = '#fffdf8'; c.beginPath(); roundRect(c, b.x, b.y, b.w, b.h, 9); c.fill(); c.shadowColor = 'transparent';
+      c.lineWidth = 1.2; c.strokeStyle = miss ? 'rgba(200,68,47,.6)' : 'rgba(110,98,78,.38)'; if (miss) c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]);
+      if (hideText) break;
+      drawFileIcon(c, b.x + 11, b.y + 8, e);
+      drawText(c, midCut(e.name || ''), b.x + 50, b.y + 6, 16, '#2b2a28');
+      c.font = '11px ui-monospace,Consolas,monospace'; c.fillStyle = miss ? '#c8442f' : '#8c8576'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(fileMeta(e), b.x + 50, b.y + 39, b.w - 58);
+      break;
+    }
     case 'node': {
       const b = nodeBox(e), d = depth(e), down = isDown(e);
       c.lineWidth = 1.6;
@@ -1073,7 +1153,7 @@ function drawEdges(c, view) {
   }
 }
 function drawScene(c, live, view) {
-  drawEdges(c, view);
+  followHosts(); drawEdges(c, view); drawTethers(c);
   const vis = e => { if (!view) return true; const b = bounds(e); return b.x <= view.x1 && b.x + b.w >= view.x0 && b.y <= view.y1 && b.y + b.h >= view.y0; };
   let hasImg = false;
   for (const e of S.els) if (e.type === 'image') { hasImg = true; if (vis(e)) drawEl(c, e, live); }
@@ -1095,6 +1175,7 @@ const RESIZABLE = new Set(['rect', 'ellipse', 'image']);
 const selOne = () => sel.size === 1 ? byId([...sel][0]) : null;
 function draw() {
   raf = 0;
+  if (!(cam.z > 0) || !isFinite(cam.z)) cam.z = 1; if (!isFinite(cam.x)) cam.x = 0; if (!isFinite(cam.y)) cam.y = 0;   // one broken element must never blank the whole board
   const d = devicePixelRatio || 1, W = innerWidth, Hh = innerHeight;
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, Hh);
   let g = 26 * cam.z; while (g < 13) g *= 2;
@@ -1109,7 +1190,8 @@ function draw() {
   const one = selOne();
   if (one && RESIZABLE.has(one.type)) { const b = bounds(one), s = (coarse ? 14 : 9) / z; ctx.fillStyle = '#fffdf8'; ctx.fillRect(b.x + b.w + 5 / z - s / 2, b.y + b.h + 5 / z - s / 2, s, s); ctx.strokeRect(b.x + b.w + 5 / z - s / 2, b.y + b.h + 5 / z - s / 2, s, s); }
   if (drag && drag.mode === 'marquee') { const m = drag.box; ctx.fillStyle = 'rgba(47,93,138,.06)'; ctx.fillRect(m.x, m.y, m.w, m.h); ctx.strokeStyle = 'rgba(47,93,138,.6)'; ctx.strokeRect(m.x, m.y, m.w, m.h); }
-  if (drag && drag.mode === 'arrow' && drag.hover) { const b = bounds(drag.hover), p = 7 / z; ctx.strokeStyle = 'rgba(200,68,47,.55)'; ctx.lineWidth = 2 / z; ctx.beginPath(); roundRect(ctx, b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p, 8 / z); ctx.stroke(); }
+  const hov = (drag && (drag.mode === 'arrow' || drag.mode === 'move') && drag.hover) || dropHover;   // where a line, a file or a picture would land
+  if (hov && byId(hov.id)) { const b = bounds(hov), p = 7 / z; ctx.strokeStyle = 'rgba(200,68,47,.55)'; ctx.lineWidth = 2 / z; ctx.beginPath(); roundRect(ctx, b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p, 8 / z); ctx.stroke(); }
   if ((tool === 'eraser' || (drag && drag.mode === 'erase')) && hover) { ctx.strokeStyle = 'rgba(200,68,47,.5)'; ctx.lineWidth = 1.4 / z; ctx.beginPath(); ctx.arc(hover.x, hover.y, 8 / z, 0, Math.PI * 2); ctx.stroke(); }
   if (spot) { const e = byId(spot); if (e) { const b = bounds(e), p = 10 / z; ctx.strokeStyle = 'rgba(200,68,47,.85)'; ctx.lineWidth = 2.6 / z; ctx.beginPath(); roundRect(ctx, b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p, 12 / z); ctx.stroke(); } }
   hud();
@@ -1139,15 +1221,15 @@ const ed = $('#editor'); let editT = 0;
 function startEdit(e, isNew = false) {
   if (editing) endEdit();
   editing = e; editingNew = isNew; sel.clear(); sel.add(e.id);
-  ed.value = (e.type === 'arrow' ? e.label : e.text) || '';
+  ed.value = (e.type === 'arrow' ? e.label : e.type === 'file' ? e.path : e.text) || ''; ed.placeholder = e.type === 'file' ? t('pathPh') : ''; ed.style.background = e.type === 'file' ? '#fffdf8' : '';
   ed.style.display = 'block'; placeEditor(); req(); editT = performance.now();
   ed.focus({ preventScroll:true }); ed.select();
   setTimeout(() => { if (editing === e && document.activeElement !== ed) { ed.focus({ preventScroll:true }); ed.select(); } }, 30);
 }
-const editFs = e => e.type === 'arrow' ? 16 : e.type === 'rect' || e.type === 'ellipse' ? (e.fs || 20) : e.fs;
+const editFs = e => e.type === 'file' ? 14 : e.type === 'arrow' ? 16 : e.type === 'rect' || e.type === 'ellipse' ? (e.fs || 20) : e.fs;
 function placeEditor() {
   if (!editing) return;
-  const e = editing, fs = editFs(e), z = cam.z, m = measure(ed.value || ' ', fs), wpx = (m.w + fs) * z, hpx = m.h * z;
+  const e = editing, fs = editFs(e), z = cam.z, m = measure(ed.value || ed.placeholder || ' ', fs), wpx = (m.w + fs) * z, hpx = m.h * z;
   ed.style.fontSize = fs * z + 'px'; ed.style.width = wpx + 'px'; ed.style.height = hpx + 'px';
   ed.style.color = e.type === 'node' && depth(e) === 0 ? '#fbf6ec' : e.type === 'text' ? e.color : '#2b2a28';
   if (e.type === 'text') { ed.style.textAlign = 'left'; ed.style.left = e.x * z + cam.x + 'px'; ed.style.top = e.y * z + cam.y + 'px'; return; }
@@ -1159,6 +1241,7 @@ function endEdit() {
   const e = editing; if (!e) return;
   editing = null; ed.style.display = 'none'; ed.blur();
   const v = ed.value.replace(/\s+$/, '');
+  if (e.type === 'file') { ed.placeholder = ''; ed.style.background = ''; applyPath(e, v.trim()); return; }   // a file card is edited by its address
   if (e.type === 'arrow') e.label = v; else e.text = v;
   if (!v.trim() && (e.type === 'text' || (e.type === 'node' && editingNew && !kids(e.id).length))) {
     S.els = S.els.filter(x => x !== e); sel.delete(e.id);
@@ -1167,7 +1250,7 @@ function endEdit() {
   if (e.type === 'node' && byId(e.id)) tidy(rootOf(e));
   commit();
 }
-ed.addEventListener('input', () => { if (!editing) return; if (editing.type === 'arrow') editing.label = ed.value; else editing.text = ed.value; if (editing.type === 'node') tidy(rootOf(editing)); placeEditor(); req(); });
+ed.addEventListener('input', () => { if (!editing) return; if (editing.type === 'arrow') editing.label = ed.value; else if (editing.type !== 'file') editing.text = ed.value; if (editing.type === 'node') tidy(rootOf(editing)); placeEditor(); req(); });
 ed.addEventListener('keydown', ev => {
   if (ev.isComposing || ev.keyCode === 229) return;
   const e = editing; if (!e) return;
@@ -1243,6 +1326,11 @@ function removeEls(list) {
   for (const e of list) { if (e.type === 'node') subtree(e).forEach(s => gone.add(s.id)); else gone.add(e.id); }
   const parents = new Set();
   for (const id of gone) { const e = byId(id); if (e && e.type === 'node' && e.parent && !gone.has(e.parent)) parents.add(e.parent); }
+  for (const a of S.els) {   // a line that ends on a freehand stroke keeps its place when that ink is rubbed out
+    if (a.type !== 'arrow' || gone.has(a.id)) continue;
+    const f = a.from && gone.has(a.from) && byId(a.from), o = a.to && gone.has(a.to) && byId(a.to), fs = f && f.type === 'stroke', os = o && o.type === 'stroke';
+    if (fs || os) { const [p1, p2] = arrowPts(a); if (fs) { a.x1 = p1.x; a.y1 = p1.y; a.from = null; } if (os) { a.x2 = p2.x; a.y2 = p2.y; a.to = null; } }
+  }
   S.els = S.els.filter(e => !gone.has(e.id) && !(e.type === 'arrow' && ((e.from && gone.has(e.from)) || (e.to && gone.has(e.to)))));
   for (const id of gone) sel.delete(id);
   for (const pid of parents) { const r = byId(pid); if (r) tidy(rootOf(r)); }
@@ -1268,7 +1356,7 @@ cv.addEventListener('pointermove', ev => {
     }
     case 'shape': { const e = drag.el; let w = p.x - drag.o.x, h = p.y - drag.o.y; if (ev.shiftKey) { const s = Math.max(Math.abs(w), Math.abs(h)); w = Math.sign(w || 1) * s; h = Math.sign(h || 1) * s; } e.w = w; e.h = h; req(); break; }
     case 'arrow': { const e = drag.el; e.x2 = p.x; e.y2 = p.y; drag.hover = hitBind(p, e.from); req(); break; }
-    case 'move': { const dx = p.x - drag.last.x, dy = p.y - drag.last.y; drag.last = p; if (!dx && !dy) break; drag.moved = true; for (const e of drag.ids) translate(e, dx, dy); req(); break; }
+    case 'move': { const dx = p.x - drag.last.x, dy = p.y - drag.last.y; drag.last = p; if (!dx && !dy) break; drag.moved = true; for (const e of drag.ids) translate(e, dx, dy); if (!drag.dock) { drag.dock = dockables(drag.ids); drag.skip = new Set(drag.ids.map(e => e.id)); } drag.hover = drag.dock.length ? hostAt(p, drag.skip) : null; req(); break; }
     case 'resize': { const e = drag.el; e.w = Math.max(10, p.x - e.x); e.h = e.type === 'image' ? e.w * drag.ratio : Math.max(10, p.y - e.y); req(); break; }
     case 'marquee': {
       const o = drag.o, box = { x:Math.min(o.x, p.x), y:Math.min(o.y, p.y), w:Math.abs(p.x - o.x), h:Math.abs(p.y - o.y) };
@@ -1294,7 +1382,16 @@ function pointerEnd(ev) {
       if (!to && Math.hypot(e.x2 - e.x1, e.y2 - e.y1) < 8) { S.els = S.els.filter(x => x !== e); req(); break; }
       commit(); sel.clear(); sel.add(e.id); req(); break;
     }
-    case 'move': if (d.moved) commit(); else req(); break;
+    case 'move':
+      if (d.moved) {
+        if (d.dock && d.dock.length) {   // a file or a small picture let go over a block hangs on it; let go anywhere else, it comes off
+          const H = d.hover && byId(d.hover.id); let n = 0;
+          for (const e of d.dock) { if (!byId(e.id)) continue; if (H) { if (hang(e, H)) n++; } else unhang(e); }
+          if (n) toast(t('attachedTo', nameOf(H)));
+        }
+        commit();
+      } else req();
+      break;
     case 'resize': commit(); break;
     case 'erase': hover = null; if (d.any) commit(); else req(); break;
     default: req();
@@ -1314,7 +1411,7 @@ cv.addEventListener('pointerup', ev => {   // double-tap for touch / pen (dblcli
 cv.addEventListener('dblclick', ev => dbl(ev.clientX, ev.clientY, false));
 function dbl(cx, cy, touch) {
   if (editing) return;
-  const p = toW(cx, cy), h = hitTop(p, e => e.type !== 'stroke' && e.type !== 'image') || hitBind(p);
+  const p = toW(cx, cy); let h = hitTop(p, e => e.type !== 'stroke' && e.type !== 'image') || hitBind(p); if (h && h.type === 'stroke') h = null;
   if (h && h.type !== 'image') { if (touch && (tool === 'pen' || tool === 'marker')) return; startEdit(h); return; }
   if (tool === 'select' && !h && !touch) { const el = { id:uid(), type:'text', x:p.x, y:p.y - SIZE.font[sizeI] * .65, text:'', fs:SIZE.font[sizeI], color:COLORS[colorI] }; S.els.push(el); startEdit(el, true); }
 }
@@ -1384,20 +1481,82 @@ function navNode(n, key) {
 addEventListener('paste', ev => {
   if (typing()) return;
   const items = [...(ev.clipboardData ? ev.clipboardData.items : [])], img = items.find(i => i.type.startsWith('image/'));
+  const fl = [...(ev.clipboardData ? ev.clipboardData.files : [])].filter(f => !f.type.startsWith('image/'));
+  if (fl.length) { ev.preventDefault(); addFiles(fl); return; }   // a file copied in the file manager
   if (img) { ev.preventDefault(); addImageFile(img.getAsFile()); return; }
   const text = ev.clipboardData && ev.clipboardData.getData('text/plain');
   if (text && text.trim()) {
     ev.preventDefault();
+    const pl = store.server && pathLines(text);   // "Copy as path": the text is the address of a file on this computer
+    if (pl) { addPaths(pl).then(ok => { if (!ok) pasteText(text); }); return; }
+    pasteText(text);
+  }
+});
+function pasteText(text) {
+  {
     if (text.split('\n').filter(l => l.trim()).length > 1) { insertTrees(parseOutline(text), 'right'); toast(t('listToMap')); }
     else { const c = viewCenter(), el = { id:uid(), type:'text', x:c.x, y:c.y, text:text.trim(), fs:SIZE.font[sizeI], color:COLORS[colorI] }; S.els.push(el); sel.clear(); sel.add(el.id); commit(); }
     hideHint();
   }
+}
+addEventListener('dragover', e => { e.preventDefault(); const h = hostAt(toW(e.clientX, e.clientY), NOSKIP); if (h !== dropHover) { dropHover = h; req(); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget && dropHover) { dropHover = null; req(); } });
+addEventListener('drop', e => {   // files, folders and pictures from the file manager, or addresses dragged out of an editor
+  e.preventDefault(); dropHover = null; req();
+  const at = toW(e.clientX, e.clientY), dt = e.dataTransfer, files = [...dt.files], dirs = new Set();
+  for (const it of [...(dt.items || [])]) { const en = it.webkitGetAsEntry && it.webkitGetAsEntry(); if (en && en.isDirectory) dirs.add(en.name); }
+  if (files.length) { addFiles(files, at, dirs); return; }
+  const pl = store.server && pathLines(dt.getData('text/uri-list') || dt.getData('text/plain'));
+  if (pl) addPaths(pl, at);
 });
-addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) addImageFile(f, toW(e.clientX, e.clientY)); });
+function addFiles(files, at, dirs = NOSKIP) {
+  const host = at ? hostAt(at, NOSKIP) : null, p = at || viewCenter(); let n = 0;
+  for (const f of files.slice(0, 24)) { const q = { x:p.x + n * 20, y:p.y + n * 20 }; n++; if (f.type.startsWith('image/') && !dirs.has(f.name)) addImageFile(f, q, host); else addFileCard(f, q, host, dirs.has(f.name)); }
+}
+function setPath(el, r) { el.path = r.path; if (r.rel) el.rel = r.rel; else delete el.rel; if (r.copy) el.copy = 1; else delete el.copy; if (r.name) el.name = r.name; if (r.dir) { el.kind = 'dir'; delete el.size; } else if (r.size != null) { el.kind = 'file'; el.size = r.size; } }
+async function addFileCard(f, at, host, dir) {
+  const el = { id:uid(), type:'file', x:0, y:0, name:f.name, kind:dir ? 'dir' : 'file' }; if (!dir) el.size = f.size;
+  const b = fileBox(el); el.x = at.x - b.w / 2; el.y = at.y - b.h / 2;
+  S.els.push(el); hideHint(); setTool('select'); setCursor();
+  const docked = !!(host && byId(host.id) && hang(el, host)); sel.clear(); sel.add(el.id); req();
+  let note = docked ? t('attachedTo', nameOf(host)) : t('fileAdded');
+  if (!store.server) note = t('fileNameOnly');
+  else try {   // a browser never tells a page where a file lives, so the board looks for it; a small file from elsewhere is copied instead
+    const r = await store.api('POST', '/api/files/locate', { name:f.name, size:dir ? null : f.size, mtime:f.lastModified || 0, dir:!!dir });
+    if (r && r.path) setPath(el, r);
+    else if (!dir && f.size <= FILE_COPY_MAX) { const u = await fetch('/api/files/put?name=' + encodeURIComponent(f.name), { method:'POST', headers:{ 'content-type':'application/octet-stream' }, body:f }), j = u.ok ? await u.json() : null; if (j && j.path) setPath(el, { path:j.path, copy:1 }); }
+    else note = t(dir ? 'dirNoPath' : 'fileBig');
+  } catch {}
+  if (!byId(el.id)) return;
+  commit(); toast(note);
+}
+const PATH_RE = /^(?:file:\/\/|[A-Za-z]:[\\/]|\\\\[^\\]|\/[^/\s]|~[\\/])/;
+function pathLines(text) { const ls = String(text || '').split(/\r?\n/).map(s => s.trim().replace(/^"(.*)"$/, '$1')).filter(s => s && !s.startsWith('#')); return ls.length && ls.length <= 24 && ls.every(s => s.length > 3 && s.length < 1024 && PATH_RE.test(s)) ? ls : null; }
+async function addPaths(lines, at) {   // addresses given as text become file cards, if this computer really has them
+  let r = null; try { r = await store.api('POST', '/api/files/check', { paths:lines }); } catch { return false; }
+  const found = ((r && r.files) || []).filter(Boolean); if (!found.length) return false;
+  const host = at ? hostAt(at, NOSKIP) : null, p = at || viewCenter(); let n = 0, docked = 0; sel.clear();
+  for (const f of found) {
+    const el = { id:uid(), type:'file', x:0, y:0, name:f.name, kind:'file' }; setPath(el, f);
+    const b = fileBox(el); el.x = p.x - b.w / 2 + n * 20; el.y = p.y - b.h / 2 + n * 20; n++;
+    S.els.push(el); sel.add(el.id); if (host && byId(host.id) && hang(el, host)) docked++;
+  }
+  hideHint(); setTool('select'); setCursor(); commit(); toast(docked ? t('attachedTo', nameOf(host)) : t('fileAdded'));
+  return true;
+}
+async function applyPath(e, v) {   // the user typed or pasted where the file is
+  v = v.replace(/^"(.*)"$/, '$1');
+  if (!v || v === e.path) { req(); return; }
+  if (store.server) {
+    let r = null; try { r = await store.api('POST', '/api/files/check', { paths:[v] }); } catch {}
+    const f = r && r.files && r.files[0]; if (!f) { toast(t('pathBad')); req(); return; }
+    if (!byId(e.id)) return; setPath(e, f);
+  } else { e.path = v; delete e.copy; delete e.rel; }
+  commit(); toast(t('pathOk'));
+}
 function pickImage() { $('#file').click(); }
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) addImageFile(f); e.target.value = ''; });
-function addImageFile(file, at) {
+function addImageFile(file, at, host) {
   const fr = new FileReader();
   fr.onload = () => {
     const im = new Image();
@@ -1406,7 +1565,11 @@ function addImageFile(file, at) {
       if (Math.max(w, h) > MAX) { const k = MAX / Math.max(w, h), c = document.createElement('canvas'); c.width = w * k | 0; c.height = h * k | 0; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); src = c.toDataURL('image/jpeg', .9); w = c.width; h = c.height; }
       const id = uid(); S.assets[id] = src;
       const k = Math.min(1, 640 / Math.max(w, h)), c = at || viewCenter(), el = { id:uid(), type:'image', asset:id, x:c.x - w * k / 2, y:c.y - h * k / 2, w:w * k, h:h * k };
-      S.els.push(el); setTool('pen'); colorI = 1; buildStyles(); setCursor(); commit(); hideHint(); toast(t('imgAdded'));
+      if (file.name && file.name !== 'image.png') el.name = file.name;   // a picture that came from a file keeps its name; a pasted screenshot has none
+      S.els.push(el); hideHint();
+      if (host && byId(host.id) && hang(el, host)) { sel.clear(); sel.add(el.id); setTool('select'); setCursor(); commit(); toast(t('attachedTo', nameOf(host))); }
+      else { setTool('pen'); colorI = 1; buildStyles(); setCursor(); commit(); toast(t('imgAdded')); }
+      if (el.name && store.server) store.api('POST', '/api/files/locate', { name:file.name, size:file.size, mtime:file.lastModified || 0 }).then(r => { if (r && r.path && byId(el.id)) { el.path = r.path; if (r.rel) el.rel = r.rel; save(); } }).catch(() => {});
     };
     im.src = fr.result;
   };
@@ -1599,7 +1762,8 @@ function makeBase(by) {
     if (e.type === 'stroke') { strokes.push(e.id); continue; }
     const it = { k:e.type };
     if (e.type === 'arrow') { it.f = e.from || ''; it.o = e.to || ''; it.t = e.label || ''; }
-    else if (e.type !== 'image') { it.t = e.text || ''; if (e.type === 'node') { it.p = e.parent || ''; it.i = ord++; } }
+    else if (e.type !== 'image') { it.t = (e.type === 'file' ? e.name : e.text) || ''; if (e.type === 'node') { it.p = e.parent || ''; it.i = ord++; } }
+    if (e.host) it.h = e.host;
     if (e.st) it.s = e.st; if (e.cm) it.c = e.cm;
     items[e.id] = it;
   }
@@ -1616,13 +1780,14 @@ function diffBase(B = D.base) {
     if (e.type === 'stroke') continue; const b = B.items[e.id];
     if (!b) {
       if (e.type === 'arrow') out.push(fmt(M.cLinkAdd, nm(e.from), nm(e.to), lab(e.label)));
-      else if (e.type === 'image') imgs++;
-      else out.push(fmt(M.cAdd, label(e), e.type === 'node' && e.parent && cur.has(e.parent) ? fmt(M.cUnder, nm(e.parent)) : ''));
+      else if (e.type === 'image') { imgs++; if (e.host && cur.has(e.host)) out.push(fmt(M.cAttach, label(e), nm(e.host))); }
+      else out.push(fmt(M.cAdd, label(e) + (e.type === 'file' ? ' ' + fileWhere(e) : ''), e.type === 'node' && e.parent && cur.has(e.parent) ? fmt(M.cUnder, nm(e.parent)) : e.host && cur.has(e.host) ? fmt(M.attached, nm(e.host)) : ''));
       continue;
     }
     if (e.type === 'arrow') { if ((e.from || '') !== b.f || (e.to || '') !== b.o || flat(e.label) !== flat(b.t)) out.push(fmt(M.cLinkChg, nm(b.f), nm(b.o), nm(e.from), nm(e.to), lab(e.label))); continue; }
+    if ((e.host || '') !== (b.h || '')) out.push(e.host ? fmt(M.cAttach, label(e), nm(e.host)) : fmt(M.cDetach, label(e), nm(b.h)));
     if (e.type === 'image') continue;
-    if (flat(e.text) !== flat(b.t)) out.push(fmt(M.cRen, old(b), label(e)));
+    if (flat(e.type === 'file' ? e.name : e.text) !== flat(b.t)) out.push(fmt(M.cRen, old(b), label(e)));
     if (e.type === 'node' && (e.parent || '') !== (b.p || '')) out.push(fmt(M.cMove, label(e), par(b.p), par(e.parent)));
   }
   for (const id of Object.keys(B.items)) { if (cur.has(id)) continue; const b = B.items[id]; if (b.k === 'arrow') out.push(fmt(M.cLinkDel, nm(b.f), nm(b.o), lab(b.t))); else if (b.k !== 'image') out.push(fmt(M.cDel, old(b))); }
@@ -1655,7 +1820,19 @@ async function exportCanvas(scale = 2) {
 }
 function region(e, all) { const c = center(bounds(e)), fx = (c.x - all.x) / Math.max(all.w, 1), fy = (c.y - all.y) / Math.max(all.h, 1); return L.md.reg[(fy < .33 ? 0 : fy > .66 ? 2 : 1) * 3 + (fx < .33 ? 0 : fx > .66 ? 2 : 1)]; }
 const flat = s => String(s || '').replace(/\n/g, ' / ').trim();
-function label(e) { if (!e) return null; const s = flat(e.type === 'arrow' ? e.label : (e.text || e.nm)); return s ? fmt(L.md.q, s) : fmt(L.md.noText, L.md.kinds[e.type] || e.type); }
+function label(e) {   // how the text for the agent names one thing on the board
+  if (!e) return null; const M = L.md, where = () => region(e, contentBox() || { x:0, y:0, w:1, h:1 });
+  if (e.type === 'file') return fmt(e.kind === 'dir' ? M.dirQ : M.fileQ, e.name || '');
+  if (e.type === 'image') return e.name ? fmt(M.imgQ, e.name) : fmt(M.imgAt, where());
+  if (e.type === 'stroke') return fmt(M.strokeAt, where());
+  const s = flat(e.type === 'arrow' ? e.label : (e.text || e.nm)); return s ? fmt(M.q, s) : fmt(M.noText, M.kinds[e.type] || e.type);
+}
+function fileWhere(e, all) {   // the address of a file, or the honest note that there is none
+  const M = L.md;
+  if (e.type === 'image') return e.path ? fmt(M.imgOrig, e.path) : fmt(M.imgSee, region(e, all || contentBox() || { x:0, y:0, w:1, h:1 }));
+  if (!e.path) return M.fileNoPath;
+  return fmt(e.kind === 'dir' ? M.dirAt : e.copy ? M.fileCopy : M.fileAt, e.path, human(e.size));
+}
 function toMarkdown() {
   const M = L.md, out = [], all = contentBox() || { x:0, y:0, w:1, h:1 };
   out.push(M.h, '');
@@ -1689,6 +1866,12 @@ function toMarkdown() {
     const boxOf = x => { const c = bounds(x), cx = c.x + c.w / 2, cy = c.y + c.h / 2; return boxes.filter(o => { const q = bounds(o); return cx >= q.x && cx <= q.x + q.w && cy >= q.y && cy <= q.y + q.h; }).sort((a, c2) => bounds(a).w * bounds(a).h - bounds(c2).w * bounds(c2).h)[0]; };
     const tl = []; for (const x of texts) { const bx = boxOf(x); if (bx && !flat(bx.text) && flat(bx.nm) === flat(x.text)) continue; tl.push(fmt(M.textLine, flat(x.text), region(x, all)) + (bx && (flat(bx.text) || flat(bx.nm)) ? fmt(M.inside, label(bx)) : '')); }
     if (tl.length) out.push('', M.texts, '', ...tl);
+  }
+  const things = S.els.filter(e => e.type === 'file' || (e.type === 'image' && (e.name || e.host || e.path)));
+  if (things.length) {   // files and named pictures: where each one lives on this computer, and which block it belongs to
+    const frameOf = x => { const c = center(bounds(x)); return boxes.filter(o => inBox(c, bounds(o)) && (flat(o.text) || flat(o.nm))).sort((a, c2) => bounds(a).w * bounds(a).h - bounds(c2).w * bounds(c2).h)[0]; };
+    out.push('', M.filesH, '');
+    for (const x of things) { const H = x.host && byId(x.host), fr = H ? null : frameOf(x); out.push(fmt(M.fileLine, label(x), fileWhere(x, all), (H ? fmt(M.attached, label(H)) : '') + (fr ? fmt(M.inside, label(fr)) : '')) + markSuffix(x)); }
   }
   const strokes = S.els.filter(e => e.type === 'stroke'), mk = strokes.filter(s => s.mk).length, imgs = S.els.filter(e => e.type === 'image').length;
   if (strokes.length || imgs) {
@@ -1804,18 +1987,19 @@ function updateFab() {
   const one = selOne(), show = sel.size && !drag && !editing;
   if (!show) { if (fabSig) { fab.classList.remove('show'); fabSig = ''; } return; }
   const items = [];
-  if (one && one.type !== 'stroke' && one.type !== 'image') items.push(['edit', 'edit']);
+  if (one && one.type === 'file') items.push(['path', 'edit']);
+  else if (one && one.type !== 'stroke' && one.type !== 'image') items.push(['edit', 'edit']);
   if (one && one.type === 'node') items.push(['child', 'child'], ['sibling', 'sib']);
   if (one && one.type !== 'arrow' && one.sub) items.unshift(['enter', 'enter']);
   else if (one && one.type === 'node' && canSub()) items.push(['sub', 'enter']);
   if (selHasNode()) items.push(['tidy', 'tidy']);
   items.push(['del', 'del']);
   const markable = [...sel].map(byId).filter(x => x && MARKABLE.has(x.type));
-  const sig = items.map(i => i[0]).join() + lang + (markable.length ? '|m' + (one ? (one.st || '') + (one.cm ? 'c' : '') + (one.ref || '') + (one.type !== 'arrow' && one.sub || '') : '*') : '');
+  const sig = items.map(i => i[0]).join() + lang + (markable.length ? '|m' + (one ? (one.st || '') + (one.cm ? 'c' : '') + fileRef(one) + (one.type !== 'arrow' && one.sub || '') : '*') : '');
   if (sig !== fabSig) {
     fabSig = sig;
     fab.innerHTML = items.map(([k, ic]) => `<button data-a="${k}" class="${k === 'del' ? 'del' : k === 'enter' ? 'go' : ''}"><svg class="i" viewBox="0 0 24 24">${ICON[ic]}</svg>${k === 'del' ? '' : L.fab[k]}</button>`).join('') +
-      (markable.length ? '<span class="sepv"></span>' + STAMPS.map(k => `<button class="stp ${one && one.st === k ? 'on' : ''}" data-st="${k}" title="${esc(L.stamps[k][1])}" style="color:${STAMP_COL[k]}">${L.stamps[k][0]}</button>`).join('') + (one ? `<button data-x="cm">${one.cm ? '✎ ' : ''}${L.fabCm}</button>` : '') + (one && one.ref ? `<span class="sepv"></span><span class="ref" title="${esc(one.ref)}">${esc(one.ref)}</span>${session.cwd ? `<button data-x="open">${L.openRef}</button>` : ''}` : '') : '');
+      (markable.length ? '<span class="sepv"></span>' + STAMPS.map(k => `<button class="stp ${one && one.st === k ? 'on' : ''}" data-st="${k}" title="${esc(L.stamps[k][1])}" style="color:${STAMP_COL[k]}">${L.stamps[k][0]}</button>`).join('') + (one ? `<button data-x="cm">${one.cm ? '✎ ' : ''}${L.fabCm}</button>` : '') + (one && fileRef(one) ? `<span class="sepv"></span><span class="ref" title="${esc(fileRef(one))}">${esc(fileRef(one))}</span>${session.cwd || one.path ? `<button data-x="open">${L.openRef}</button>` : ''}` : '') : '');
     fab.classList.add('show');
   }
   const b = contentBox([...sel].map(byId).filter(Boolean)); if (!b) return;
@@ -1828,7 +2012,7 @@ function updateFab() {
 fab.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const one = selOne();
   switch (b.dataset.a) {
-    case 'edit': one && startEdit(one); break; case 'child': one && addChild(one); break; case 'sibling': one && addSibling(one); break; case 'del': deleteSel(); break; case 'enter': one && enterSub(one); break; case 'sub': one && makeSub(one); break;
+    case 'edit': case 'path': one && startEdit(one); break; case 'child': one && addChild(one); break; case 'sibling': one && addSibling(one); break; case 'del': deleteSel(); break; case 'enter': one && enterSub(one); break; case 'sub': one && makeSub(one); break;
     case 'tidy': new Set([...sel].map(byId).filter(x => x && x.type === 'node').map(rootOf)).forEach(tidy); commit(); toast(t('tidied')); break;
   }
 });
@@ -1943,7 +2127,7 @@ function setLang(code, user) {
 const STAMPS = ['ok', 'no', 'q', 'bang', 'stop'];
 const STAMP_COL = { ok:'#3d7a5a', no:'#c8442f', q:'#c98f22', bang:'#c8442f', stop:'#6b4e8c' };
 const AG_COL = { done:'#3d7a5a', doing:'#c98f22', todo:'#a59e90', new:'#3d7a5a', changed:'#2f5d8a' };
-const MARKABLE = new Set(['node', 'rect', 'ellipse', 'text', 'image']);
+const MARKABLE = new Set(['node', 'rect', 'ellipse', 'text', 'image', 'file']);
 function parseTags(s) {   // "[done] Login page @src/login.tsx >> Auth/Login" -> { text, ag, ref, sub }
   let text = String(s == null ? '' : s).trim(), ag = '', ref = '', sub = '', m;
   if ((m = text.match(/^\[(done|doing|todo|new|changed)\]\s*/i))) { ag = m[1].toLowerCase(); text = text.slice(m[0].length); }
@@ -2034,7 +2218,7 @@ fab.addEventListener('click', e => {
   const s = e.target.closest('[data-st]'), x = e.target.closest('[data-x]'), one = selOne();
   if (s) setStamp(s.dataset.st);
   else if (x && x.dataset.x === 'cm' && one) openCm(one);
-  else if (x && x.dataset.x === 'open' && one && one.ref && session.cwd) location.href = 'vscode://file/' + encodeURI(session.cwd.replace(/\\/g, '/').replace(/\/$/, '') + '/' + one.ref);
+  else if (x && x.dataset.x === 'open' && one) { const full = one.type === 'file' && one.path ? one.path : one.ref && session.cwd ? session.cwd.replace(/[\\/]$/, '') + '/' + one.ref : ''; if (full) location.href = 'vscode://file/' + encodeURI(full.replace(/\\/g, '/')); }
 });
 function markSuffix(e) { const M = L.md; return (e.ag && M.agName[e.ag] ? ' ' + fmt(M.agOf, M.agName[e.ag]) : '') + (e.ref ? ' ' + fmt(M.refOf, e.ref) : '') + (e.sub && e.type !== 'arrow' ? ' ' + fmt(M.subOf, e.sub) : '') + (e.st && M.stName[e.st] ? ' ' + fmt(M.stOf, M.stName[e.st]) : ''); }
 function markDiff(B) {   // stamps and comments that differ from a baseline

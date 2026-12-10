@@ -132,20 +132,21 @@ coding agent 是能在你自己电脑上干活的 AI：读文件、改文件、�
 自己手动装只需要 [Node.js](https://nodejs.org) 18 或更高版本。
 
 ```bash
-git clone https://github.com/LexZeon/drawprompt
-cd drawprompt
-node install.mjs
+git clone --depth 1 https://github.com/LexZeon/drawprompt
+node drawprompt/install.mjs
 ```
 
-安装脚本会找出这台电脑上装了哪些 agent，把 skill 复制到各自的 skills 文件夹：Claude Code、Codex、OpenCode、Gemini CLI、Cursor、Copilot、Windsurf、Goose、Amp，以及通用的 `~/.agents/skills`。
+两行都在你的项目文件夹里运行，PowerShell、cmd、bash、zsh 写法一样。装完后 `drawprompt` 这个文件夹可以删掉。
+
+一个 skill 就是一个带 `SKILL.md` 的文件夹，所以安装脚本只做一件简单的事：把这个文件夹复制到通用的 skills 文件夹 `~/.agents/skills`（Codex、Antigravity、OpenCode、DeepSeek Harness 等都会读这里），再给只认自己文件夹的 agent 各放一份（Claude Code、Antigravity、Gemini CLI、Cursor、Copilot、Windsurf、Goose、Amp，电脑上有哪个放哪个）。如果是 agent 在沙箱里运行它、主目录写不进去，它会改装到当前项目的 `.agents/skills` 并告诉你。它只会写自己那个 `drawprompt` 文件夹。
 
 | 想要 | 命令 |
 | --- | --- |
-| 只装到当前项目 | `node install.mjs --project` |
-| 只装某一个 agent | `node install.mjs --agent codex` |
-| 装到别的 skills 文件夹 | `node install.mjs --dir <路径>` |
-| agent 不支持 skill | `node install.mjs --snippet`，把输出贴进它的 `AGENTS.md` 或规则文件 |
-| 卸载（不动你的草稿） | `node install.mjs --uninstall` |
+| 只装到当前项目 | `node drawprompt/install.mjs --project` |
+| 只装某一个 agent | `node drawprompt/install.mjs --agent claude-code` |
+| 装到别的 skills 文件夹 | `node drawprompt/install.mjs --dir <路径>` |
+| agent 不支持 skill | `node drawprompt/install.mjs --snippet`，把输出贴进它的 `AGENTS.md` 或规则文件 |
+| 卸载（不动你的草稿） | `node drawprompt/install.mjs --uninstall` |
 
 重启 Agent，然后直接说：
 
@@ -207,6 +208,8 @@ Agent 从这张图上读到的是（示例是英文界面；中文界面下这�
 - 📋 **模板，让 Agent 一次听懂**：「项目简报」把目标、用户、做什么不做什么、限制、怎样算做完都摆好，填空就行。另有加功能、修问题、系统结构、用户旅程、流程图、页面线框、时间线、两栏对比、写作大纲、学习计划、行程安排。
 - ⌨️ **不想画也行**：打字写说明，用缩进大纲直接生成导图，或者点话筒说话。
 - 🖼️ **在截图上标注**：粘贴或拖入图片，直接在上面圈画。
+- 📎 **文件、文件夹、图片直接拖进来**：每个文件变成一张带图标的卡片。拖到方块上就挂在它下面，跟着它走。Agent 拿到的是文件在你电脑上的位置，打开的是真东西。粘贴一段路径，或者从编辑器里把文件拖过来，也会变成卡片。
+- 🧷 **什么都能连线**：线的两头可以是方块、文字、图片、文件，甚至一笔手绘。每条连线都会写成「A → B」交给 Agent。
 
 **Agent 来画**
 
@@ -222,6 +225,7 @@ Agent 从这张图上读到的是（示例是英文界面；中文界面下这�
 - 💾 **草稿不会丢**：边画边自动保存到 `~/.drawprompt/drafts`，可以再打开、修改、重新发送；删除只是移进 `.trash`。
 - 📌 **每个项目记住自己的地图**：下次打开还是你改过的那张。
 - 📱 **换平板画**：加 `--lan` 后，同一网络里的设备可以用一条带密钥的链接打开画板。默认关闭。
+- 🪟 **就在聊天旁边**：在自带浏览器面板的应用里（Claude 桌面版、Codex、Antigravity 等），Agent 会把画板开在那个面板里，不用另开浏览器窗口。窄面板也排得下。
 - 🌍 **五种语言**：简体中文、English、日本語、한국어、Español。画板跟随浏览器语言，也有语言菜单；交给 Agent 的文字跟着同一种语言。
 - 🪶 **零依赖**：一个 HTML 文件加一个 Node 脚本。
 
@@ -270,6 +274,7 @@ Agent ──运行──▶ drawprompt.mjs ──打开──▶ 浏览器里的
 
 - 画板只在你的电脑上运行。脚本只接受来自 `127.0.0.1` 的请求，不上传任何东西。
 - 活地图开着的时候，Agent 随时可以读画板上的内容，不只是在你点 **交给 Agent** 的时候。按钮旁边写着这一点。如果你希望它只在你交图时才看到，在 **地图 · 草稿** 菜单里把开关关掉。
+- 你拖到画板上的文件，画板会在项目文件夹里按文件名、大小、修改时间去找，这样 Agent 拿到的是它真正的位置。项目之外的文件，20 MB 以内的会复制一份到项目的 `.drawprompt/files/`；更大的不复制，卡片上会请你把路径贴进去。画板不会去翻你硬盘上别的地方。这些位置会写进交给 Agent 的文字里。
 - `--lan` 默认关闭。打开后，别的设备需要链接里的密钥才能进来。
 - 语音输入用的是浏览器自带的语音识别，只在你点话筒时启动。部分浏览器会把音频发到它自己的云端服务。介意的话用系统听写（Windows 按 `Win+H`，Mac 按两下 `Fn`）或直接打字。
 - 草图会进入 Agent 的上下文，和你发给它的任何图片一样。
