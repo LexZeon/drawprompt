@@ -156,7 +156,7 @@ After finishing a piece of work, show what you touched: `--update` with `"state"
 ## Notes
 
 - **Harness kills background processes?** If `--status` says `not running` right after you started the board, your harness reaped it. Start it yourself as a background job with `--live --foreground` (it stays in that process); everything else works the same.
-- `--no-open` prints the URL instead of opening the system browser (your app's own browser pane; remote / headless: forward the port, default 4747). `--status` shows the URL, whether a browser is connected, and the maps. The board works at pane width (about 480 px and up).
+- `--no-open` prints the URL instead of opening the system browser (your app's own browser pane; remote / headless: forward the port, default 4747). `--status` shows the URL, whether a browser is connected, and the maps. The board works at pane width (about 320 px and up).
 - `--once` gives a one-shot board for a single `--ask`, whatever the visualization setting.
 - Results go to `./.drawprompt/<timestamp>-<title>/`, mirrored to `./.drawprompt/latest/`; the live state is in `./.drawprompt/` too, and so are the copies of dropped files (`./.drawprompt/files/`, at most 20 MB each). The folder gets its own `.gitignore` so sketches are not committed by accident.
 - The board follows the browser language (简体中文, English, 日本語, 한국어, Español; anything else shows English); the user can switch it. `--lang <code>` sets it for first-time users. The brief is written in the board's language; write `--ask`, `--say` and seed text in the user's language yourself.
