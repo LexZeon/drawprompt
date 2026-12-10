@@ -67,6 +67,8 @@ const found = probe => [].concat(probe).some(p => fs.existsSync(p));
 const isOurs = dest => fs.existsSync(path.join(dest, 'scripts', 'drawprompt.mjs'));   // only ever replace or remove a folder that is really this skill
 const projectTargets = root => [['project', path.join(root, '.agents', 'skills')],
   ...(fs.existsSync(path.join(root, '.claude')) || fs.existsSync(path.join(H, '.claude')) ? [['project', path.join(root, '.claude', 'skills')]] : [])];
+// a quick download (the --depth 1 clone AGENTS.md asks for, or an unpacked zip) can go after installing; a full clone is somebody's working copy, never suggest deleting that
+const THROWAWAY = !fs.existsSync(path.join(HERE, '.git')) || fs.existsSync(path.join(HERE, '.git', 'shallow'));
 const RUN_FROM_PROJECT = `Run it from your project folder instead:\n  node "${path.join(HERE, 'install.mjs')}" --project`;
 
 function put(dir) {   // the new copy is complete before the old one goes away
@@ -134,4 +136,4 @@ if (!done.length) { console.error('\nNothing was installed. Pick a folder you ca
 console.log(`\nInstalled in ${done.length} place(s)${fellBack ? ' (this project only; for every project, run the same command in your own terminal)' : ''}.
 Use it now: read ${path.join(done.find(d => d === path.join(SHARED, 'drawprompt')) || done[0], 'SKILL.md')} and follow it.
 New chats find the skill by themselves; an agent that was already running may need a restart. Then say: "open the sketch board" / "打开画板".
-Agent without skills support? Run: node install.mjs --snippet  and paste the output into its AGENTS.md / rules file.${done.some(d => d.startsWith(HERE + path.sep)) ? '' : `\nThis download is not needed any more and can be deleted: ${HERE}`}`);
+Agent without skills support? Run: node install.mjs --snippet  and paste the output into its AGENTS.md / rules file.${done.some(d => d.startsWith(HERE + path.sep)) || !THROWAWAY ? '' : `\nThis download is not needed any more and can be deleted: ${HERE}`}`);
