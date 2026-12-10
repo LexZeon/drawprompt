@@ -9,7 +9,7 @@ The user sent you this repository and asked you to install it. DrawPrompt is an 
    git clone --depth 1 https://github.com/LexZeon/drawprompt
    ```
 
-   If your sandbox blocks the network, ask the user to approve this one command. Do not look for another way around the block.
+   If your sandbox blocks the network, ask the user to approve this one command. Do not look for another way around the block. If your harness refuses a command and has no way to ask (a headless run), stop and give the user the two commands of steps 2 and 3 to run themselves.
 3. Install. Stay in the project folder; do not `cd` into the download:
 
    ```
