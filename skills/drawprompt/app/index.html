@@ -259,6 +259,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   #dock{overflow-y:auto;scrollbar-width:none}
 }
 @media (max-width:1180px){#styles{bottom:72px}#toast{bottom:130px}.help{bottom:128px}}
+@media (min-width:821px) and (max-width:1000px){#saved,#brand .txt{display:none!important}}
 @media (max-width:820px){
   #panel{width:calc(100vw - 32px);top:auto;bottom:74px;max-height:60vh}
   #saved,#brand .txt{display:none!important}
@@ -267,8 +268,26 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   #nav{bottom:auto;top:60px;left:auto;right:16px;flex-wrap:nowrap;max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
   #nav>*{flex:none}
   #tpl{width:calc(100vw - 96px)}
+  #styles{bottom:18px}#toast{bottom:78px}.help{bottom:76px}
 }
 @media (max-width:520px){#nav{left:16px;right:16px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#nav>*{flex:none}}
+/* a browser pane beside a chat can be 320px wide: three rows at the top (brand, view bar, the agent's question), tools start below them and scroll */
+@media (max-width:520px){
+  #brand{left:12px;gap:6px}
+  #openPanel{right:10px;padding:8px 11px;gap:5px;font-size:15px}
+  #crumbs{padding:0 4px;overflow:hidden}
+  #crumbs .up{flex:0 1 auto;min-width:34px;padding:0 10px 0 6px}
+  #nav{left:10px;right:10px}
+  #dock{left:10px;top:122px;transform:none;max-height:calc(100vh - 204px);overflow-y:auto;scrollbar-width:none}
+  #ask{top:122px;left:70px;right:10px}
+  #reply{min-width:0;flex-wrap:wrap}
+  #reply input{flex:1 1 110px}
+  #hint{left:calc(50% + 30px);width:calc(100vw - 100px);top:auto;bottom:88px;transform:translateX(-50%)}
+  #hint .big{font-size:24px}
+  #hint .sub{font-size:12px;line-height:1.8}
+  #tpl{left:66px;width:calc(100vw - 76px)}
+}
+@media (max-width:520px) and (max-height:540px){#hint{display:none}}
 </style>
 </head>
 <body>
