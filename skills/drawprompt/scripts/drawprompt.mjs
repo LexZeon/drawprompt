@@ -12,10 +12,11 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.join(HERE, '..', 'app', 'index.html');
-const HOME = process.env.DRAWPROMPT_HOME || path.join(os.homedir(), '.drawprompt');
-const DRAFTS = path.join(HOME, 'drafts');
-const TRASH = path.join(DRAFTS, '.trash');
-const STATE = path.join(HOME, 'state.json');
+// Drafts live in the user's home, shared by every project. useHome() moves them next to the project's sketches when the home cannot be written.
+let HOME = process.env.DRAWPROMPT_HOME || path.join(os.homedir(), '.drawprompt'), HOME_LOCAL = false;
+let DRAFTS = path.join(HOME, 'drafts');
+let TRASH = path.join(DRAFTS, '.trash');
+let STATE = path.join(HOME, 'state.json');
 const MAX_BODY = 80 * 1024 * 1024;
 
 const HELP = `DrawPrompt: talk with the user through a picture. They sketch / mind-map / type;
@@ -143,6 +144,11 @@ function parseArgs(argv) {
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeAtomic = (f, data) => { const tmp = f + '.' + process.pid + '.tmp'; fs.writeFileSync(tmp, data); fs.renameSync(tmp, f); };
+const canWrite = dir => { try { fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, '.probe-' + process.pid); fs.writeFileSync(f, ''); fs.rmSync(f, { force: true }); return true; } catch { return false; } };
+function useHome(out) {   // a harness may run commands in a sandbox that keeps the home read-only: drafts then live in <out>/home, so saving keeps working
+  if (canWrite(HOME)) return;
+  HOME = path.join(out, 'home'); HOME_LOCAL = true; DRAFTS = path.join(HOME, 'drafts'); TRASH = path.join(DRAFTS, '.trash'); STATE = path.join(HOME, 'state.json');
+}
 const okId = id => /^[a-z0-9]{4,40}$/i.test(id || '');
 const draftPath = id => path.join(DRAFTS, id + '.json');
 const stampNow = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
@@ -333,7 +339,7 @@ async function ensureBoard(o) {   // start the shared board in the background un
   let r = await liveCall(o.out, '/api/ping'); if (r) return r;
   fs.mkdirSync(o.out, { recursive: true }); ensureIgnore(o.out);
   // the board must not hold the project folder (as its working directory, or through an open log inside it): Windows would refuse to rename or move the folder while it runs
-  const logDir = path.join(HOME, 'logs'); let log = 'ignore';
+  const logDir = HOME_LOCAL ? path.join(os.tmpdir(), 'drawprompt-logs') : path.join(HOME, 'logs'); let log = 'ignore';
   try { fs.mkdirSync(logDir, { recursive: true }); log = fs.openSync(path.join(logDir, crypto.createHash('sha1').update(o.out).digest('hex').slice(0, 12) + '.log'), 'a'); } catch {}
   const args = [fileURLToPath(import.meta.url), '--daemon', '--out', o.out, '--port', String(o.port), '--no-open', '--project', process.cwd()];
   if (o.map) args.push('--map', o.map); if (o.depth) args.push('--depth', String(o.depth));
@@ -394,6 +400,7 @@ async function cmdAsk(o, d, wait) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help) { console.log(HELP); process.exit(o.bad ? 1 : 0); }
+  useHome(o.out);
   if (o.list) {   // maps of this project are marked, so a draft id can be told from a map
     const paths = new Map(loadAtlas(o.out).maps.map(m => [m.id, m.path]));
     for (const d of listDrafts()) console.log(`${d.id}\t${new Date(d.updated).toISOString().slice(0, 16)}\t${paths.has(d.id) ? 'map:' + (paths.get(d.id) || 'home') : d.sentAt ? 'sent' : 'draft'}\t${d.title || '(untitled)'}`);
@@ -462,7 +469,7 @@ async function main() {
   }
 
   if (!fs.existsSync(APP)) { console.error('Board file missing: ' + APP); process.exit(1); }
-  fs.mkdirSync(DRAFTS, { recursive: true });
+  fs.mkdirSync(DRAFTS, { recursive: true }); if (HOME_LOCAL) ensureIgnore(o.out);
   if (o.daemon) return runServer(o, 'live');
   const running = !o.once && !o.serve && !o.foreground && !o.live ? await liveCall(o.out, '/api/ping') : null;   // a board that is already open is the one to ask on, whatever the visualization setting
   if (!o.serve && !o.foreground && (o.live || running || (vizOn(o.out) && !o.once))) {   // default: one shared board per project that stays open

@@ -750,11 +750,11 @@ const store = {
   lindex() { return this.lget('index') || []; },
   async api(method, path, body) {
     const r = await fetch(path, { method, headers:body ? { 'content-type':'application/json' } : undefined, body:body ? JSON.stringify(body) : undefined, cache:'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json();   // .status: the board answered; it is still there, only this request failed
   },
   async list() {
     let list = null;
-    if (this.server) { try { list = await this.api('GET', '/api/drafts'); this.had = true; } catch { this.server = false; if (this.had) this.downAt = Date.now(); } }
+    if (this.server) { try { list = await this.api('GET', '/api/drafts'); this.had = true; } catch (e) { if (!e.status) { this.server = false; if (this.had) this.downAt = Date.now(); } } }
     if (!list) list = this.lindex();
     return list.sort((a, b) => b.updated - a.updated);
   },
@@ -769,7 +769,7 @@ const store = {
     let okS = false;
     if (this.server || (this.downAt && Date.now() - this.downAt > 4000)) {   // one failed save must not end saving to disk for the rest of the session: try again a little later
       try { await this.api('PUT', '/api/drafts/' + d.id + '?c=' + CID, d); okS = true; this.had = true; if (!this.server) { this.server = true; this.downAt = 0; this.syncUp(); } }
-      catch { this.server = false; if (this.had) this.downAt = Date.now(); }
+      catch (e) { if (!e.status) { this.server = false; if (this.had) this.downAt = Date.now(); } }   // a board that is running but cannot write the draft to disk (read-only home in a sandbox) can still take the hand-over: never switch that off here
     }
     return okL || okS ? (okL ? true : 'disk') : false;
   },
@@ -1803,6 +1803,7 @@ function diffBase(B = D.base) {
     if (!b) {
       if (e.type === 'arrow') out.push(fmt(M.cLinkAdd, nm(e.from), nm(e.to), lab(e.label)));
       else if (e.type === 'image') { imgs++; if (e.host && cur.has(e.host)) out.push(fmt(M.cAttach, label(e), nm(e.host))); }
+      else if (e.type === 'text' && namesBox(e) && !B.items[namesBox(e).id]) continue;   // a new box and the one text typed into it are one thing: the box line already says it
       else out.push(fmt(M.cAdd, label(e) + (e.type === 'file' ? ' ' + fileWhere(e) : ''), e.type === 'node' && e.parent && cur.has(e.parent) ? fmt(M.cUnder, nm(e.parent)) : e.host && cur.has(e.host) ? fmt(M.attached, nm(e.host)) : ''));
       continue;
     }
@@ -1842,12 +1843,19 @@ async function exportCanvas(scale = 2) {
 }
 function region(e, all) { const c = center(bounds(e)), fx = (c.x - all.x) / Math.max(all.w, 1), fy = (c.y - all.y) / Math.max(all.h, 1); return L.md.reg[(fy < .33 ? 0 : fy > .66 ? 2 : 1) * 3 + (fx < .33 ? 0 : fx > .66 ? 2 : 1)]; }
 const flat = s => String(s || '').replace(/\n/g, ' / ').trim();
+const boxAround = x => { const c = center(bounds(x)), area = o => { const q = bounds(o); return q.w * q.h; }; return S.els.filter(o => (o.type === 'rect' || o.type === 'ellipse') && inBox(c, bounds(o))).sort((a, b) => area(a) - area(b))[0]; };
+function soleText(box) {   // a box drawn empty with exactly one text typed inside it: that text is the box's name
+  if ((box.type !== 'rect' && box.type !== 'ellipse') || flat(box.text || box.nm)) return '';
+  const mine = S.els.filter(x => x.type === 'text' && x.text.trim() && boxAround(x) === box);
+  return mine.length === 1 ? flat(mine[0].text) : '';
+}
+const namesBox = x => { const b = x.type === 'text' && x.text.trim() ? boxAround(x) : null; return b && soleText(b) === flat(x.text) ? b : null; };   // the box this text gives its name to
 function label(e) {   // how the text for the agent names one thing on the board
   if (!e) return null; const M = L.md, where = () => region(e, contentBox() || { x:0, y:0, w:1, h:1 });
   if (e.type === 'file') return fmt(e.kind === 'dir' ? M.dirQ : M.fileQ, e.name || '');
   if (e.type === 'image') return e.name ? fmt(M.imgQ, e.name) : fmt(M.imgAt, where());
   if (e.type === 'stroke') return fmt(M.strokeAt, where());
-  const s = flat(e.type === 'arrow' ? e.label : (e.text || e.nm)); return s ? fmt(M.q, s) : fmt(M.noText, M.kinds[e.type] || e.type);
+  const s = flat(e.type === 'arrow' ? e.label : (e.text || e.nm)) || soleText(e); return s ? fmt(M.q, s) : fmt(M.noText, M.kinds[e.type] || e.type);
 }
 function fileWhere(e, all) {   // the address of a file, or the honest note that there is none
   const M = L.md;
@@ -1886,7 +1894,7 @@ function toMarkdown() {
   const texts = S.els.filter(e => e.type === 'text' && e.text.trim());
   if (texts.length) {   // text written inside a box belongs to that box: say so, and do not repeat a box's own title
     const boxOf = x => { const c = bounds(x), cx = c.x + c.w / 2, cy = c.y + c.h / 2; return boxes.filter(o => { const q = bounds(o); return cx >= q.x && cx <= q.x + q.w && cy >= q.y && cy <= q.y + q.h; }).sort((a, c2) => bounds(a).w * bounds(a).h - bounds(c2).w * bounds(c2).h)[0]; };
-    const tl = []; for (const x of texts) { const bx = boxOf(x); if (bx && !flat(bx.text) && flat(bx.nm) === flat(x.text)) continue; tl.push(fmt(M.textLine, flat(x.text), region(x, all)) + (bx && (flat(bx.text) || flat(bx.nm)) ? fmt(M.inside, label(bx)) : '')); }
+    const tl = []; for (const x of texts) { const bx = boxOf(x); if ((bx && !flat(bx.text) && flat(bx.nm) === flat(x.text)) || namesBox(x)) continue; tl.push(fmt(M.textLine, flat(x.text), region(x, all)) + (bx && (flat(bx.text) || flat(bx.nm)) ? fmt(M.inside, label(bx)) : '')); }
     if (tl.length) out.push('', M.texts, '', ...tl);
   }
   const things = S.els.filter(e => e.type === 'file' || (e.type === 'image' && (e.name || e.host || e.path)));

@@ -151,7 +151,7 @@ After finishing a piece of work, show what you touched: `--update` with `"state"
 - Continue on the same picture: `--resume <id> --ask "<your reply>"` (the result prints `draft: <id>`). The next brief lists only what changed since the last hand-over.
 - `--resume` alone reopens the last draft; `--list` shows ids. Use it when the user says "let me change the drawing".
 - The user says "look at my sketch" / "看我的草图" without you having asked: `$DP --latest` prints the most recent hand-over for this project; `$DP --read` shows what is on their screen. If they pasted an image into the chat instead, use that.
-- Drafts auto-save to `~/.drawprompt/drafts`; deleting one only moves it to `.trash`. Never delete those folders.
+- Drafts auto-save to `~/.drawprompt/drafts`; deleting one only moves it to `.trash`. Never delete those folders. If your sandbox keeps the home folder read-only, they are kept in `<project>/.drawprompt/home/drafts` instead, with nothing for you to do.
 
 ## Notes
 
