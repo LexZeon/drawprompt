@@ -7,7 +7,8 @@
   "bin": { "drawprompt": "skills/drawprompt/scripts/drawprompt.mjs" },
   "scripts": {
     "board": "node skills/drawprompt/scripts/drawprompt.mjs --serve",
-    "install-skill": "node install.mjs"
+    "install-skill": "node install.mjs",
+    "test": "node --test tests/package.test.mjs tests/install.test.mjs tests/bridge.test.mjs tests/browser.test.mjs"
   },
   "engines": { "node": ">=18" },
   "keywords": ["agent-skill", "claude-code", "codex", "opencode", "sketch", "mind-map", "whiteboard", "prompt"]

@@ -1,5 +1,5 @@
 // Minimal Chrome DevTools Protocol driver for a headless Edge/Chrome. No dependencies (Node 22+).
-// Used only to make the README pictures and the promo video; the skill itself does not need it.
+// Used to make the README pictures and the promo video, and by the browser tests; the skill itself does not need it.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,22 +11,26 @@ const CANDIDATES = [
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
 ].filter(Boolean);
 
+export const findBrowser = () => CANDIDATES.find((p) => existsSync(p)) || null;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launch({ width = 1280, height = 720, scale = 1, port = 9377, url = 'about:blank', lang = 'en-US' } = {}) {
-  const bin = CANDIDATES.find((p) => existsSync(p));
+export async function launch({ width = 1280, height = 720, scale = 1, port = 9377, url = 'about:blank', lang = 'en-US', args = [] } = {}) {
+  const bin = findBrowser();
   if (!bin) throw new Error('No Edge/Chrome found. Set BROWSER_BIN.');
   const profile = join(tmpdir(), 'drawprompt-media-profile-' + port);
   rmSync(profile, { recursive: true, force: true });   // a fresh profile: the board keeps a second copy of drafts in browser storage
   mkdirSync(profile, { recursive: true });
+  // Linux CI machines (Ubuntu 24.04) block the namespaces Chrome's sandbox needs: there it runs without one, as every CI recipe does
+  const noSandbox = process.platform === 'linux' && (process.env.CI || process.getuid?.() === 0) ? ['--no-sandbox'] : [];
   const proc = spawn(bin, [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
     `--window-size=${width},${height}`, '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
-    '--disable-extensions', '--mute-audio', `--lang=${lang}`, `--accept-lang=${lang}`, 'about:blank',
+    '--disable-extensions', '--mute-audio', `--lang=${lang}`, `--accept-lang=${lang}`, ...noSandbox, ...args, 'about:blank',
   ], { stdio: 'ignore' });
+  proc.profile = profile;
   let targets;
   for (let i = 0; i < 80; i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.some((t) => t.type === 'page')) break; } catch {}
@@ -114,7 +118,12 @@ export async function launch({ width = 1280, height = 720, scale = 1, port = 937
     async type(text, { per = 2 } = {}) {
       for (const ch of text) { await send('Input.insertText', { text: ch }); await page.frame(per); }
     },
-    async close() { try { await send('Browser.close'); } catch {} try { ws.close(); } catch {} await sleep(300); try { proc.kill(); } catch {} },
+    async close() {
+      try { await Promise.race([send('Browser.close'), sleep(2000)]); } catch {} try { ws.close(); } catch {}
+      for (let i = 0; i < 20 && proc.exitCode === null; i++) await sleep(100);
+      try { proc.kill(); } catch {} await sleep(200);
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
+    },
   };
   if (url !== 'about:blank') await page.goto(url);
   return page;
