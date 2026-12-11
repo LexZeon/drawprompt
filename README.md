@@ -7,24 +7,24 @@ DrawPrompt is a skill for coding agents. It opens a sketch board in your browser
 
 <p align="center"><a href="#start"><b>🌱 First time? Start here</b></a> · <a href="#install">🚀 Install</a> · <a href="#both-ways">🔁 Talk through the picture</a> · <a href="#live-map">🗺️ Live map</a> · <a href="#features">✨ What it can do</a> · <a href="#privacy">🔒 Privacy</a> · <a href="#status">🧪 What has been tested</a></p>
 
-<p align="center"><img src="docs/media/hero.gif" alt="A recording of the board: a mind map is built with the keyboard, two boxes are joined by an arrow labelled 'calls', one item is circled by hand, the panel shows the text the agent will read, and the sketch is handed over" width="860"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/hero.gif" alt="A recording of the board: a mind map is built with the keyboard, two boxes are joined by an arrow labelled 'calls', one item is circled by hand, the panel shows the text the agent will read, and the sketch is handed over" width="860"></p>
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/media/draw.png" alt="The board with a mind map, two boxes joined by a labelled arrow, a hand-drawn circle and a typed note"><br><b>Mind map, boxes, arrows, freehand and typed notes on one board</b></td>
-<td width="50%" align="center"><img src="docs/media/brief.png" alt="The Project brief template on the board: goal, users, must-have, later, explicitly not, look and feel, tech limits, definition of done"><br><b>Templates that ask what an agent needs to know</b></td>
+<td width="50%" align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/draw.png" alt="The board with a mind map, two boxes joined by a labelled arrow, a hand-drawn circle and a typed note"><br><b>Mind map, boxes, arrows, freehand and typed notes on one board</b></td>
+<td width="50%" align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/brief.png" alt="The Project brief template on the board: goal, users, must-have, later, explicitly not, look and feel, tech limits, definition of done"><br><b>Templates that ask what an agent needs to know</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/reads.png" alt="The right-hand panel showing the text version of the sketch: connectors, box positions and a note about freehand strokes"><br><b>You can see the text your agent will read</b></td>
-<td align="center"><img src="docs/media/tour.png" alt="A project map drawn by the agent with done, in-progress and not-started marks, and a walkthrough card explaining one branch"><br><b>The agent draws your project and walks you through it</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/reads.png" alt="The right-hand panel showing the text version of the sketch: connectors, box positions and a note about freehand strokes"><br><b>You can see the text your agent will read</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/tour.png" alt="A project map drawn by the agent with done, in-progress and not-started marks, and a walkthrough card explaining one branch"><br><b>The agent draws your project and walks you through it</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/stamp.gif" alt="A recording: the user stamps a question mark, a cross and an exclamation mark on nodes of the agent's map, sticks a note on one, and ticks option B"><br><b>Answer by stamping, or stick a note on it</b></td>
-<td align="center"><img src="docs/media/changed.png" alt="The panel listing what the user changed: three stamps, one note and the chosen option"><br><b>The agent reads exactly what you changed</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/stamp.gif" alt="A recording: the user stamps a question mark, a cross and an exclamation mark on nodes of the agent's map, sticks a note on one, and ticks option B"><br><b>Answer by stamping, or stick a note on it</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/changed.png" alt="The panel listing what the user changed: three stamps, one note and the chosen option"><br><b>The agent reads exactly what you changed</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/maps.gif" alt="A recording: the project map has a blue arrow badge on the Backend node; clicking it opens the Backend map, clicking the badge on Auth service opens a third map, and the dark button at the top left goes back up"><br><b>A live project map: click a node to go deeper, one click to come back</b></td>
-<td align="center"><img src="docs/media/maps-tree.png" alt="The Maps and Drafts menu showing a tree of three maps, recipe-app, Backend and Auth, with a switch labelled Live map is on"><br><b>Every map in one tree, and a switch to turn the live map off</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/maps.gif" alt="A recording: the project map has a blue arrow badge on the Backend node; clicking it opens the Backend map, clicking the badge on Auth service opens a third map, and the dark button at the top left goes back up"><br><b>A live project map: click a node to go deeper, one click to come back</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/maps-tree.png" alt="The Maps and Drafts menu showing a tree of three maps, recipe-app, Backend and Auth, with a switch labelled Live map is on"><br><b>Every map in one tree, and a switch to turn the live map off</b></td>
 </tr>
 </table>
 
@@ -32,7 +32,7 @@ DrawPrompt is a skill for coding agents. It opens a sketch board in your browser
 
 What the agent receives is a picture like this one:
 
-<p align="center"><img src="docs/demo.png" alt="A sketch exported by DrawPrompt: a mind map, three connected boxes, handwriting and a highlighted note" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/demo.png" alt="A sketch exported by DrawPrompt: a mind map, three connected boxes, handwriting and a highlighted note" width="720"></p>
 
 together with text like this (from [docs/demo-brief.md](docs/demo-brief.md)):
 
@@ -59,7 +59,7 @@ You do not need to know anything about programming for the first way. Pick one.
 2. Unpack it. On Windows: right-click the file and choose **Extract All**. On a Mac: double-click it. You get a folder called `drawprompt-main`.
 3. Open that folder, then `skills`, then `drawprompt`, then `app`, and double-click **index.html**. Your web browser opens a cream-coloured page with a tool bar on the left and a panel on the right. That page is the board. It is a file on your own computer; nothing goes online.
 
-   <img src="docs/media/step-open.png" alt="The empty board right after opening: tools on the left, a panel with a dark button on the right" width="640">
+   <img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-open.png" alt="The empty board right after opening: tools on the left, a panel with a dark button on the right" width="640">
 4. Draw something. The five basic moves are shown [just below](#basics).
 5. Click the big dark button on the right, **Copy image for agent**. A small message says "Image copied".
 6. Go to any AI chat that can look at pictures (ChatGPT, Claude, Gemini ...), click in the message box and paste: `Ctrl+V` on Windows, `Cmd+V` on a Mac. Your sketch appears as a picture. Add a sentence saying what you want and send.
@@ -80,7 +80,7 @@ A coding agent is an AI that can work on your own computer: read and change file
 4. Say **"Open the sketch board"**. Your browser opens the board, and the agent's question is shown at the top.
 5. Draw. When you are done, click the big dark button on the right, **Hand to agent**. A red **SENT** stamp appears.
 
-   <img src="docs/media/sent.png" alt="The board after handing over: a red SENT stamp and the words 'Handed to your agent'" width="640">
+   <img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/sent.png" alt="The board after handing over: a red SENT stamp and the words 'Handed to your agent'" width="640">
 6. Go back to your agent's chat. It already has your picture and tells you what it understood.
 
 Not sure whether Node.js is installed? Open a terminal, the window where you type commands (Windows: press the Windows key, type `PowerShell`, press Enter. Mac: press `Cmd+Space`, type `Terminal`, press Enter), type `node --version` and press Enter. If it answers with a number such as `v22.11.0` (18 or higher), you have it.
@@ -90,23 +90,23 @@ Not sure whether Node.js is installed? Open a terminal, the window where you typ
 
 <table>
 <tr>
-<td width="55%"><img src="docs/media/step-draw.gif" alt="A wavy line is drawn on the board with the mouse"></td>
+<td width="55%"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-draw.gif" alt="A wavy line is drawn on the board with the mouse"></td>
 <td><b>1. Draw a line</b><br>The pen is already picked when the board opens. Press the mouse button on the page, move, let go. A finger or a pen on a touch screen should work the same way.</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-box.gif" alt="The square tool is clicked, a box is dragged out, double-clicked, and the word Login is typed into it"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-box.gif" alt="The square tool is clicked, a box is dragged out, double-clicked, and the word Login is typed into it"></td>
 <td><b>2. Add a box and write in it</b><br>Click the square in the left bar. Drag on the page to make the box. Double-click inside it, type, then click on an empty spot.</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-map.gif" alt="The mind-map tool is clicked, a main topic is typed, then two branches are added with the keyboard"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-map.gif" alt="The mind-map tool is clicked, a main topic is typed, then two branches are added with the keyboard"></td>
 <td><b>3. Build a mind map</b><br>Click the icon with three joined dots in the left bar. Click on the page and type the main topic. Press <kbd>Tab</kbd> to add a branch and type its name. Press <kbd>Enter</kbd> twice for another branch next to it. Press <kbd>Esc</kbd> when you are done.</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-undo.gif" alt="The undo arrow at the bottom left is clicked twice and things disappear, then the redo arrow brings them back"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-undo.gif" alt="The undo arrow at the bottom left is clicked twice and things disappear, then the redo arrow brings them back"></td>
 <td><b>4. Made a mistake? Undo</b><br>Click the curved arrow at the bottom left, or press <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>Cmd</kbd>+<kbd>Z</kbd> on a Mac). The arrow next to it brings the thing back.</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-copy.gif" alt="The dark button on the right is clicked and a message says the image was copied"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-copy.gif" alt="The dark button on the right is clicked and a message says the image was copied"></td>
 <td><b>5. Hand it over</b><br>Click the big dark button on the right. In Way 1 it says <b>Copy image for agent</b>: paste the picture into your chat. In Way 2 it says <b>Hand to agent</b>: go back to the chat.</td>
 </tr>
 </table>
@@ -165,7 +165,7 @@ Restart your agent, then just say what you want:
 
 This is the part that is different from a plain whiteboard. The agent draws first, with marks for what is done, in progress and not started. You do not write a reply. You stamp, rename, drag, cross out or tick an option.
 
-<p align="center"><img src="docs/reply.png" alt="A project map drawn by the agent, with the user's stamps on it: a question mark, an exclamation mark, a cross, two notes, and a tick on option B" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/reply.png" alt="A project map drawn by the agent, with the user's stamps on it: a question mark, an exclamation mark, a cross, two notes, and a tick on option B" width="720"></p>
 
 What the agent reads back from that picture:
 
@@ -187,7 +187,7 @@ Handing the picture back unchanged means "yes, that is right". You can go back a
 
 Once the board has been opened in a project, it stays open in a browser tab and the agent keeps a map of the project on it. You do not have to ask.
 
-<p align="center"><img src="docs/media/maps-deep.png" alt="The board two levels deep: a dark button says back to Backend, a breadcrumb reads recipe-app, Backend, Auth, the top card says Agent says: Working on Login now, and the Auth map shows Sign up done, Login in progress, Tokens and Password reset not started" width="860"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/maps-deep.png" alt="The board two levels deep: a dark button says back to Backend, a breadcrumb reads recipe-app, Backend, Auth, the top card says Agent says: Working on Login now, and the Auth map shows Sign up done, Login in progress, Tokens and Password reset not started" width="860"></p>
 
 - **There is always one home map.** The agent marks what it is working on (◐), what is done (●) and what it has not touched (○), and says one line at the top when something matters.
 - **Maps open into maps.** A node with a blue ↳ has a deeper map behind it. Click the ↳ (or select the node and press <kbd>Alt</kbd>+<kbd>↓</kbd>). The dark button at the top left takes you back to the parent (<kbd>Alt</kbd>+<kbd>↑</kbd>, or your browser's Back button). The breadcrumb shows where you are, and the **Maps · Drafts** menu lists every map as a tree.

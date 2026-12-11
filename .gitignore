@@ -3,3 +3,8 @@ node_modules/
 .DS_Store
 *.tmp
 docs/media/promo/posts.md
+# Pictures and video live on the "media" branch (the READMEs link there), so an install downloads only the code.
+# tools/media writes them here; publish them on that branch (see tools/media/README.md).
+docs/media/
+docs/demo.png
+docs/reply.png

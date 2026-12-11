@@ -14,6 +14,17 @@ node tools/media/promo.mjs footage docs/media/promo
 
 Delete the `footage` folder afterwards; it is not meant to be committed.
 
+**Where the results go.** The pictures and the video are not on the `main` branch: everyone who installs DrawPrompt downloads `main`, and they would make that download 13 MB instead of a few hundred kilobytes. They live on the `media` branch, and the READMEs link to them there (`https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/...`). On `main`, `docs/media/` is ignored, so the scripts can keep writing into it. To publish new pictures:
+
+```bash
+git worktree add ../drawprompt-media media     # once
+cp -r docs/media ../drawprompt-media/docs/      # or only the files that changed
+git -C ../drawprompt-media add docs/media && git -C ../drawprompt-media commit -m "New pictures"
+git push origin media
+```
+
+A new picture needs its link in both READMEs. `npm test` checks that `main` stays small.
+
 | File | What it does |
 | --- | --- |
 | `cdp.mjs` | Starts the browser and sends clicks, drags and keys through its debugging port |

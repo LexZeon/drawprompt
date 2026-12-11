@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { ROOT, SKILL, readTree, run } from './helpers.mjs';
 
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -36,6 +37,18 @@ test('SKILL.md front matter follows the Agent Skills format', () => {
   const name = fm[1].match(/^name: (.+)$/m), desc = fm[1].match(/^description: (.+)$/m);
   assert.equal(name && name[1], 'drawprompt');
   assert.ok(desc && desc[1].length > 50 && desc[1].length <= 1024, 'a description of at most 1024 characters');
+});
+
+test('an install downloads little: pictures and video stay off the main branch', t => {
+  let files;
+  try { files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean); }
+  catch { return t.skip('not a git checkout'); }
+  const size = f => { try { return fs.statSync(path.join(ROOT, f)).size; } catch { return 0; } };
+  const total = files.reduce((s, f) => s + size(f), 0), big = files.filter(f => /\.(png|gif|jpe?g|webp|mp4|mov|webm)$/i.test(f) && size(f) > 100 * 1024);
+  assert.deepEqual(big, [], 'pictures and video over 100 KB belong on the media branch');
+  assert.ok(total < 1.5 * 1024 * 1024, `the main branch is ${(total / 1048576).toFixed(2)} MB`);
+  const broken = ['README.md', 'README.zh-CN.md'].flatMap(r => [...read(r).matchAll(/[("](?:\.\/)?(docs\/[^)"\s]+\.(?:png|gif|jpe?g|mp4))/g)].map(m => r + ': ' + m[1])).filter(x => !fs.existsSync(path.join(ROOT, x.split(': ')[1])) || !files.includes(x.split(': ')[1]));
+  assert.deepEqual(broken, [], 'README pictures that are not on this branch must link to the media branch');
 });
 
 test('the skill folder carries no machine-specific paths and no stray files', () => {

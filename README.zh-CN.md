@@ -7,24 +7,24 @@ DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打�
 
 <p align="center"><a href="#start"><b>🌱 第一次用？从这里开始</b></a> · <a href="#install">🚀 安装</a> · <a href="#both-ways">🔁 用图对话</a> · <a href="#live-map">🗺️ 活地图</a> · <a href="#features">✨ 它能做什么</a> · <a href="#privacy">🔒 隐私</a> · <a href="#status">🧪 测过什么</a></p>
 
-<p align="center"><img src="docs/media/hero.zh.gif" alt="画板的录屏：用键盘搭出一张思维导图，两个方框用一条标着“调用”的箭头连起来，手绘圈出一项，右侧面板显示 Agent 将读到的文字，最后把草图交出去" width="860"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/hero.zh.gif" alt="画板的录屏：用键盘搭出一张思维导图，两个方框用一条标着“调用”的箭头连起来，手绘圈出一项，右侧面板显示 Agent 将读到的文字，最后把草图交出去" width="860"></p>
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/media/draw.zh.png" alt="画板上有一张思维导图、两个用带标签箭头连起来的方框、一个手绘的圈和一句打出来的话"><br><b>导图、方框、箭头、手绘和打字，都在一块板上</b></td>
-<td width="50%" align="center"><img src="docs/media/brief.zh.png" alt="画板上的“项目说明”模板：目标、用户、必须有、以后再说、明确不做、外观和感觉、技术限制、怎样算完成"><br><b>模板问的是 Agent 需要知道的事</b></td>
+<td width="50%" align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/draw.zh.png" alt="画板上有一张思维导图、两个用带标签箭头连起来的方框、一个手绘的圈和一句打出来的话"><br><b>导图、方框、箭头、手绘和打字，都在一块板上</b></td>
+<td width="50%" align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/brief.zh.png" alt="画板上的“项目说明”模板：目标、用户、必须有、以后再说、明确不做、外观和感觉、技术限制、怎样算完成"><br><b>模板问的是 Agent 需要知道的事</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/reads.zh.png" alt="右侧面板显示草图的文字版：连线、方框位置，以及需要看图的手绘笔画"><br><b>Agent 会读到什么，你自己看得到</b></td>
-<td align="center"><img src="docs/media/tour.zh.png" alt="Agent 画的项目地图，带着已完成、进行中、未开始的标记，一张讲解卡片正在说明其中一个分支"><br><b>Agent 把项目画给你，再带你看一遍</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/reads.zh.png" alt="右侧面板显示草图的文字版：连线、方框位置，以及需要看图的手绘笔画"><br><b>Agent 会读到什么，你自己看得到</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/tour.zh.png" alt="Agent 画的项目地图，带着已完成、进行中、未开始的标记，一张讲解卡片正在说明其中一个分支"><br><b>Agent 把项目画给你，再带你看一遍</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/stamp.zh.gif" alt="录屏：用户在 Agent 的地图上盖了问号、叉和感叹号，给一个节点贴了便签，并在方案 B 上打了勾"><br><b>盖章就是回答，也可以贴一张便签</b></td>
-<td align="center"><img src="docs/media/changed.zh.png" alt="面板列出用户改了什么：三个印章、一条留言和选中的方案"><br><b>Agent 读到的正是你改了什么</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/stamp.zh.gif" alt="录屏：用户在 Agent 的地图上盖了问号、叉和感叹号，给一个节点贴了便签，并在方案 B 上打了勾"><br><b>盖章就是回答，也可以贴一张便签</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/changed.zh.png" alt="面板列出用户改了什么：三个印章、一条留言和选中的方案"><br><b>Agent 读到的正是你改了什么</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/maps.zh.gif" alt="录屏：项目地图的「后端」节点上有一个蓝色箭头标记，点它进入后端地图，再点「登录服务」上的标记进入第三张地图，左上角的深色按钮返回上一层"><br><b>活的项目地图：点节点进到更细的一层，一键回到上一层</b></td>
-<td align="center"><img src="docs/media/maps-tree.zh.png" alt="「地图 · 草稿」菜单里是三张地图组成的树：recipe-app、后端、登录，上方有一个写着实时地图已开的开关"><br><b>所有地图在一棵树里，还有一个关掉活地图的开关</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/maps.zh.gif" alt="录屏：项目地图的「后端」节点上有一个蓝色箭头标记，点它进入后端地图，再点「登录服务」上的标记进入第三张地图，左上角的深色按钮返回上一层"><br><b>活的项目地图：点节点进到更细的一层，一键回到上一层</b></td>
+<td align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/maps-tree.zh.png" alt="「地图 · 草稿」菜单里是三张地图组成的树：recipe-app、后端、登录，上方有一个写着实时地图已开的开关"><br><b>所有地图在一棵树里，还有一个关掉活地图的开关</b></td>
 </tr>
 </table>
 
@@ -32,7 +32,7 @@ DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打�
 
 交到 Agent 手里的是这样一张图：
 
-<p align="center"><img src="docs/demo.png" alt="DrawPrompt 导出的草图：一张思维导图、三个连起来的方框、手写字和一条荧光笔标注" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/demo.png" alt="DrawPrompt 导出的草图：一张思维导图、三个连起来的方框、手写字和一条荧光笔标注" width="720"></p>
 
 同时带着这样的文字（节选自 [docs/demo-brief.md](docs/demo-brief.md)，示例是英文界面下导出的）：
 
@@ -59,7 +59,7 @@ DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打�
 2. 解压它。Windows：在文件上点右键，选“全部解压缩”。Mac：双击它。你会得到一个叫 `drawprompt-main` 的文件夹。
 3. 打开这个文件夹，依次进入 `skills`、`drawprompt`、`app`，双击 **index.html**。浏览器会打开一个米色的页面，左边一排工具，右边一块面板。这就是画板。它只是你电脑上的一个文件，不会联网上传任何东西。
 
-   <img src="docs/media/step-open.zh.png" alt="刚打开的空白画板：左边是工具，右边面板里有一个深色大按钮" width="640">
+   <img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-open.zh.png" alt="刚打开的空白画板：左边是工具，右边面板里有一个深色大按钮" width="640">
 4. 画点东西。最基本的五个动作就在[下面](#basics)。
 5. 点右边那个深色大按钮“**复制图片给 Agent**”。页面上会出现一行小字“图片已复制”。
 6. 打开任何一个能看图的 AI 对话（ChatGPT、Claude、Gemini、豆包、Kimi 等），点一下输入框，粘贴：Windows 按 `Ctrl+V`，Mac 按 `Cmd+V`。你的草图会以图片的形式出现。再写一句你想要什么，发出去。
@@ -80,7 +80,7 @@ coding agent 是能在你自己电脑上干活的 AI：读文件、改文件、�
 4. 对它说“**打开画板**”。浏览器会打开画板，最上面显示 agent 想让你画什么。
 5. 开始画。画完点右边的深色大按钮“**交给 Agent**”，页面上会盖出一个红色的“已送达”印章。
 
-   <img src="docs/media/sent.zh.png" alt="交出去之后的画板：一个红色印章和“已交给 Agent”的字样" width="640">
+   <img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/sent.zh.png" alt="交出去之后的画板：一个红色印章和“已交给 Agent”的字样" width="640">
 6. 回到 agent 的对话。它已经拿到你的图，会先告诉你它看懂了什么。
 
 不确定有没有装 Node.js？打开“终端”，也就是输入命令的那个窗口（Windows：按一下 Windows 键，输入 `PowerShell`，回车。Mac：按 `Cmd+空格`，输入 `Terminal`，回车），输入 `node --version` 再回车。如果它回一个像 `v22.11.0` 这样的版本号（18 或更高），就是装好了。
@@ -90,23 +90,23 @@ coding agent 是能在你自己电脑上干活的 AI：读文件、改文件、�
 
 <table>
 <tr>
-<td width="55%"><img src="docs/media/step-draw.zh.gif" alt="用鼠标在画板上画出一条波浪线"></td>
+<td width="55%"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-draw.zh.gif" alt="用鼠标在画板上画出一条波浪线"></td>
 <td><b>1. 画一笔</b><br>画板一打开，选中的就是画笔。在页面上按住鼠标，拖动，松开。触屏上用手指或手写笔应该也是一样的。</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-box.zh.gif" alt="点方框工具，拖出一个方框，双击它，在里面打出“登录”"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-box.zh.gif" alt="点方框工具，拖出一个方框，双击它，在里面打出“登录”"></td>
 <td><b>2. 加一个框，在里面写字</b><br>点左边工具栏里的方形。在页面上拖一下，框就出来了。在框里双击，打字，再点一下空白处。</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-map.zh.gif" alt="点思维导图工具，打出中心主题，再用键盘加出两个分支"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-map.zh.gif" alt="点思维导图工具，打出中心主题，再用键盘加出两个分支"></td>
 <td><b>3. 建一张思维导图</b><br>点左边工具栏里三个圆点连在一起的图标。在页面上点一下，打出中心主题。按 <kbd>Tab</kbd> 加一个分支，打上名字。连按两下 <kbd>Enter</kbd>，在旁边再加一个分支。弄完按 <kbd>Esc</kbd>。</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-undo.zh.gif" alt="点两下左下角的撤销箭头，东西消失；再点旁边的箭头，它们又回来了"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-undo.zh.gif" alt="点两下左下角的撤销箭头，东西消失；再点旁边的箭头，它们又回来了"></td>
 <td><b>4. 画错了？撤销</b><br>点左下角那个弯箭头，或者按 <kbd>Ctrl</kbd>+<kbd>Z</kbd>（Mac 是 <kbd>Cmd</kbd>+<kbd>Z</kbd>）。它旁边的箭头可以把刚撤掉的东西拿回来。</td>
 </tr>
 <tr>
-<td><img src="docs/media/step-copy.zh.gif" alt="点右边的深色按钮，页面提示图片已复制"></td>
+<td><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/step-copy.zh.gif" alt="点右边的深色按钮，页面提示图片已复制"></td>
 <td><b>5. 交出去</b><br>点右边的深色大按钮。方法一里它叫“<b>复制图片给 Agent</b>”：到对话里粘贴。方法二里它叫“<b>交给 Agent</b>”：回到对话就行。</td>
 </tr>
 </table>
@@ -165,7 +165,7 @@ node drawprompt/install.mjs
 
 这是它和普通白板不一样的地方。Agent 先画，并标出哪些做完了、哪些正在做、哪些还没动。你不用写回复，直接盖章、改名、拖动、划掉，或者勾一个方案。
 
-<p align="center"><img src="docs/reply.png" alt="Agent 画的项目地图，上面有用户盖的章：一个问号、一个感叹号、一个叉、两条留言，以及方案 B 上的勾" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/reply.png" alt="Agent 画的项目地图，上面有用户盖的章：一个问号、一个感叹号、一个叉、两条留言，以及方案 B 上的勾" width="720"></p>
 
 Agent 从这张图上读到的是（示例是英文界面；中文界面下这段是中文）：
 
@@ -187,7 +187,7 @@ Agent 从这张图上读到的是（示例是英文界面；中文界面下这�
 
 在一个项目里打开过画板之后，它就留在浏览器的一个标签页里，Agent 会在上面维护一张项目地图。不用你开口要。
 
-<p align="center"><img src="docs/media/maps-deep.zh.png" alt="画板进到第二层：左上角的深色按钮写着返回后端，面包屑是 recipe-app、后端、登录，顶部写着 Agent 说：正在做登录，登录地图里注册已做完、登录正在做、令牌和找回密码还没动" width="860"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/maps-deep.zh.png" alt="画板进到第二层：左上角的深色按钮写着返回后端，面包屑是 recipe-app、后端、登录，顶部写着 Agent 说：正在做登录，登录地图里注册已做完、登录正在做、令牌和找回密码还没动" width="860"></p>
 
 - **永远有一张主地图。** Agent 在上面标出正在做的（◐）、做完的（●）和还没动的（○），有要紧的事时在顶部说一句话。
 - **地图里还有地图。** 带蓝色 ↳ 的节点后面有一张更细的地图。点 ↳ 进去（或者选中节点按 <kbd>Alt</kbd>+<kbd>↓</kbd>）。左上角的深色按钮回到上一层（<kbd>Alt</kbd>+<kbd>↑</kbd>，浏览器的后退键也行）。面包屑告诉你现在在哪，**地图 · 草稿** 菜单里把所有地图列成一棵树。
