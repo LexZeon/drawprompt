@@ -22,6 +22,7 @@ The first release published on GitHub. Versions 0.1 to 0.2.1 below were developm
 ### Changed
 - `install.mjs` installs to the shared folder `~/.agents/skills` first and gives a copy only to agents that need their own; it falls back to the project when the home folder is read-only (sandboxes), copies before it swaps, and exits with 1 when nothing was installed. `AGENTS.md` steps work the same in every shell.
 - Installing downloads about 0.6 MB instead of 13 MB: the README pictures and the promo video moved to the `media` branch.
+- Japanese, Korean and Spanish: about 120 fixes after a line-by-line review (grammar, one word per idea, the eraser and drafts no longer share a word in Spanish, placeholders that produced broken sentences). Still not reviewed by native speakers.
 - Narrow panes (down to 320 px): the rows at the top no longer overlap, the tools scroll, and the hand-over button stays in reach.
 
 ### Fixed
