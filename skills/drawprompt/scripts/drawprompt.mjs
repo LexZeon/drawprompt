@@ -56,12 +56,17 @@ Work alongside the user (none of these block)
                             "say":"one line for the user","focus":"Node text",
                             "add":{"under":"Node text","mindmap":"[new] Child"},
                             "link":{"Node text":"Map/Name"},
+                            "layout":{"Node text":"tree|mindmap|none"},
+                            "remove":["Node text"],
+                            "replace":"<a whole new seed: redraws the canvas, undoable>",
                             "tour":[["Node text","explanation"]]}
                          Prints what the user stamped / wrote / added / handed over since last time
   --say "<text>"         Shortcut for --update with only a message
   --submap "<A/B>"       Add a deeper map (use with --seed). The name is a path: "Backend/Auth"
                          sits under "Backend". It opens from the node called B on the map above
-                         it (--from "<node text>" to pick another node; the node is added if missing)
+                         it, or from the node there that already links to it with ">> A/B"
+                         (--from "<node text>" to pick another node; the node is added if missing).
+                         --replace redraws a map that exists from the new --seed (undoable)
   --inbox                Only print what the user sent since last time
   --read [map]           Print a map as it is right now: image + text, no hand-over needed.
                          No name = the canvas on the user's screen; "home" = the home map
@@ -120,6 +125,7 @@ function parseArgs(argv) {
       case '--read': o.read = opt(i) ? next() : ''; break;
       case '--submap': o.submap = need(); break;
       case '--from': o.from = next(); break;
+      case '--replace': o.replace = true; break;
       case '--update': o.update = need(); break;
       case '--say': o.say = need(); break;
       case '--inbox': o.inbox = true; break;
@@ -351,6 +357,7 @@ async function ensureBoard(o) {   // start the shared board in the background un
   return null;
 }
 const boardUrl = r => `http://127.0.0.1:${r.port}/`;
+const mapUrl = (r, p) => boardUrl(r) + '#map/' + String(p || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');   // opens that map directly
 function mapLines(st) {
   return (st.maps || []).map(m => `  ${m.path ? '"' + m.path + '"' : 'home'}${m.title && m.title !== lastSeg(m.path) ? '  ' + JSON.stringify(m.title) : ''}${m.id === st.shown ? '  <- on screen' : ''}${m.pending ? `  (${m.pending} update(s) waiting until the board is open in a browser)` : ''}${!m.path && st.skeleton ? '  (automatic folder skeleton: replace it with your own, --map --seed <file>)' : ''}`);
 }
@@ -443,6 +450,7 @@ async function main() {
     if (r.unopened) { console.log(`DRAWPROMPT_READ ${what}  (the board is not open in a browser, and this canvas has not been opened yet${r.seeded ? '; it holds only what you seeded' : ' and it is empty'}${waiting(r.pending)})`); printFooter(await liveCall(o.out, '/api/status')); return; }
     const L = [`DRAWPROMPT_READ ${what}  (${r.fresh ? (r.onScreen ? 'live: as it is on screen now' : 'live: as it is now; the user is looking at another canvas') : 'not open in a browser now; text as last seen ' + new Date(r.at).toTimeString().slice(0, 5) + waiting(r.pending)})`];
     if (r.image) L.push('image: ' + r.image);
+    if (r.path != null) L.push('link: ' + mapUrl(r, r.path));
     L.push('brief: ' + r.brief, '', '----- brief -----', fs.existsSync(r.brief) ? fs.readFileSync(r.brief, 'utf8') : '(missing)');
     if (r.image) L.push('', '----- next step -----', 'Open the image above with your file/image reading tool when layout or freehand marks matter. It is drawn on a light background, whatever theme the user has on screen.',
       'If the user follows your work from another device (a phone, a remote session) and cannot open the board, send them this image.');
@@ -451,9 +459,15 @@ async function main() {
   if (o.seedFile) o.seed = o.seedFile === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(o.seedFile), 'utf8');
   if (o.submap) {
     const d = await ensureBoard(o); if (!d) { console.error('Could not start the board. Run it yourself first:  node drawprompt.mjs --live --foreground   (in the background)'); process.exit(1); }
-    const r = await liveCall(o.out, '/api/submap', { path: o.submap, seed: o.seed || '', from: o.from || '', agent: o.agent || '' }, 15000);
-    if (!r || r.ok === false) { console.error(r && r.error === 'exists' ? `Map "${normPath(o.submap)}" already exists. Change it with --update and "map":"${normPath(o.submap)}", or look at it with --read "${normPath(o.submap)}".` : 'Could not add the map' + (r && r.error ? ': ' + r.error : '')); process.exit(1); }
-    console.log(`DRAWPROMPT_SUBMAP "${r.path}" added under ${r.parent ? '"' + r.parent + '"' : 'the home map'}. The user opens it by clicking the node "${r.node}" there${r.clients ? '' : ' (the board is not open in a browser right now)'}.\nChange it later with --update and "map":"${r.path}".`);
+    const r = await liveCall(o.out, '/api/submap', { path: o.submap, seed: o.seed || '', from: o.from || '', agent: o.agent || '', replace: !!o.replace }, 15000);
+    const np = normPath(o.submap);
+    if (!r || r.ok === false) { console.error(r && r.error === 'exists' ? `Map "${np}" already exists. Change it with --update and "map":"${np}" ("remove" takes nodes away), redraw it with --submap "${np}" --seed <file> --replace, or look at it with --read "${np}".` : 'Could not add the map' + (r && r.error ? ': ' + r.error : '')); process.exit(1); }
+    const on = r.parent ? `"${r.parent}"` : 'the home map', link = `link: ${mapUrl(r, r.path)}`;
+    if (r.replaced) { console.log(`DRAWPROMPT_SUBMAP "${r.path}" redrawn from your seed${!r.clients ? ' (applied when the board is next open in a browser)' : r.onScreen ? ' while the user is looking at it' : ''}. The user can undo it on the board.\n${link}`); printInbox(o.out); return; }
+    console.log(`DRAWPROMPT_SUBMAP "${r.path}" added under ${on}. ` + (r.how === 'linked' ? `It opens from the node "${r.node}" there, which already linked to it; nothing was added there.`
+      : r.how === 'from' ? `It opens from the node "${r.node}" there.`
+      : `No node there linked to it${o.from ? ' or was called "' + o.from + '"' : ''}, so a new node "${r.node}" was added there to open it. If it belongs on a node that is already there, remove the new one with --update {"map":"${r.parent || 'home'}","remove":["${r.node}"]} and run --submap again with --from "<that node's exact text>".`)
+      + `${r.clients ? '' : ' (The board is not open in a browser right now.)'}\nChange it later with --update and "map":"${r.path}".\n${link}`);
     printInbox(o.out); return;
   }
   if (o.update || (o.say && !o.live) || o.inbox) {
@@ -533,6 +547,18 @@ async function runServer(o, mode) {
     h = { path: '', id: newId(), title: '', at: Date.now() }; A.maps.unshift(h);
     const root = dir && fs.existsSync(dir) ? dir : PROJ;
     A.queue[h.id] = [{ seed: folderMap(root, depth || 2), map: true }]; A.skeleton = true; keep(); return h;
+  };
+  const seedLines = op => {   // the outline lines a queued op would draw
+    let src = op.seed != null ? op.seed : op.replace != null ? op.replace : op.add != null ? op.add : '';
+    if (typeof src === 'string' && src.trim().startsWith('{')) { try { src = JSON.parse(src); } catch {} }
+    if (src && typeof src === 'object') src = String(src.mindmap || '');
+    return String(src || '').split(/\r?\n/);
+  };
+  const lineNode = l => { const m = /^(.*?)\s>>\s*(\S.*)$/.exec(l), strip = x => x.replace(/^\s*(?:[-*+•]|\d+[.)、])?\s*/, '').replace(/^(?:\[[^\]\n]{1,24}\]\s*)+/, '').replace(/\s@\S+$/, '').trim(); return m ? { text: strip(m[1]), to: normPath(m[2]) } : { text: strip(l), to: '' }; };
+  const onMap = (id, test) => {   // a node on a map that passes test(text, the path it opens): on the saved canvas, or still waiting in its queue
+    try { const f = draftPath(id); if (fs.existsSync(f) && fs.statSync(f).size < 2e7) for (const e of readJson(f, {}).els || []) if (e && e.type !== 'arrow' && test(String(e.text || '').trim(), normPath(e.sub))) return String(e.text || '').trim(); } catch {}
+    for (const op of A.queue[id] || []) for (const l of seedLines(op)) { const n = lineNode(l); if (n.text && test(n.text, n.to)) return n.text; }
+    return '';
   };
   const enqueue = (id, op) => { const q = A.queue[id] || (A.queue[id] = []); q.push(op); if (q.length > 200) { const i = q.findIndex(x => !x.seed); q.splice(i < 0 ? 0 : i, 1); } };   // the oldest update goes first; what the map was seeded with stays
   const place = b => {   // which canvas is this request about? create it if needed
@@ -707,13 +733,20 @@ async function runServer(o, mode) {
         }
         if (p === '/api/submap') {
           const pth = normPath(b.path); if (!pth || /^home$/i.test(pth)) return send(res, 400, { ok: false, error: 'a map needs a name of its own, e.g. "Backend/Auth" ("home" is the home map)' });
-          if (A.maps.some(x => x.path === pth)) return send(res, 409, { ok: false, error: 'exists' });
+          const had = A.maps.find(x => x.path === pth);
+          if (had && !b.replace) return send(res, 409, { ok: false, error: 'exists' });
+          if (had) {   // --replace: redraw it from the new seed
+            if (!b.seed) return send(res, 400, { ok: false, error: '--replace needs the new --seed' });
+            enqueue(had.id, { replace: b.seed }); keep(); cast({ queue: had.id, viewed: viewing(had.id) });
+            return send(res, 200, { ok: true, replaced: true, id: had.id, path: pth, clients: clients.size, onScreen: viewing(had.id) });
+          }
           ensureHome(); let par = null; for (let q = pth; !par;) { q = q.includes('/') ? q.slice(0, q.lastIndexOf('/')) : ''; par = A.maps.find(x => x.path === q) || null; }   // nearest map above it
-          const id = newId(), node = String(b.from || lastSeg(pth)).slice(0, 120);
+          const want = String(b.from || '').trim().slice(0, 120), linked = onMap(par.id, (t, to) => to === pth), named = !linked && want ? onMap(par.id, t => t.toLowerCase() === want.toLowerCase()) : '';
+          const id = newId(), node = (linked || named || want || lastSeg(pth)).slice(0, 120), how = linked ? 'linked' : named ? 'from' : 'added';   // the node that already links here comes first: never a second one
           A.maps.push({ path: pth, id, title: '', at: Date.now(), by: 'agent' });
           A.queue[id] = [{ seed: b.seed || lastSeg(pth), map: true }]; enqueue(par.id, { _link: { node, to: pth, name: lastSeg(pth) } }); keep();
           cast({ maps: 1 }); cast({ queue: par.id, made: pth, viewed: viewing(par.id) });
-          return send(res, 200, { ok: true, id, path: pth, parent: par.path, node, clients: clients.size });
+          return send(res, 200, { ok: true, id, path: pth, parent: par.path, node, how, clients: clients.size });
         }
         // /api/push: change a canvas that is (or will be) open
         let target = agentCur || (A.viz !== false ? ensureHome().id : shown || ensureHome().id);   // no page of the agent's own in play: a plain update is about the project map

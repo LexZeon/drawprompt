@@ -80,11 +80,12 @@ $DP --update update.json        # or:  $DP --say "<one line for the user>"
  "say": "Auth is half done",
  "focus": "Login",
  "layout": {"Tokens": "tree"},
+ "remove": ["Old idea"],
  "link": {"Tokens": "Backend/Auth/Tokens"},
  "tour": [["Login", "one sentence about it"]]}
 ```
 
-Every field is optional. `map` picks the canvas: a map path, `"home"`, or the `draft:` id of any other page. Without it the update goes to the home map, unless a page you opened yourself is in play (a plan you put up with `--live --seed`, or a question that is still open): then it goes there, and the reply says so. States: `done | doing | todo | new | changed | none`. `add` also takes a plain outline: a line that names a node already on the map grows that node (and takes its tag), so `"add": "Backend\n  [new] Queue"` puts Queue under the existing Backend instead of drawing a second Backend. The command answers `shown` when the user is looking at that map; `sent` when they are on another canvas (their browser applies it in the background, so `--read` already shows it, and they get a notice with an Open button); `queued` when no browser has the board open (it is applied as soon as one does).
+Every field is optional. `map` picks the canvas: a map path, `"home"`, or the `draft:` id of any other page. Without it the update goes to the home map, unless a page you opened yourself is in play (a plan you put up with `--live --seed`, or a question that is still open): then it goes there, and the reply says so. States: `done | doing | todo | new | changed | none`. `remove` takes nodes away with their branches; `"replace": "<a whole new seed>"` redraws the canvas (for your own mistakes; the user can undo it). `add` also takes a plain outline: a line that names a node already on the map grows that node (and takes its tag), so `"add": "Backend\n  [new] Queue"` puts Queue under the existing Backend instead of drawing a second Backend. The command answers `shown` when the user is looking at that map; `sent` when they are on another canvas (their browser applies it in the background, so `--read` already shows it, and they get a notice with an Open button); `queued` when no browser has the board open (it is applied as soon as one does).
 
 **c. Go deeper with sub-maps.** A map is a tree of maps. Keep each one to about 30 nodes; when a part needs detail, give it its own map. The name is a path, which is also how you categorise: `Backend/Auth` sits under `Backend`.
 
@@ -92,6 +93,8 @@ Every field is optional. `map` picks the canvas: a map path, `"home"`, or the `d
 $DP --submap "Backend/Auth" --seed auth.md          # opens from the node "Auth" on the map above
 $DP --submap "Backend/Auth" --seed auth.md --from "Auth service"   # or from the node you name
 ```
+
+If the map above already has a node that links to this path (`Stage, models and motion >> Stage` in its seed), the new map opens from that node; otherwise a node named B is added, and the reply says which happened. `--replace` with a new `--seed` redraws a map that exists. Every map has its own address, `<board url>#map/<path>` (the replies print it as `link:`): open it in your pane, or give it to the user to take them straight there.
 
 The node gets a blue ↳; the user clicks it to go in, and has a "back to parent" button, a breadcrumb and a tree of all maps. In a seed you can also write the link inline: `Backend >> Backend` or `Auth service >> Backend/Auth`. If the user clicks a ↳ whose map does not exist yet, or asks for a deeper map of a node, the inbox tells you: draw it.
 
@@ -119,7 +122,7 @@ Prints the image path and the text as they stand now, including what the user ad
 
 **When the user is away from this computer** (following from a phone or another device, where `127.0.0.1` does not open): keep the board open in your app's own browser pane if it has one, and send them the image `--read` prints. It is drawn on a light background, whatever theme they use. Do not turn on `--lan` for this unless they ask.
 
-**Manners.** Say once that the map is open and where; do not narrate every update. Never rebuild a map the user has edited: change it with `--update`. If the inbox or the block says the user **turned live visualization off**, stop updating maps unless they ask (`--viz on|off` does the same from your side; off = the board opens only for `--ask` and closes after the hand-over). Leave the board running when you finish; `--stop` only when the user is done with it (it also exits by itself after 8 idle hours). Drafts and maps are always kept.
+**Manners.** Say once that the map is open and where; do not narrate every update. What you click or type in the board page yourself (in your app's browser pane) counts as the user's and comes back in the inbox as theirs: change maps with `--update` instead. Never rebuild a map the user has edited: change it with `--update`. If the inbox or the block says the user **turned live visualization off**, stop updating maps unless they ask (`--viz on|off` does the same from your side; off = the board opens only for `--ask` and closes after the hand-over). Leave the board running when you finish; `--stop` only when the user is done with it (it also exits by itself after 8 idle hours). Drafts and maps are always kept.
 
 ## 4. Pictures you can show
 

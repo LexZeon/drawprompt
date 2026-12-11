@@ -269,3 +269,45 @@ test('structures mix: a tree carries a mind-map branch and the other way round; 
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); rmrf(sb0.root); }
 });
+
+test('sub-maps: one opens from the node that already links to it, a missing one says so; the agent removes and redraws; every map has its own address', { skip }, async () => {
+  const sb = sandbox('submaps'), port = await freePort();
+  const dp = (args, input) => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, input, timeout: 30000 });
+  const f = (name, obj) => { const p = path.join(sb.root, name); fs.writeFileSync(p, JSON.stringify(obj)); return p; };
+  const home = f('home.json', { mindmap: 'Pet app\n  Stage, models and motion (done 42 · ideas 38) >> 舞台\n  Voice' });
+  const stage = f('stage.json', { mindmap: '舞台\n  Full screen Unbound >> 舞台/全屏\n  Motion assets' });
+  let page;
+  try {
+    assert.equal((await dp(['--live', '--map', '--seed', home, '--ask', 'The app'])).code, 0);
+    page = await launch({ width: 1200, height: 760, port: await freePort() });
+    const errors = []; page.on(m => { if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
+    await page.goto(`http://127.0.0.1:${port}/`);
+    const texts = () => page.eval('window.drawprompt.state.els.filter(e => e.type === "node").map(e => e.text)');
+    for (let i = 0; i < 60 && !(await texts()).includes('Voice'); i++) await sleep(100);
+    let r = await dp(['--submap', '舞台', '--seed', stage]);
+    assert.equal(r.code, 0, r.stderr); assert.match(r.stdout, /opens from the node "Stage, models and motion \(done 42 · ideas 38\)" there, which already linked to it; nothing was added/);
+    assert.match(r.stdout, /^link: http:\/\/127\.0\.0\.1:\d+\/#map\/%E8%88%9E%E5%8F%B0$/m);
+    r = await dp(['--submap', '舞台/全屏', '--seed-text', 'Full screen\n  Window']);
+    assert.match(r.stdout, /opens from the node "Full screen Unbound" there, which already linked to it/, 'also when the map above has not been opened yet: its seed says so');
+    r = await dp(['--submap', '舞台/素材', '--seed-text', 'Assets\n  Expressions']);
+    assert.match(r.stdout, /No node there linked to it, so a new node "素材" was added there to open it/);
+    await sleep(800);
+    assert.deepEqual((await texts()).filter(t => /舞台|Stage/.test(t)), ['Stage, models and motion (done 42 · ideas 38)'], 'no second node on the home map');
+    // the map above was never opened, but the browser is: --read pictures it, with the links in place and nothing doubled
+    r = await dp(['--read', '舞台']);
+    assert.match(r.stdout, /live: as it is now/); assert.match(r.stdout, /^image: /m);
+    assert.equal((r.stdout.match(/Full screen Unbound/g) || []).length, 1); assert.match(r.stdout, /- 素材/);
+    // the agent takes its own mistake away, then redraws the whole map
+    r = await dp(['--update', '-'], JSON.stringify({ map: '舞台', remove: ['素材'] }));
+    assert.equal(r.code, 0, r.stderr);
+    r = await dp(['--read', '舞台']); assert.doesNotMatch(r.stdout, /- 素材/);
+    r = await dp(['--submap', '舞台', '--seed-text', '舞台\n  Full screen Unbound >> 舞台/全屏\n  Lighting', '--replace']);
+    assert.match(r.stdout, /DRAWPROMPT_SUBMAP "舞台" redrawn from your seed/);
+    r = await dp(['--read', '舞台']); assert.match(r.stdout, /Lighting/); assert.doesNotMatch(r.stdout, /Motion assets/);
+    // a map's own address opens it, Chinese path and all
+    await page.eval('location.hash = "#map/%E8%88%9E%E5%8F%B0/%E5%85%A8%E5%B1%8F"');
+    for (let i = 0; i < 40 && !(await texts()).includes('Window'); i++) await sleep(100);
+    assert.ok((await texts()).includes('Window'), 'the address #map/舞台/全屏 opened that map');
+    assert.deepEqual(errors, []);
+  } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
+});
