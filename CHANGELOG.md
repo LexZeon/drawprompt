@@ -14,6 +14,9 @@ The first release published on GitHub. Versions 0.1 to 0.2.1 below were developm
 - The board opens in the agent app's own browser pane when it has one (Claude, Codex, Antigravity), so it sits beside the chat.
 - A box drawn empty with one text typed inside it is named by that text in the agent's brief.
 - Automated tests (`npm test`, no dependencies): the board program, the installer, what ships, and the board in a real headless Chrome or Edge. GitHub runs them on Windows, macOS and Linux with Node 18 and 24 on every push.
+- Dark mode. It follows the system; the half-moon button next to the language switch cycles system → dark → light and remembers the choice. Pictures keep their colours, and the picture the agent receives is always the light one.
+- Screen readers: every icon button, the board and the text box have a name in the board's language, and messages at the bottom are read out. Tab moves between the buttons (it used to be swallowed) and Enter or Space presses the focused one; keyboard users see a focus ring. When the system asks for less motion, the board does not animate.
+- `drawprompt.mjs --version` prints the version and where this copy is installed.
 - `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates, and a release workflow that publishes a release from this file when a version tag is pushed.
 
 ### Changed

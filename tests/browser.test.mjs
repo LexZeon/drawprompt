@@ -111,6 +111,57 @@ test('every language: the page switches without errors and the hand-over button 
   } finally { await b.close(); }
 });
 
+test('screen readers and keyboard: every control has a name in every language; Tab, Enter and the mouse all work', { skip }, async () => {
+  const b = await board('a11y');
+  try {
+    for (const lang of ['zh', 'en', 'ja', 'ko', 'es']) {
+      const unnamed = await b.page.eval(`(window.drawprompt.setLang(${JSON.stringify(lang)}), [...document.querySelectorAll('button, input:not([type=file]), textarea, select, canvas')]
+        .filter(e => e.getClientRects().length || e.id === 'editor' || e.id === 'board')
+        .filter(e => /^[\x21-\x7e]?$/.test((e.getAttribute('aria-label') || e.getAttribute('title') || e.getAttribute('placeholder') || e.textContent || '').trim()))   // nothing, or a bare key letter
+        .map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + JSON.stringify(e.dataset)))`);
+      assert.deepEqual(unnamed, [], lang + ': controls without a name');
+    }
+    const names = await b.page.eval(`(window.drawprompt.setLang('ja'), ['[data-t=rect]', '#bUndo', '#bHide', '#bTheme'].map(s => document.querySelector(s).getAttribute('aria-label')))`);
+    assert.match(names[0], /\(R\)$/, 'a tool says its key: ' + names[0]);
+    assert.ok(names.every(n => n && !/^[\x00-\x7f]*$/.test(n.replace(/\(R\)|Ctrl\+Shift\+Z|Ctrl\+Z/g, ''))), 'names follow the language: ' + names.join(' | '));
+    await b.page.eval(`window.drawprompt.setLang('en'), 1`);
+    // with the mouse: click the box tool, draw, Enter still starts typing into the box (the clicked button does not take the Enter)
+    await b.page.click('[data-t=rect]'); await b.page.drag([[420, 300], [640, 420]]);
+    await b.page.key('Enter'); await b.page.type('Mouse'); await b.page.key('Escape');
+    assert.deepEqual(await b.els(), [{ type: 'rect', text: 'Mouse' }]);
+    // with the keyboard only: Tab reaches the tools, Enter picks one, and the focused button shows a ring
+    await b.page.click(700, 650); await b.page.key('Escape');
+    let at = ''; for (let i = 0; i < 40 && at !== 'ellipse'; i++) { await b.page.key('Tab', { code: 'Tab', vk: 9 }); at = await b.page.eval('document.activeElement.dataset.t || ""'); }
+    assert.equal(at, 'ellipse', 'Tab reaches the ellipse tool');
+    assert.equal(await b.page.eval('getComputedStyle(document.activeElement).outlineStyle'), 'solid', 'a focus ring');
+    await b.page.key('Enter', { code: 'Enter', vk: 13, text: '\r' });
+    assert.equal(await b.page.eval('document.querySelector("[data-t=ellipse]").classList.contains("on")'), true, 'Enter on the focused tool picks it');
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); }
+});
+
+test('dark mode: follows the system, the button cycles it, and the agent still gets a light picture', { skip }, async () => {
+  const b = await board('dark', { args: ['--ask', 'Sketch it'], beforeLoad: page => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }) });
+  try {
+    const theme = () => b.page.eval(`[document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.querySelector('#bTheme').dataset.tip]`);
+    const first = await theme();
+    assert.equal(first[0], 'dark'); assert.equal(first[2], 'themeAuto');
+    const [r, g, bl] = first[1].match(/\d+/g).map(Number); assert.ok(r + g + bl < 150, 'the page is dark: ' + first[1]);
+    const seen = [];
+    for (let i = 0; i < 3; i++) { await b.page.click('#bTheme'); await sleep(150); const t = await theme(); seen.push(t[2] + ':' + t[0]); }
+    assert.deepEqual(seen, ['themeDark:dark', 'themeLight:light', 'themeAuto:dark'], 'auto → dark → light → auto');
+    assert.equal(await b.page.eval(`localStorage.getItem('drawprompt:theme')`), '"auto"');
+    await b.box(400, 300, 640, 440, 'Dark box');
+    await b.page.click('#send');
+    const res = await handedOver(b.cli);
+    assert.equal(res.code, 0); assert.match(res.stdout, /Box "Dark box"/);
+    const png = fs.readFileSync(res.stdout.match(/^image: (.+)$/m)[1].trim()).toString('base64');
+    const corner = await b.page.eval(`new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); ok([...x.getImageData(3, 3, 1, 1).data]); }; im.src = 'data:image/png;base64,${png}'; })`);
+    assert.ok(corner[0] + corner[1] + corner[2] > 600, 'the picture the agent reads is light: ' + corner);
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); }
+});
+
 test('a big map (331 nodes) loads fast and pans smoothly', { skip }, async () => {
   const lines = ['Big project'];
   for (let i = 1; i <= 30; i++) { lines.push(`  Area ${i}`); for (let j = 1; j <= 10; j++) lines.push(`    Item ${i}.${j}`); }
