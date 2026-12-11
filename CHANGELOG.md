@@ -18,6 +18,9 @@ The first release published on GitHub. Versions 0.1 to 0.2.1 below were developm
 - Screen readers: every icon button, the board and the text box have a name in the board's language, and messages at the bottom are read out. Tab moves between the buttons (it used to be swallowed) and Enter or Space presses the focused one; keyboard users see a focus ring. When the system asks for less motion, the board does not animate.
 - `drawprompt.mjs --version` prints the version and where this copy is installed.
 - `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates, and a release workflow that publishes a release from this file when a version tag is pushed.
+- Structures mix: a tree can hold a mind-map branch and a mind map a tree branch, at any depth. Select a node and press **As tree** / **As mind map** to change only the branch under it. Agents write `[tree]` or `[mindmap]` before a line in a seed, or send `"layout": {"Node": "tree"}` in an update. The text the agent reads, and the typed outline, say where a branch grows another way.
+- `--read` pictures any map, not only the one on screen, and its reply says the picture is light whatever the theme, and that it can be sent to a user who follows from a phone.
+- Addresses `#map/<path>` and `#d/<id>` open that canvas, also when typed into the address bar of a page that is already open.
 
 ### Changed
 - `install.mjs` installs to the shared folder `~/.agents/skills` first and gives a copy only to agents that need their own; it falls back to the project when the home folder is read-only (sandboxes), copies before it swaps, and exits with 1 when nothing was installed. `AGENTS.md` steps work the same in every shell.
@@ -28,6 +31,9 @@ The first release published on GitHub. Versions 0.1 to 0.2.1 below were developm
 ### Fixed
 - In a sandbox that keeps the home folder read-only, saving failed and **Hand to agent** quietly fell back to downloading the picture while the agent kept waiting. Drafts now move to the project's `.drawprompt/home`, and a failed save never switches the hand-over off.
 - A broken element can no longer blank the whole board.
+- An agent's update to a map the user was not looking at waited until they opened that map, so `--read` showed the old map. While a browser has the board open, the update now lands at once, without changing what the user sees; they get a notice with an **Open** button that names the map by its title and stays while the pointer is on it.
+- In an app's narrow browser pane, the side panel covered part of a live map, and the question at the top overlapped the panel. A live map in a pane up to 1100 px wide starts with the panel folded, and fitting the map leaves room for an open panel.
+- Opening a canvas that had not been saved yet logged a 404 error in the browser console.
 
 ## [0.2.1] - 2026-12-09
 

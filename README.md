@@ -206,7 +206,7 @@ Once the board has been opened in a project, it stays open in a browser tab and 
 **You draw**
 
 - ✏️ **Freehand** with a pen that follows pressure. Stylus tail eraser, palm rejection and two-finger zoom on touch screens.
-- 🌳 **Mind maps and trees.** Press `M` and click, `Tab` adds a child, `Enter` adds a sibling. Layout is automatic.
+- 🌳 **Mind maps and trees, mixed as you like.** Press `M` and click, `Tab` adds a child, `Enter` adds a sibling. Layout is automatic. Any branch can grow the other way: select its node and press **As tree** or **As mind map**.
 - 🔗 **Arrows that mean something.** Drag from one shape to another and tap a label: depends on, calls, data flow, contains, then, causes.
 - 📋 **Templates that get you understood in one go.** The Project brief lays out the goal, the users, what is in and out of scope, the limits and what counts as done. Also: add a feature, fix a problem, system layout, user journey, flowchart, wireframe, timeline, compare, writing outline, study plan, trip plan.
 - ⌨️ **No drawing needed.** Type notes, type an indented outline that becomes a mind map, or dictate.

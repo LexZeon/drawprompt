@@ -417,7 +417,7 @@ zh: {
   tips:{ undo:'撤销 Ctrl+Z', redo:'重做 Ctrl+Shift+Z', zoomOut:'缩小', zoomIn:'放大', fit:'看全部', clear:'清空画布（可撤销）', help:'快捷键', lang:'Language / 语言', fingerDraw:'手指：画画（点击改为移动画布）', fingerPan:'手指：移动画布（点击改为画画）', hidePanel:'收起这个面板', board:'画板', editText:'文字', themeAuto:'颜色跟随系统（点一下：深色）', themeDark:'深色（点一下：浅色）', themeLight:'浅色（点一下：跟随系统）' },
   colors:['墨', '朱砂', '靛青', '松绿', '藤黄', '黛紫'], sizes:['细', '中', '粗'],
   rels:['依赖', '调用', '数据流', '包含', '然后', '导致'], relLab:'关系', relNone:'无',
-  fab:{ path:'位置', enter:'进入', sub:'子地图', edit:'改字', child:'子项', sibling:'同级', del:'删除', tidy:'整理' },
+  fab:{ path:'位置', enter:'进入', sub:'子地图', edit:'改字', child:'子项', sibling:'同级', del:'删除', tidy:'整理', layDown:'改成树', layRight:'改成导图', layTip:'只改这个节点下面这一枝的排法：树往下展开，导图往右展开' }, layTag:{ down:'树', right:'导图' },
   chips:['我想要的效果是：', '最重要的是：', '不要：', '参考：', '红色表示：'],
   tplG1:'让 Agent 一次听懂 · 填空就行', tplG2:'画结构 · 插入后双击改字', rec:'推荐',
   empty:'画布还是空的，先画点什么或写几句', emptyCanvas:'画布是空的', cleared:'已清空', undoBtn:'撤销',
@@ -430,7 +430,7 @@ zh: {
   draftsTip:'草稿存在本机的 ~/.drawprompt/drafts，删除的会先进 .trash 文件夹。', draftsTipLocal:'草稿存在这个浏览器里。通过 Agent 打开画板时会同时存到磁盘。',
   help:[['Ctrl+Z Ctrl+Shift+Z', '撤销 / 重做'], ['Alt+↑ Alt+↓', '回到上一层地图 / 进入选中节点的子地图'], ['V', '选择 / 拖动（拖空白处框选）'], ['P H', '画笔 / 荧光笔'], ['R O A', '方框 / 圆圈 / 箭头（从图形拖到图形自动连上）'], ['T M', '文字 / 思维导图节点'], ['E I', '橡皮 / 插入图片'], ['Tab Enter', '选中节点：加子项 / 加同级'], ['←↑↓→', '在导图节点之间移动'], ['双击 F2', '改文字（方框、圆圈、箭头也能写字）'], ['1–6', '换颜色（选中时直接改色）'], ['空格拖动', '平移；Ctrl+滚轮缩放；双指捏合'], ['手写笔', '有压感；笔尾橡皮可擦；手掌不会误触'], ['Ctrl ↵', '交给 Agent']], helpTitle:'快捷键与手势',
   mapsDrafts:'地图 · 草稿', pageChanged:'Agent 更新了另一页草图', addedOff:'Agent 加了 {0} 处在你画面外的内容', replyPh:'回 Agent 一句', stopBtn:'⏸ 停一下', stopTip:'让 Agent 先停手，问清楚再继续', replySent:'已发给 Agent，它下一步就会看到', stopSent:'已请 Agent 停一下。它在两步之间才会看到', tipLive:'这块画板会一直开着：Agent 边干活边更新地图，你随时可以加东西，或在顶部回它一句。不想要可以在「地图 · 草稿」里关掉', mapsHead:'项目地图', vizOn:'实时地图已开：Agent 一边干活一边更新这些地图', vizOff:'实时地图已关：Agent 只在问你问题时才打开画板', mapHome:'项目地图', tipUpKey:'回到上一层地图（Alt+↑）', mapNew:'有更新', mapsFresh:'Agent 改了别的地图', mapChanged:'Agent 更新了地图「{0}」', mapOpen:'打开', subAdded:'Agent 加了一张子地图：{0}。点那个节点上的蓝色 ↳ 进去', tipSub:'节点上有蓝色 ↳，表示里面还有一张更细的地图，点它进去', tipUp:'你在子地图里。左上角的深色按钮回到上一层（Alt+↑）', subWanted:'这里还没画。已经告诉 Agent 你想看这部分，你也可以自己先画', subMade:'新的子地图。上一层的那个节点现在会打开它', subName:'先给节点起个名字', subOffline:'子地图要在 Agent 打开画板时才能进入', mapRemoved:'已从地图列表移除（画的内容还在草稿里）', askOpened:'Agent 打开了这一页。左上角一点就回到你的地图', liveShared:'Agent 看得到 · {0}',
-  md:{ fileQ:'文件「{0}」', dirQ:'文件夹「{0}」', imgQ:'图片「{0}」', imgAt:'画面{0}的图片', strokeAt:'画面{0}的手绘', filesH:'## 文件和图片（用户放上来的）', fileLine:'- {0}：{1}{2}', fileAt:'`{0}`（{1}）', fileCopy:'`{0}`（{1}，画板存的一份副本）', dirAt:'`{0}`', fileNoPath:'只知道名字，不知道它在电脑上的位置；需要的话请用户告诉你', imgOrig:'原图 `{0}`', imgSee:'在画面{0}，看图', attached:'，附在 {0} 上', cAttach:'- 把{0}附到了 {1} 上', cDetach:'- 把{0}从 {1} 上拿开了', mapLine:'地图：{0}', mapHome:'主地图（项目地图）', subOf:'（可点开地图「{0}」）', liveNotes:'- 文字说明现在是：{0}', chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', marksH:'## 用户的标记和留言', markLine:'- {0}：{1}', cmLine:'- {0} 留言：{1}', stName:{ ok:'没问题 / 同意', no:'不要 / 否决', q:'有疑问', bang:'重要 / 优先', stop:'先别动这里' }, agName:{ done:'已完成', doing:'进行中', todo:'未开始', new:'新增', changed:'改过' }, agOf:'[{0}]', refOf:'（文件 {0}）', stOf:'【用户：{0}】', cStamp:'- 给{0}标了「{1}」', cUnstamp:'- 取消了{0}上的「{1}」', cCm:'- 在{0}上留言：{1}', cCmDel:'- 删掉了{0}上的留言', cOrder:'- {0}下面的顺序改成了：{1}', sep:'、', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
+  md:{ layOf:'（{0}）', layDown:'树状，往下展开', layRight:'思维导图，往右展开', fileQ:'文件「{0}」', dirQ:'文件夹「{0}」', imgQ:'图片「{0}」', imgAt:'画面{0}的图片', strokeAt:'画面{0}的手绘', filesH:'## 文件和图片（用户放上来的）', fileLine:'- {0}：{1}{2}', fileAt:'`{0}`（{1}）', fileCopy:'`{0}`（{1}，画板存的一份副本）', dirAt:'`{0}`', fileNoPath:'只知道名字，不知道它在电脑上的位置；需要的话请用户告诉你', imgOrig:'原图 `{0}`', imgSee:'在画面{0}，看图', attached:'，附在 {0} 上', cAttach:'- 把{0}附到了 {1} 上', cDetach:'- 把{0}从 {1} 上拿开了', mapLine:'地图：{0}', mapHome:'主地图（项目地图）', subOf:'（可点开地图「{0}」）', liveNotes:'- 文字说明现在是：{0}', chgAgent:'## 用户改了什么（相对于 Agent 画的版本）', marksH:'## 用户的标记和留言', markLine:'- {0}：{1}', cmLine:'- {0} 留言：{1}', stName:{ ok:'没问题 / 同意', no:'不要 / 否决', q:'有疑问', bang:'重要 / 优先', stop:'先别动这里' }, agName:{ done:'已完成', doing:'进行中', todo:'未开始', new:'新增', changed:'改过' }, agOf:'[{0}]', refOf:'（文件 {0}）', stOf:'【用户：{0}】', cStamp:'- 给{0}标了「{1}」', cUnstamp:'- 取消了{0}上的「{1}」', cCm:'- 在{0}上留言：{1}', cCmDel:'- 删掉了{0}上的留言', cOrder:'- {0}下面的顺序改成了：{1}', sep:'、', chgSent:'## 用户改了什么（相对于上次交给 Agent 的版本）', chgNone:'没有改动：用户原样确认了这张图。', chgTip:'这些改动就是用户想说的话，优先看这里。', cAdd:'- 新增{0}{1}', cUnder:'，放在{0}下面', cDel:'- 删除了{0}', cRen:'- {0}改成了{1}', cMove:'- {0}从{1}下面移到了{2}下面', cTop:'最顶层', cLinkAdd:'- 新连线：{0} → {1}{2}', cLinkDel:'- 去掉连线：{0} → {1}{2}', cLinkChg:'- 连线 {0} → {1} 改成了 {2} → {3}{4}', cDraw:'- 在{0}附近手绘了 {1} 笔（看图）', cDrawFree:'- 在空白处手绘了 {0} 笔（看图）', cErase:'- 擦掉了 {0} 笔手绘', cNotes:'- 文字说明有修改（见下）', cImg:'- 新贴了 {0} 张图片', h:'# 草图说明（DrawPrompt）', ask:'> Agent 的提问：{0}', notes:'## 用户的文字说明', none:'（没有写）', tree:'## 思维导图 / 树状结构', rel:'## 连线 / 关系', relLine:'- {0} → {1}{2}', relLabel:'（{0}）', blank:'（空白处）', mermaid:'## 关系图（Mermaid，同上，便于直接使用）',
     boxes:'## 方框 / 圆圈（位置以整张图为参照）', box:'方框', circle:'圆圈', boxLine:'- {0} {1}，在画面{2}{3}', inside:'，位于 {0} 里面', texts:'## 散落的文字标注', textLine:'- 「{0}」（画面{1}）',
     visual:'## 只能看图理解的部分', strokes:'- 手绘笔画 {0} 笔', marks:'，荧光笔 {0} 笔（通常表示强调）', images:'- 用户贴进来的图片 {0} 张（上面的圈画多半是在指具体位置）', colors:'- 用到的颜色：{0}（不同颜色可能代表不同含义）',
     foot:'文字以本文件为准；空间位置、手绘和标注请看同目录的 sketch.png。', q:'「{0}」', noText:'（无字{0}）', empty:'（空）',
@@ -471,7 +471,7 @@ en: {
   tips:{ undo:'Undo Ctrl+Z', redo:'Redo Ctrl+Shift+Z', zoomOut:'Zoom out', zoomIn:'Zoom in', fit:'Fit all', clear:'Clear canvas (undoable)', help:'Shortcuts', lang:'Language / 语言', fingerDraw:'Finger draws (tap to make it pan)', fingerPan:'Finger pans (tap to make it draw)', hidePanel:'Hide this panel', board:'Sketch board', editText:'Text', themeAuto:'Colours follow the system (click: dark)', themeDark:'Dark (click: light)', themeLight:'Light (click: follow the system)' },
   colors:['Ink', 'Vermilion', 'Indigo', 'Pine', 'Ochre', 'Plum'], sizes:['Thin', 'Medium', 'Thick'],
   rels:['depends on', 'calls', 'data flow', 'contains', 'then', 'causes'], relLab:'Relation', relNone:'none',
-  fab:{ path:'Path', enter:'Open map', sub:'Deeper map', edit:'Edit', child:'Child', sibling:'Sibling', del:'Delete', tidy:'Tidy' },
+  fab:{ path:'Path', enter:'Open map', sub:'Deeper map', edit:'Edit', child:'Child', sibling:'Sibling', del:'Delete', tidy:'Tidy', layDown:'As tree', layRight:'As mind map', layTip:'Changes only the branch under this node: a tree grows down, a mind map grows right' }, layTag:{ down:'tree', right:'mindmap' },
   chips:['What I want: ', 'Most important: ', 'Do not: ', 'Reference: ', 'Red means: '],
   tplG1:'Get understood in one go · fill the blanks', tplG2:'Structure · double-click to edit', rec:'START HERE',
   empty:'The canvas is empty. Draw something or write a few words first', emptyCanvas:'Canvas is empty', cleared:'Cleared', undoBtn:'Undo',
@@ -484,7 +484,7 @@ en: {
   draftsTip:'Drafts live in ~/.drawprompt/drafts on this machine. Deleted ones go to a .trash folder first.', draftsTipLocal:'Drafts live in this browser. When opened by an agent they are also saved to disk.',
   help:[['Ctrl+Z Ctrl+Shift+Z', 'Undo / redo'], ['Alt+↑ Alt+↓', 'Back to the map above / open the selected node\'s map'], ['V', 'Select / move (drag empty space to box-select)'], ['P H', 'Pen / highlighter'], ['R O A', 'Box / circle / arrow (drag shape to shape to connect)'], ['T M', 'Text / mind-map node'], ['E I', 'Eraser / insert image'], ['Tab Enter', 'With a node selected: add child / sibling'], ['←↑↓→', 'Move between map nodes'], ['Dbl-click F2', 'Edit text (boxes, circles, arrows take text too)'], ['1–6', 'Colour (recolours the selection)'], ['Space-drag', 'Pan; Ctrl+wheel zoom; two-finger pinch'], ['Stylus', 'Pressure, tail eraser, palm rejection'], ['Ctrl ↵', 'Hand to agent']], helpTitle:'Shortcuts & gestures',
   mapsDrafts:'Maps · Drafts', pageChanged:'Your agent updated another page', addedOff:'Your agent added {0} item(s) outside your view', replyPh:'Reply to your agent', stopBtn:'⏸ Pause', stopTip:'Ask the agent to stop and check with you before going on', replySent:'Sent. Your agent sees it at its next step', stopSent:'Asked the agent to pause. It sees this between two steps', tipLive:'This board stays open: your agent keeps the map current while it works. Add to it any time, or reply in a line at the top. You can switch this off under Maps · Drafts', mapsHead:'Project maps', vizOn:'Live map is on: your agent keeps these maps current while it works', vizOff:'Live map is off: your agent only opens the board when it asks you something', mapHome:'Project map', tipUpKey:'Back to the map above (Alt+↑)', mapNew:'updated', mapsFresh:'Your agent changed another map', mapChanged:'Agent updated the map "{0}"', mapOpen:'Open', subAdded:'Agent added a deeper map: {0}. Click the blue ↳ on that node', tipSub:'A blue ↳ on a node means there is a deeper map inside. Click it to go in', tipUp:'You are inside a deeper map. The dark button at the top left goes back up (Alt+↑)', subWanted:'Nothing drawn here yet. Your agent has been told you want this part; you can also start it yourself', subMade:'New deeper map. Its node on the map above now opens it', subName:'Give the node a name first', subOffline:'Deeper maps open when the board is started by your agent', mapRemoved:'Removed from the map list (the drawing is kept in your drafts)', askOpened:'Your agent opened this page. Your map is one click back, top left', liveShared:'Agent can see this · {0}',
-  md:{ fileQ:'file "{0}"', dirQ:'folder "{0}"', imgQ:'image "{0}"', imgAt:'the image at the {0}', strokeAt:'the freehand drawing at the {0}', filesH:'## Files and images the user put on the board', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, a copy kept by the board)', dirAt:'`{0}`', fileNoPath:'name only, its location on this computer is unknown; ask the user where it is if you need it', imgOrig:'original at `{0}`', imgSee:'at the {0}, see the picture', attached:', attached to {0}', cAttach:'- Attached {0} to {1}', cDetach:'- Took {0} off {1}', mapLine:'Map: {0}', mapHome:'home (the project map)', subOf:'(opens map "{0}")', liveNotes:'- Notes now read: {0}', chgAgent:'## What the user changed (compared with the agent\'s version)', marksH:'## The user\'s stamps and notes', markLine:'- {0}: {1}', cmLine:'- Note on {0}: {1}', stName:{ ok:'fine / agreed', no:'no / rejected', q:'has a question', bang:'important / do first', stop:'do not touch this yet' }, agName:{ done:'done', doing:'in progress', todo:'not started', new:'new', changed:'changed' }, agOf:'[{0}]', refOf:'(file {0})', stOf:'[user: {0}]', cStamp:'- Stamped {0} as "{1}"', cUnstamp:'- Removed "{1}" from {0}', cCm:'- Note on {0}: {1}', cCmDel:'- Removed the note on {0}', cOrder:'- Order under {0} is now: {1}', sep:', ', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
+  md:{ layOf:'({0})', layDown:'tree, branching down', layRight:'mind map, branching right', fileQ:'file "{0}"', dirQ:'folder "{0}"', imgQ:'image "{0}"', imgAt:'the image at the {0}', strokeAt:'the freehand drawing at the {0}', filesH:'## Files and images the user put on the board', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, a copy kept by the board)', dirAt:'`{0}`', fileNoPath:'name only, its location on this computer is unknown; ask the user where it is if you need it', imgOrig:'original at `{0}`', imgSee:'at the {0}, see the picture', attached:', attached to {0}', cAttach:'- Attached {0} to {1}', cDetach:'- Took {0} off {1}', mapLine:'Map: {0}', mapHome:'home (the project map)', subOf:'(opens map "{0}")', liveNotes:'- Notes now read: {0}', chgAgent:'## What the user changed (compared with the agent\'s version)', marksH:'## The user\'s stamps and notes', markLine:'- {0}: {1}', cmLine:'- Note on {0}: {1}', stName:{ ok:'fine / agreed', no:'no / rejected', q:'has a question', bang:'important / do first', stop:'do not touch this yet' }, agName:{ done:'done', doing:'in progress', todo:'not started', new:'new', changed:'changed' }, agOf:'[{0}]', refOf:'(file {0})', stOf:'[user: {0}]', cStamp:'- Stamped {0} as "{1}"', cUnstamp:'- Removed "{1}" from {0}', cCm:'- Note on {0}: {1}', cCmDel:'- Removed the note on {0}', cOrder:'- Order under {0} is now: {1}', sep:', ', chgSent:'## What the user changed (since the last hand-over)', chgNone:'No changes: the user confirmed this picture as it is.', chgTip:'These edits are what the user is telling you. Read them first.', cAdd:'- Added {0}{1}', cUnder:', under {0}', cDel:'- Removed {0}', cRen:'- {0} renamed to {1}', cMove:'- {0} moved from under {1} to under {2}', cTop:'the top level', cLinkAdd:'- New connector: {0} → {1}{2}', cLinkDel:'- Removed connector: {0} → {1}{2}', cLinkChg:'- Connector {0} → {1} is now {2} → {3}{4}', cDraw:'- Drew {1} freehand stroke(s) near {0} (see image)', cDrawFree:'- Drew {0} freehand stroke(s) in empty space (see image)', cErase:'- Erased {0} freehand stroke(s)', cNotes:'- Written notes were edited (see below)', cImg:'- Pasted {0} new image(s)', h:'# Sketch brief (DrawPrompt)', ask:'> Agent asked: {0}', notes:'## User\'s written notes', none:'(none)', tree:'## Mind map / tree', rel:'## Connectors / relations', relLine:'- {0} → {1}{2}', relLabel:' ({0})', blank:'(empty space)', mermaid:'## Relation graph (Mermaid, same as above)',
     boxes:'## Boxes / circles (position relative to the whole sketch)', box:'Box', circle:'Circle', boxLine:'- {0} {1}, at {2}{3}', inside:', inside {0}', texts:'## Loose text labels', textLine:'- "{0}" ({1})',
     visual:'## Parts you must look at the image for', strokes:'- {0} freehand strokes', marks:', {0} highlighter strokes (usually emphasis)', images:'- {0} image(s) pasted by the user (marks on top usually point at specific spots)', colors:'- Colours used: {0} (different colours may carry different meaning)',
     foot:'Treat this file as the source for text; see sketch.png in the same folder for layout, freehand and annotations.', q:'"{0}"', noText:'(unlabelled {0})', empty:'(empty)',
@@ -525,7 +525,7 @@ ja: {
   tips:{ undo:'元に戻す Ctrl+Z', redo:'やり直す Ctrl+Shift+Z', zoomOut:'縮小', zoomIn:'拡大', fit:'全体を表示', clear:'キャンバスを消去（元に戻せます）', help:'ショートカット', lang:'言語 / Language', fingerDraw:'指：描く（タップで画面移動に切替）', fingerPan:'指：画面移動（タップで描くに切替）', hidePanel:'このパネルを閉じる', board:'スケッチボード', editText:'テキスト', themeAuto:'色はシステムに合わせる（クリック：ダーク）', themeDark:'ダーク（クリック：ライト）', themeLight:'ライト（クリック：システムに合わせる）' },
   colors:['墨', '朱', '藍', '松葉', '山吹', '紫'], sizes:['細', '中', '太'],
   rels:['依存', '呼び出し', 'データの流れ', '含む', '次に', '引き起こす'], relLab:'関係', relNone:'なし',
-  fab:{ path:'場所', enter:'開く', sub:'詳細マップ', edit:'編集', child:'子', sibling:'兄弟', del:'削除', tidy:'整える' },
+  fab:{ path:'場所', enter:'開く', sub:'詳細マップ', edit:'編集', child:'子', sibling:'兄弟', del:'削除', tidy:'整える', layDown:'ツリーに', layRight:'マップに', layTip:'このノードから下の枝だけを変えます：ツリーは下へ、マインドマップは右へ広がります' }, layTag:{ down:'ツリー', right:'マップ' },
   chips:['こうしたい：', '一番大事：', 'やらないこと：', '参考：', '赤の意味：'],
   tplG1:'一度で Agent に伝える · 空欄を埋めるだけ', tplG2:'構造を描く · ダブルクリックで編集', tplG3:'コード以外にも', rec:'おすすめ',
   empty:'キャンバスが空です。何か描くか、数行書いてください', emptyCanvas:'キャンバスが空です', cleared:'消去しました', undoBtn:'元に戻す',
@@ -542,7 +542,7 @@ ja: {
   draftsTip:'下書きはこの PC の ~/.drawprompt/drafts にあります。削除したものはまず .trash に入ります。', draftsTipLocal:'下書きはこのブラウザ内にあります。Agent 経由で開くとディスクにも保存されます。',
   help:[['Ctrl+Z Ctrl+Shift+Z', '元に戻す / やり直す'], ['Alt+↑ Alt+↓', '上の階層のマップへ / 選択ノードのマップを開く'], ['V', '選択 / 移動（空白をドラッグで範囲選択）'], ['P H', 'ペン / 蛍光ペン'], ['R O A', '四角 / 丸 / 矢印（図形から図形へドラッグで接続）'], ['T M', 'テキスト / マップのノード'], ['E I', '消しゴム / 画像挿入'], ['Tab Enter', 'ノード選択中：子 / 兄弟を追加'], ['←↑↓→', 'ノード間を移動'], ['ダブルクリック F2', '文字を編集（四角、丸、矢印にも書けます）'], ['1–6', '色（選択中はその色に変更）'], ['Space+ドラッグ', '画面移動。Ctrl+ホイールで拡大縮小、2 本指でピンチ'], ['ペン', '筆圧、テール消しゴム、手のひら誤タッチ防止'], ['Ctrl ↵', 'Agent に渡す']], helpTitle:'ショートカットとジェスチャー',
   mapsDrafts:'マップ · 下書き', pageChanged:'Agent が別のページを更新しました', addedOff:'Agent が画面の外に {0} 件追加しました', replyPh:'Agent に一言', stopBtn:'⏸ 待って', stopTip:'Agent に手を止めて、先に進む前にあなたに確認してもらう', replySent:'送信しました。Agent は次のステップで読みます', stopSent:'Agent に一時停止を頼みました。次のステップの前に読みます', tipLive:'このボードは開いたままです。Agent が作業しながらマップを更新します。いつでも書き足したり、上の欄で一言返したりできます。「マップ · 下書き」でオフにできます', mapsHead:'プロジェクトのマップ', vizOn:'ライブマップ オン：Agent が作業しながらこれらのマップを更新します', vizOff:'ライブマップ オフ：Agent は質問があるときだけボードを開きます', mapHome:'プロジェクトマップ', tipUpKey:'上の階層のマップへ戻る（Alt+↑）', mapNew:'更新あり', mapsFresh:'Agent が別のマップを更新しました', mapChanged:'Agent がマップ「{0}」を更新しました', mapOpen:'開く', subAdded:'Agent が詳細マップを追加しました：{0}。そのノードの青い ↳ をクリック', tipSub:'ノードの青い ↳ は、中に詳細マップがある印です。クリックで開きます', tipUp:'詳細マップの中にいます。左上の濃いボタンで上の階層へ戻れます（Alt+↑）', subWanted:'ここはまだ描かれていません。見たいことは Agent に伝えました。自分で描き始めてもOK', subMade:'新しい詳細マップです。上の階層のノードから開けます', subName:'先にノードに名前を付けてください', subOffline:'詳細マップは Agent がボードを開いたときに使えます', mapRemoved:'マップ一覧から外しました（絵は下書きに残っています）', askOpened:'Agent がこのページを開きました。左上から元のマップへ戻れます', liveShared:'Agent に見えています · {0}',
-  md:{ fileQ:'ファイル「{0}」', dirQ:'フォルダ「{0}」', imgQ:'画像「{0}」', imgAt:'{0}の画像', strokeAt:'{0}の手描きの線', filesH:'## ユーザーが置いたファイルと画像', fileLine:'- {0}：{1}{2}', fileAt:'`{0}`（{1}）', fileCopy:'`{0}`（{1}、ボードが保存したコピー）', dirAt:'`{0}`', fileNoPath:'名前だけで、このパソコン上の場所は不明。必要ならユーザーに場所を聞いてください', imgOrig:'元の画像 `{0}`', imgSee:'{0}にあります（画像を見てください）', attached:'、{0} に添付', cAttach:'- {0} を {1} に添付', cDetach:'- {0} を {1} から取り外し', mapLine:'マップ：{0}', mapHome:'ホーム（プロジェクトマップ）', subOf:'（詳細マップ「{0}」あり）', liveNotes:'- メモ欄の現在の内容：{0}', chgAgent:'## ユーザーが変えたこと（Agent が描いた版との比較）', chgSent:'## ユーザーが変えたこと（前回渡した版との比較）', chgNone:'変更なし：ユーザーはこの絵をそのまま承認しました。', chgTip:'これらの変更がユーザーの言いたいことです。最初に読んでください。',
+  md:{ layOf:'（{0}）', layDown:'ツリー、下へ展開', layRight:'マインドマップ、右へ展開', fileQ:'ファイル「{0}」', dirQ:'フォルダ「{0}」', imgQ:'画像「{0}」', imgAt:'{0}の画像', strokeAt:'{0}の手描きの線', filesH:'## ユーザーが置いたファイルと画像', fileLine:'- {0}：{1}{2}', fileAt:'`{0}`（{1}）', fileCopy:'`{0}`（{1}、ボードが保存したコピー）', dirAt:'`{0}`', fileNoPath:'名前だけで、このパソコン上の場所は不明。必要ならユーザーに場所を聞いてください', imgOrig:'元の画像 `{0}`', imgSee:'{0}にあります（画像を見てください）', attached:'、{0} に添付', cAttach:'- {0} を {1} に添付', cDetach:'- {0} を {1} から取り外し', mapLine:'マップ：{0}', mapHome:'ホーム（プロジェクトマップ）', subOf:'（詳細マップ「{0}」あり）', liveNotes:'- メモ欄の現在の内容：{0}', chgAgent:'## ユーザーが変えたこと（Agent が描いた版との比較）', chgSent:'## ユーザーが変えたこと（前回渡した版との比較）', chgNone:'変更なし：ユーザーはこの絵をそのまま承認しました。', chgTip:'これらの変更がユーザーの言いたいことです。最初に読んでください。',
     marksH:'## ユーザーのスタンプとメモ', markLine:'- {0}：{1}', cmLine:'- {0} へのメモ：{1}', stName:{ ok:'問題なし / 同意', no:'いらない / 却下', q:'質問あり', bang:'重要 / 先にやる', stop:'まだ触らないで' }, agName:{ done:'完了', doing:'作業中', todo:'未着手', new:'新規', changed:'変更' }, agOf:'[{0}]', refOf:'（ファイル {0}）', stOf:'【ユーザー：{0}】',
     cStamp:'- {0} に「{1}」のスタンプ', cUnstamp:'- {0} の「{1}」を取り消し', cCm:'- {0} にメモ：{1}', cCmDel:'- {0} のメモを削除', cOrder:'- {0} の下の順番を変更：{1}', sep:'、',
     cAdd:'- {0} を追加{1}', cUnder:'（{0} の下）', cDel:'- {0} を削除', cRen:'- {0} の名前を {1} に変更', cMove:'- {0} を {1} の下から {2} の下へ移動', cTop:'最上位', cLinkAdd:'- 新しい線：{0} → {1}{2}', cLinkDel:'- 線を削除：{0} → {1}{2}', cLinkChg:'- 線 {0} → {1} を {2} → {3}{4} に変更',
@@ -588,7 +588,7 @@ ko: {
   tips:{ undo:'실행 취소 Ctrl+Z', redo:'다시 실행 Ctrl+Shift+Z', zoomOut:'축소', zoomIn:'확대', fit:'전체 보기', clear:'캔버스 비우기 (실행 취소 가능)', help:'단축키', lang:'언어 / Language', fingerDraw:'손가락: 그리기 (눌러서 화면 이동으로)', fingerPan:'손가락: 화면 이동 (눌러서 그리기로)', hidePanel:'이 패널 접기', board:'스케치 보드', editText:'텍스트', themeAuto:'색상은 시스템을 따름 (클릭: 다크)', themeDark:'다크 (클릭: 라이트)', themeLight:'라이트 (클릭: 시스템 따름)' },
   colors:['먹', '주홍', '쪽빛', '솔잎', '황토', '자주'], sizes:['가늘게', '보통', '굵게'],
   rels:['의존', '호출', '데이터 흐름', '포함', '다음', '유발'], relLab:'관계', relNone:'없음',
-  fab:{ path:'위치', enter:'지도 열기', sub:'세부 지도', edit:'수정', child:'하위', sibling:'같은 단계', del:'삭제', tidy:'정리' },
+  fab:{ path:'위치', enter:'지도 열기', sub:'세부 지도', edit:'수정', child:'하위', sibling:'같은 단계', del:'삭제', tidy:'정리', layDown:'트리로', layRight:'마인드맵으로', layTip:'이 노드 아래 가지만 바꿉니다: 트리는 아래로, 마인드맵은 오른쪽으로 펼쳐집니다' }, layTag:{ down:'트리', right:'마인드맵' },
   chips:['원하는 것: ', '가장 중요한 것: ', '하지 말 것: ', '참고: ', '빨간색의 뜻: '],
   tplG1:'한 번에 Agent에게 전하기 · 빈칸만 채우세요', tplG2:'구조 그리기 · 더블클릭으로 수정', tplG3:'코드 외 활용', rec:'추천',
   empty:'캔버스가 비어 있습니다. 먼저 그리거나 몇 줄 적어 주세요', emptyCanvas:'캔버스가 비어 있습니다', cleared:'비웠습니다', undoBtn:'실행 취소',
@@ -605,7 +605,7 @@ ko: {
   draftsTip:'초안은 이 컴퓨터의 ~/.drawprompt/drafts에 있습니다. 삭제하면 먼저 .trash 폴더로 옮겨집니다.', draftsTipLocal:'초안은 이 브라우저에 있습니다. Agent가 열면 디스크에도 저장됩니다.',
   help:[['Ctrl+Z Ctrl+Shift+Z', '실행 취소 / 다시 실행'], ['Alt+↑ Alt+↓', '위 단계 지도로 / 선택한 노드의 지도 열기'], ['V', '선택 / 이동 (빈 곳 드래그로 범위 선택)'], ['P H', '펜 / 형광펜'], ['R O A', '상자 / 원 / 화살표 (도형에서 도형으로 끌면 연결)'], ['T M', '텍스트 / 마인드맵 노드'], ['E I', '지우개 / 이미지 넣기'], ['Tab Enter', '노드 선택 중: 하위 / 같은 단계 추가'], ['←↑↓→', '노드 사이 이동'], ['더블클릭 F2', '글자 수정 (상자, 원, 화살표에도 쓸 수 있음)'], ['1–6', '색 (선택한 것의 색도 바뀜)'], ['Space+드래그', '화면 이동. Ctrl+휠 확대/축소, 두 손가락 핀치'], ['스타일러스', '필압, 펜 뒤쪽 지우개, 손바닥 오입력 방지'], ['Ctrl ↵', 'Agent에게 넘기기']], helpTitle:'단축키와 제스처',
   mapsDrafts:'지도 · 초안', pageChanged:'Agent가 다른 페이지를 업데이트했습니다', addedOff:'Agent가 화면 밖에 {0}개를 추가했습니다', replyPh:'Agent에게 한마디', stopBtn:'⏸ 잠깐', stopTip:'Agent에게 멈추고 먼저 물어보라고 하기', replySent:'보냈습니다. Agent가 다음 단계에서 읽습니다', stopSent:'Agent에게 잠시 멈추라고 했습니다. 다음 단계 전에 읽습니다', tipLive:'이 보드는 계속 열려 있습니다. Agent가 작업하면서 지도를 갱신합니다. 언제든 추가하거나 위쪽 칸에서 한마디 답할 수 있습니다. 실시간 지도는 "지도 · 초안"에서 끌 수 있습니다', mapsHead:'프로젝트 지도', vizOn:'실시간 지도 켜짐: Agent가 작업하면서 이 지도들을 계속 갱신합니다', vizOff:'실시간 지도 꺼짐: Agent는 질문이 있을 때만 보드를 엽니다', mapHome:'프로젝트 지도', tipUpKey:'위 단계 지도로 돌아가기 (Alt+↑)', mapNew:'업데이트됨', mapsFresh:'Agent가 다른 지도를 바꿨습니다', mapChanged:'Agent가 지도 "{0}"을(를) 업데이트했습니다', mapOpen:'열기', subAdded:'Agent가 세부 지도를 추가했습니다: {0}. 그 노드의 파란 ↳ 표시를 클릭하세요', tipSub:'노드의 파란 ↳ 표시는 안에 더 자세한 지도가 있다는 뜻입니다. 클릭하면 들어갑니다', tipUp:'세부 지도 안에 있습니다. 왼쪽 위의 진한 버튼으로 위 단계로 돌아갑니다 (Alt+↑)', subWanted:'아직 그려진 것이 없습니다. 이 부분을 보고 싶다고 Agent에게 알렸습니다. 직접 시작해도 됩니다', subMade:'새 세부 지도입니다. 위 지도의 그 노드에서 열 수 있습니다', subName:'먼저 노드에 이름을 붙이세요', subOffline:'세부 지도는 Agent가 보드를 열었을 때 사용할 수 있습니다', mapRemoved:'지도 목록에서 뺐습니다 (그림은 초안에 남아 있습니다)', askOpened:'Agent가 이 페이지를 열었습니다. 왼쪽 위에서 원래 지도로 돌아갈 수 있습니다', liveShared:'Agent가 볼 수 있음 · {0}',
-  md:{ fileQ:'파일 "{0}"', dirQ:'폴더 "{0}"', imgQ:'이미지 "{0}"', imgAt:'{0}의 이미지', strokeAt:'{0}의 손그림', filesH:'## 사용자가 올린 파일과 이미지', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, 보드가 저장한 사본)', dirAt:'`{0}`', fileNoPath:'이름만 있고 이 컴퓨터에서의 위치는 모름. 필요하면 사용자에게 위치를 물어보세요', imgOrig:'원본 `{0}`', imgSee:'{0}에 있음(이미지를 보세요)', attached:', {0}에 첨부', cAttach:'- {0}을(를) {1}에 첨부', cDetach:'- {0}을(를) {1}에서 뗌', mapLine:'지도: {0}', mapHome:'홈 (프로젝트 지도)', subOf:'(세부 지도 "{0}" 있음)', liveNotes:'- 메모란의 현재 내용: {0}', chgAgent:'## 사용자가 바꾼 것 (Agent가 그린 버전 대비)', chgSent:'## 사용자가 바꾼 것 (지난번 넘긴 버전 대비)', chgNone:'변경 없음: 사용자가 이 그림을 그대로 확인했습니다.', chgTip:'이 변경이 사용자가 하려는 말입니다. 먼저 읽으세요.',
+  md:{ layOf:'({0})', layDown:'트리, 아래로 펼침', layRight:'마인드맵, 오른쪽으로 펼침', fileQ:'파일 "{0}"', dirQ:'폴더 "{0}"', imgQ:'이미지 "{0}"', imgAt:'{0}의 이미지', strokeAt:'{0}의 손그림', filesH:'## 사용자가 올린 파일과 이미지', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, 보드가 저장한 사본)', dirAt:'`{0}`', fileNoPath:'이름만 있고 이 컴퓨터에서의 위치는 모름. 필요하면 사용자에게 위치를 물어보세요', imgOrig:'원본 `{0}`', imgSee:'{0}에 있음(이미지를 보세요)', attached:', {0}에 첨부', cAttach:'- {0}을(를) {1}에 첨부', cDetach:'- {0}을(를) {1}에서 뗌', mapLine:'지도: {0}', mapHome:'홈 (프로젝트 지도)', subOf:'(세부 지도 "{0}" 있음)', liveNotes:'- 메모란의 현재 내용: {0}', chgAgent:'## 사용자가 바꾼 것 (Agent가 그린 버전 대비)', chgSent:'## 사용자가 바꾼 것 (지난번 넘긴 버전 대비)', chgNone:'변경 없음: 사용자가 이 그림을 그대로 확인했습니다.', chgTip:'이 변경이 사용자가 하려는 말입니다. 먼저 읽으세요.',
     marksH:'## 사용자의 도장과 메모', markLine:'- {0}: {1}', cmLine:'- {0}에 남긴 메모: {1}', stName:{ ok:'괜찮음 / 동의', no:'안 됨 / 거부', q:'질문 있음', bang:'중요 / 먼저 할 것', stop:'아직 건드리지 말 것' }, agName:{ done:'완료', doing:'진행 중', todo:'시작 전', new:'새로 추가', changed:'변경' }, agOf:'[{0}]', refOf:'(파일 {0})', stOf:'[사용자: {0}]',
     cStamp:'- {0}에 "{1}" 도장', cUnstamp:'- {0}의 "{1}" 도장 취소', cCm:'- {0}에 메모: {1}', cCmDel:'- {0}의 메모 삭제', cOrder:'- {0} 아래 순서 변경: {1}', sep:', ',
     cAdd:'- {0} 추가{1}', cUnder:' ({0} 아래)', cDel:'- {0} 삭제', cRen:'- {0} → {1}(으)로 이름 변경', cMove:'- {0}: {1} 아래에서 {2} 아래로 이동', cTop:'최상위', cLinkAdd:'- 새 연결선: {0} → {1}{2}', cLinkDel:'- 연결선 삭제: {0} → {1}{2}', cLinkChg:'- 연결선 {0} → {1} 변경: {2} → {3}{4}',
@@ -651,7 +651,7 @@ es: {
   tips:{ undo:'Deshacer Ctrl+Z', redo:'Rehacer Ctrl+Shift+Z', zoomOut:'Alejar', zoomIn:'Acercar', fit:'Ver todo', clear:'Vaciar lienzo (se puede deshacer)', help:'Atajos', lang:'Idioma / Language', fingerDraw:'El dedo dibuja (pulsa para desplazar)', fingerPan:'El dedo desplaza el lienzo (pulsa para dibujar)', hidePanel:'Ocultar este panel', board:'Pizarra de bocetos', editText:'Texto', themeAuto:'Colores según el sistema (clic: oscuro)', themeDark:'Oscuro (clic: claro)', themeLight:'Claro (clic: según el sistema)' },
   colors:['Tinta', 'Bermellón', 'Índigo', 'Pino', 'Ocre', 'Ciruela'], sizes:['Fino', 'Medio', 'Grueso'],
   rels:['depende de', 'llama a', 'flujo de datos', 'contiene', 'luego', 'causa'], relLab:'Relación', relNone:'ninguna',
-  fab:{ path:'Ruta', enter:'Abrir', sub:'Mapa detallado', edit:'Editar', child:'Hijo', sibling:'Hermano', del:'Eliminar', tidy:'Ordenar' },
+  fab:{ path:'Ruta', enter:'Abrir', sub:'Mapa detallado', edit:'Editar', child:'Hijo', sibling:'Hermano', del:'Eliminar', tidy:'Ordenar', layDown:'Como árbol', layRight:'Como mapa', layTip:'Cambia solo la rama que cuelga de este nodo: un árbol crece hacia abajo, un mapa mental hacia la derecha' }, layTag:{ down:'árbol', right:'mapa' },
   chips:['Lo que quiero: ', 'Lo más importante: ', 'No quiero: ', 'Referencia: ', 'El rojo significa: '],
   tplG1:'Que te entiendan a la primera · rellena los huecos', tplG2:'Estructura · doble clic para editar', tplG3:'Más allá del código', rec:'EMPIEZA AQUÍ',
   empty:'El lienzo está vacío. Dibuja algo o escribe unas palabras', emptyCanvas:'El lienzo está vacío', cleared:'Vaciado', undoBtn:'Deshacer',
@@ -668,7 +668,7 @@ es: {
   draftsTip:'Los borradores están en ~/.drawprompt/drafts de este equipo. Los eliminados van primero a una carpeta .trash.', draftsTipLocal:'Los borradores están en este navegador. Si es un agente quien abre la pizarra, también se guardan en el disco.',
   help:[['Ctrl+Z Ctrl+Shift+Z', 'Deshacer / rehacer'], ['Alt+↑ Alt+↓', 'Volver al mapa superior / abrir el mapa del nodo seleccionado'], ['V', 'Seleccionar / mover (arrastra en una zona vacía para seleccionar varios)'], ['P H', 'Lápiz / resaltador'], ['R O A', 'Rectángulo / círculo / flecha (arrastra de figura a figura para conectar)'], ['T M', 'Texto / nodo de mapa'], ['E I', 'Goma / insertar imagen'], ['Tab Enter', 'Con un nodo seleccionado: añadir hijo / hermano'], ['←↑↓→', 'Moverse entre nodos'], ['Doble-clic F2', 'Editar texto (rectángulos, círculos y flechas también llevan texto)'], ['1–6', 'Color (cambia el de la selección)'], ['Espacio+arrastrar', 'Desplazar el lienzo; Ctrl+rueda para zoom; pellizcar con dos dedos'], ['Stylus', 'Presión, goma trasera, rechazo de la palma'], ['Ctrl ↵', 'Entregar al agente']], helpTitle:'Atajos y gestos',
   mapsDrafts:'Mapas · Borradores', pageChanged:'El agente actualizó otra página', addedOff:'El agente añadió {0} elemento(s) fuera de tu vista', replyPh:'Responde al agente', stopBtn:'⏸ Pausa', stopTip:'Pide al agente que pare y te consulte antes de seguir', replySent:'Enviado. El agente lo verá en su siguiente paso', stopSent:'Se pidió al agente que pause. Lo verá entre dos pasos', tipLive:'Esta pizarra se queda abierta: el agente mantiene el mapa al día mientras trabaja. Añade cosas cuando quieras o responde con una línea arriba. Puedes desactivarlo en Mapas · Borradores', mapsHead:'Mapas del proyecto', vizOn:'Mapa en vivo activado: tu agente mantiene estos mapas al día mientras trabaja', vizOff:'Mapa en vivo desactivado: tu agente solo abre la pizarra cuando te pregunta algo', mapHome:'Mapa del proyecto', tipUpKey:'Volver al mapa superior (Alt+↑)', mapNew:'actualizado', mapsFresh:'Tu agente cambió otro mapa', mapChanged:'El agente actualizó el mapa «{0}»', mapOpen:'Abrir', subAdded:'El agente añadió un mapa más detallado: {0}. Haz clic en la ↳ azul de ese nodo', tipSub:'Una ↳ azul en un nodo significa que dentro hay un mapa más detallado. Haz clic para entrar', tipUp:'Estás dentro de un mapa más detallado. El botón oscuro de arriba a la izquierda vuelve al nivel anterior (Alt+↑)', subWanted:'Aquí aún no hay nada dibujado. Tu agente ya sabe que quieres ver esta parte; también puedes empezarla tú', subMade:'Nuevo mapa detallado. Ahora se abre desde su nodo en el mapa superior', subName:'Ponle primero un nombre al nodo', subOffline:'Los mapas detallados se abren cuando tu agente inicia la pizarra', mapRemoved:'Quitado de la lista de mapas (el dibujo sigue en tus borradores)', askOpened:'Tu agente abrió esta página. Tu mapa está a un clic, arriba a la izquierda', liveShared:'El agente lo ve · {0}',
-  md:{ fileQ:'archivo «{0}»', dirQ:'carpeta «{0}»', imgQ:'imagen «{0}»', imgAt:'la imagen situada {0}', strokeAt:'el dibujo a mano situado {0}', filesH:'## Archivos e imágenes que puso el usuario', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, una copia guardada por la pizarra)', dirAt:'`{0}`', fileNoPath:'solo el nombre; no se sabe dónde está en este equipo. Si lo necesitas, pregunta al usuario', imgOrig:'original en `{0}`', imgSee:'{0}, mira la imagen', attached:', adjunto a {0}', cAttach:'- Adjuntó {0} a {1}', cDetach:'- Quitó {0} de {1}', mapLine:'Mapa: {0}', mapHome:'inicio (el mapa del proyecto)', subOf:'(abre el mapa «{0}»)', liveNotes:'- Las notas ahora dicen: {0}', chgAgent:'## Lo que cambió el usuario (respecto a la versión del agente)', chgSent:'## Lo que cambió el usuario (desde la última entrega)', chgNone:'Sin cambios: el usuario confirmó el dibujo tal cual.', chgTip:'Estos cambios son lo que el usuario te está diciendo. Léelos primero.',
+  md:{ layOf:'({0})', layDown:'árbol, hacia abajo', layRight:'mapa mental, hacia la derecha', fileQ:'archivo «{0}»', dirQ:'carpeta «{0}»', imgQ:'imagen «{0}»', imgAt:'la imagen situada {0}', strokeAt:'el dibujo a mano situado {0}', filesH:'## Archivos e imágenes que puso el usuario', fileLine:'- {0}: {1}{2}', fileAt:'`{0}` ({1})', fileCopy:'`{0}` ({1}, una copia guardada por la pizarra)', dirAt:'`{0}`', fileNoPath:'solo el nombre; no se sabe dónde está en este equipo. Si lo necesitas, pregunta al usuario', imgOrig:'original en `{0}`', imgSee:'{0}, mira la imagen', attached:', adjunto a {0}', cAttach:'- Adjuntó {0} a {1}', cDetach:'- Quitó {0} de {1}', mapLine:'Mapa: {0}', mapHome:'inicio (el mapa del proyecto)', subOf:'(abre el mapa «{0}»)', liveNotes:'- Las notas ahora dicen: {0}', chgAgent:'## Lo que cambió el usuario (respecto a la versión del agente)', chgSent:'## Lo que cambió el usuario (desde la última entrega)', chgNone:'Sin cambios: el usuario confirmó el dibujo tal cual.', chgTip:'Estos cambios son lo que el usuario te está diciendo. Léelos primero.',
     marksH:'## Sellos y notas del usuario', markLine:'- {0}: {1}', cmLine:'- Nota en {0}: {1}', stName:{ ok:'bien / de acuerdo', no:'no / rechazado', q:'tiene una duda', bang:'importante / hacer primero', stop:'no tocar esto todavía' }, agName:{ done:'hecho', doing:'en curso', todo:'sin empezar', new:'nuevo', changed:'cambiado' }, agOf:'[{0}]', refOf:'(archivo {0})', stOf:'[usuario: {0}]',
     cStamp:'- Selló {0} como «{1}»', cUnstamp:'- Quitó «{1}» de {0}', cCm:'- Nota en {0}: {1}', cCmDel:'- Quitó la nota de {0}', cOrder:'- El orden bajo {0} ahora es: {1}', sep:', ',
     cAdd:'- Añadió {0}{1}', cUnder:', bajo {0}', cDel:'- Eliminó {0}', cRen:'- {0} ahora se llama {1}', cMove:'- {0} pasó de estar bajo {1} a estar bajo {2}', cTop:'el nivel superior', cLinkAdd:'- Conector nuevo: {0} → {1}{2}', cLinkDel:'- Conector eliminado: {0} → {1}{2}', cLinkChg:'- El conector {0} → {1} ahora es {2} → {3}{4}',
@@ -714,6 +714,8 @@ const ICON = {
   image:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
   tpl:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/>',
   tidy:'<path d="M4 6h5M4 12h9M4 18h6"/><path d="M16 8l4 4-4 4"/>',
+  layD:'<rect x="8.5" y="3" width="7" height="5" rx="1.5"/><path d="M12 8v3M6 15v-2.5h12V15"/><rect x="3" y="15" width="6" height="5" rx="1.5"/><rect x="15" y="15" width="6" height="5" rx="1.5"/>',
+  layR:'<rect x="3" y="9.5" width="6" height="5" rx="1.5"/><path d="M9 12c4 0 3-6 7-6h4M9 12h11M9 12c4 0 3 6 7 6h4"/>',
   enter:'<path d="M6 5v8h11"/><path d="M13.5 9.5L17 13l-3.5 3.5"/>',
   edit:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>', child:'<path d="M5 12h8M13 12c3 0 3-5 6-5M13 12c3 0 3 5 6 5"/>', sib:'<path d="M5 8h14M5 16h14"/><path d="M12 12.5v7M8.5 16h7" />', del:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'
 };
@@ -906,7 +908,14 @@ function measure(text, fs) {
 const kids = id => { ix(); return ixKids.get(id) || NONE; };
 function rootOf(n) { let g = 0; while (n.parent && g++ < 99) { const p = byId(n.parent); if (!p) break; n = p; } return n; }
 function depth(n) { let d = 0; while (n.parent && d < 99) { const p = byId(n.parent); if (!p) break; n = p; d++; } return d; }
-const isDown = n => rootOf(n).layout === 'down';
+// Which way a node's children grow: its own setting, else the nearest node above it that has one; a mind map (right) by default.
+// So a tree can carry a mind-map branch and a mind map a tree branch, at any depth.
+const LAYS = new Set(['down', 'right']);
+function lay(n) { for (let g = 0; n && g < 99; g++) { if (LAYS.has(n.layout)) return n.layout; if (!n.parent) break; n = byId(n.parent); } return 'right'; }
+const isDown = n => lay(n) === 'down';
+const placedDown = n => { const p = n.parent && byId(n.parent); return p ? isDown(p) : isDown(n); };   // the node sits in a tree: its parent's children grow down
+const underlined = n => depth(n) >= 2 && !isDown(n) && !placedDown(n);   // deeper nodes of a mind map are words on a line; a node in a tree, or heading one, is a box
+const laySwitch = n => { const p = n.parent && byId(n.parent); return !!p && LAYS.has(n.layout) && n.layout !== lay(p); };   // a branch that grows another way than the part it hangs on
 function nodeBox(n) { const m = measure(n.text || ' ', n.fs), w = Math.max(m.w + 30, 64), h = m.h + 18; return { x:n.x, y:n.y - h / 2, w, h }; }
 // ---------- files and pictures as things on the board ----------
 // A file card stands for a file on this computer. The agent gets its address, so a big file costs nothing.
@@ -974,28 +983,43 @@ function drawTethers(c) {
   }
 }
 function subtree(n, out = []) { out.push(n); for (const k of kids(n.id)) subtree(k, out); return out; }
-function tidy(root) {
-  const down = root.layout === 'down', GX = down ? 22 : 60, GY = down ? 60 : 14, ext = new Map();
+function tidy(root) {   // lays out a whole tree; each node's children grow the way lay() says, so one tree can mix both directions
   const docks = new Map(); for (const e of S.els) if (e.host) { const q = bounds(e), d = docks.get(e.host) || { h:8, w:0 }; d.h += q.h + 8; d.w = Math.max(d.w, q.w + 14); docks.set(e.host, d); }   // room for what hangs under a node
   const dk = n => docks.get(n.id) || { h:0, w:0 };
-  const size = n => {
-    const ks = kids(n.id), b = nodeBox(n), own = down ? Math.max(b.w, dk(n).w) : b.h + dk(n).h;
-    if (!ks.length) { ext.set(n.id, own); return own; }
-    const v = Math.max(own, ks.reduce((a, k) => a + size(k), 0) + (down ? GX : GY) * (ks.length - 1)); ext.set(n.id, v); return v;
+  // size(): the box a node's whole branch takes, and where the node's own box sits in it (ax, ay); positions are relative to the node's box
+  // A branch that grows another way than the part it hangs on keeps to one side of its node, so it never reaches back into the lines of the part above:
+  // a mind-map branch in a tree fans out downwards from its node's top, a tree branch in a mind map starts its row at its node's left edge.
+  const size = (n, inherit, seen, top0) => {
+    const d = LAYS.has(n.layout) ? n.layout : inherit, sw = !top0 && d !== inherit, b = nodeBox(n), k = dk(n), ow = Math.max(b.w, k.w), oh = b.h + k.h;
+    let x0 = d === 'down' ? b.w / 2 - ow / 2 : 0, x1 = x0 + ow, y0 = 0, y1 = oh;   // the node and what hangs under it (centred in a tree, left-aligned in a mind map, as hang() puts it)
+    const parts = []; for (const c of kids(n.id)) if (!seen.has(c.id)) { seen.add(c.id); parts.push(size(c, d, seen, false)); }
+    if (parts.length && d === 'down') {   // children side by side underneath; their own boxes on one row
+      const T = parts.reduce((a, p) => a + p.w, 0) + 22 * (parts.length - 1), A = Math.max(...parts.map(p => p.ay)), top = oh + 60, c0 = sw ? 0 : b.w / 2 - T / 2; let cx = c0;
+      for (const p of parts) { p.ox = cx; p.oy = top + A - p.ay; cx += p.w + 22; }
+      x0 = Math.min(x0, c0); x1 = Math.max(x1, c0 + T); y1 = Math.max(y1, ...parts.map(p => p.oy + p.h));
+    } else if (parts.length) {   // children stacked on the right; their own boxes in one column
+      const T = parts.reduce((a, p) => a + p.h, 0) + 14 * (parts.length - 1), A = Math.max(...parts.map(p => p.ax)), left = ow + 60, c0 = sw ? 0 : oh / 2 - T / 2; let cy = c0;
+      for (const p of parts) { p.ox = left + A - p.ax; p.oy = cy; cy += p.h + 14; }
+      y0 = Math.min(y0, c0); y1 = Math.max(y1, c0 + T); x1 = Math.max(x1, ...parts.map(p => p.ox + p.w));
+    }
+    for (const p of parts) { p.ox -= x0; p.oy -= y0; }   // from here on relative to this branch's box
+    return { n, w:x1 - x0, h:y1 - y0, ax:-x0, ay:-y0, parts };
   };
-  const place = n => {
-    const ks = kids(n.id); if (!ks.length) return;
-    const b = nodeBox(n), total = ks.reduce((a, k) => a + ext.get(k.id), 0) + (down ? GX : GY) * (ks.length - 1);
-    if (down) { let cx = b.x + b.w / 2 - total / 2; for (const k of ks) { const kb = nodeBox(k), e = ext.get(k.id); k.x = cx + e / 2 - kb.w / 2; k.y = b.y + b.h + dk(n).h + GY + kb.h / 2; cx += e + GX; place(k); } }
-    else { let y = n.y + dk(n).h / 2 - total / 2; for (const k of ks) { const e = ext.get(k.id); k.x = b.x + Math.max(b.w, dk(n).w) + GX; k.y = y + e / 2 - dk(k).h / 2; y += e + GY; place(k); } }
+  const place = (r, bx, by) => {   // bx, by: where the node's own box goes
+    r.n.x = bx; r.n.y = by + nodeBox(r.n).h / 2;
+    for (const p of r.parts) place(p, bx - r.ax + p.ox + p.ax, by - r.ay + p.oy + p.ay);
   };
-  size(root); place(root);
+  const b0 = nodeBox(root); place(size(root, lay(root), new Set([root.id]), true), b0.x, b0.y);   // the root stays where it is
 }
 const fsFor = d => d === 0 ? 22 : d === 1 ? 19 : 17;
 function newNode(parent, extra = {}) {
   const d = parent ? depth(parent) + 1 : 0;
   const color = !parent ? COLORS[colorI] : d === 1 ? BRANCH[kids(parent.id).length % BRANCH.length] : parent.color;
   return Object.assign({ id:uid(), type:'node', x:0, y:parent ? parent.y : 0, text:'', fs:fsFor(d), color, parent:parent ? parent.id : null }, extra);
+}
+function setLay(n, want) {   // this node's branch grows the other way; a setting that only repeats what it inherits is dropped
+  const p = n.parent && byId(n.parent); if (p && lay(p) === want) delete n.layout; else n.layout = want;
+  tidy(rootOf(n)); fabSig = '';
 }
 function addChild(p) { if (!p || !byId(p.id)) return; const n = newNode(p); S.els.push(n); tidy(rootOf(p)); startEdit(n, true); reveal(n); }
 function addSibling(n) {
@@ -1178,12 +1202,12 @@ function drawEl(c, e, live) {
       break;
     }
     case 'node': {
-      const b = nodeBox(e), d = depth(e), down = isDown(e);
+      const b = nodeBox(e), d = depth(e), u = underlined(e);
       c.lineWidth = 1.6;
       if (d === 0) { c.beginPath(); roundRect(c, b.x, b.y, b.w, b.h, 12); c.fillStyle = e.color; c.fill(); }
-      else if (d === 1 || down) { c.beginPath(); roundRect(c, b.x, b.y, b.w, b.h, b.h / 2); c.fillStyle = hexA(e.color, .12); c.fill(); c.strokeStyle = hexA(e.color, .85); c.stroke(); }
+      else if (!u) { c.beginPath(); roundRect(c, b.x, b.y, b.w, b.h, b.h / 2); c.fillStyle = hexA(e.color, .12); c.fill(); c.strokeStyle = hexA(e.color, .85); c.stroke(); }
       else { c.beginPath(); c.moveTo(b.x, b.y + b.h - 2); c.lineTo(b.x + b.w, b.y + b.h - 2); c.strokeStyle = e.color; c.lineWidth = 1.8; c.lineCap = 'round'; c.stroke(); }
-      if (!hideText) { const cc = center(b), m = measure(e.text || '', e.fs); if (e.text) drawText(c, e.text, cc.x, cc.y - m.h / 2 - (d >= 2 && !down ? 1 : 0), e.fs, d === 0 ? '#fbf6ec' : '#2b2a28', 'center'); else drawText(c, '…', cc.x, cc.y - e.fs * .65, e.fs, d === 0 ? '#fbf6ec' : '#a59e90', 'center'); }
+      if (!hideText) { const cc = center(b), m = measure(e.text || '', e.fs); if (e.text) drawText(c, e.text, cc.x, cc.y - m.h / 2 - (u ? 1 : 0), e.fs, d === 0 ? '#fbf6ec' : '#2b2a28', 'center'); else drawText(c, '…', cc.x, cc.y - e.fs * .65, e.fs, d === 0 ? '#fbf6ec' : '#a59e90', 'center'); }
       break;
     }
   }
@@ -1195,9 +1219,9 @@ function drawEdges(c, view) {
     const p = byId(n.parent); if (!p) continue;
     const pb = nodeBox(p), nb = nodeBox(n);
     if (view && (Math.max(pb.x + pb.w, nb.x + nb.w) < view.x0 || Math.min(pb.x, nb.x) > view.x1 || Math.max(pb.y + pb.h, nb.y + nb.h) < view.y0 || Math.min(pb.y, nb.y) > view.y1)) continue;
-    const dp = depth(p), down = isDown(n), w1 = Math.max(1.4, 4.2 - dp * 1.1), w2 = Math.max(1, w1 * .55);
+    const dp = depth(p), down = isDown(p), w1 = Math.max(1.4, 4.2 - dp * 1.1), w2 = Math.max(1, w1 * .55);
     if (down) { branchCurve(c, pb.x + pb.w / 2, pb.y + pb.h, nb.x + nb.w / 2, nb.y, w1, w2, hexA(n.color, .8), true); continue; }
-    const left = nb.x + nb.w / 2 < pb.x + pb.w / 2, under = depth(n) >= 2;
+    const left = nb.x + nb.w / 2 < pb.x + pb.w / 2, under = underlined(n);
     branchCurve(c, left ? pb.x : pb.x + pb.w, pb.y + pb.h / 2, left ? nb.x + nb.w : nb.x, under ? nb.y + nb.h - 2 : nb.y + nb.h / 2, w1, w2, hexA(n.color, .85), false);
   }
 }
@@ -1524,11 +1548,10 @@ function deleteSel() {
   removeEls([...sel].map(byId).filter(Boolean)); sel.clear(); if (back && byId(back)) sel.add(back); commit();
 }
 function navNode(n, key) {
-  const down = isDown(n), p = byId(n.parent), sibs = p ? kids(p.id) : [], i = sibs.indexOf(n);
-  if (key === (down ? 'ArrowUp' : 'ArrowLeft')) return p;
-  if (key === (down ? 'ArrowDown' : 'ArrowRight')) return kids(n.id)[0];
-  if (key === (down ? 'ArrowLeft' : 'ArrowUp')) return sibs[i - 1];
-  if (key === (down ? 'ArrowRight' : 'ArrowDown')) return sibs[i + 1];
+  const p = byId(n.parent), sibs = p ? kids(p.id) : [], i = sibs.indexOf(n), pd = placedDown(n);
+  const K = pd ? ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'] : ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'];   // parent, previous, next, children: the way the part it sits in grows
+  if (key === K[0]) return p; if (key === K[1]) return sibs[i - 1]; if (key === K[2]) return sibs[i + 1];
+  if (key === K[3] || key === (isDown(n) ? 'ArrowDown' : 'ArrowRight')) return kids(n.id)[0];   // a branch that grows another way also opens with its own arrow
   return null;
 }
 
@@ -1651,7 +1674,8 @@ function parseOutline(md) {
   return roots;
 }
 function outlineText() {
-  const out = [], walk = (n, d) => { out.push('  '.repeat(d) + (n.text || '').replace(/\n/g, ' ')); kids(n.id).forEach(k => walk(k, d + 1)); };
+  const tag = n => (n.parent && byId(n.parent) ? laySwitch(n) : isDown(n)) ? '[' + L.layTag[lay(n)] + '] ' : '';   // a tree's root, and a branch that grows another way
+  const out = [], walk = (n, d) => { out.push('  '.repeat(d) + tag(n) + (n.text || '').replace(/\n/g, ' ')); kids(n.id).forEach(k => walk(k, d + 1)); };
   S.els.filter(e => e.type === 'node' && (!e.parent || !byId(e.parent))).forEach(r => walk(r, 0));
   return out.join('\n');
 }
@@ -1676,13 +1700,14 @@ function applyOutline(text) {
   const kept = new Set(), c = viewCenter(), roots = []; let ri = 0;
   const take = k => { const a = pool.get(k.trim()); return a && a.length ? a.shift() : null; };
   const walk = (item, parent, d) => {
-    let n = take(item.text);
-    if (n) { n.parent = parent ? parent.id : null; n.text = item.text; n.fs = fsFor(d); S.els.push(n); reindex(); }
+    const it = splitLay(item.text); let n = take(it.text);
+    if (n) { n.parent = parent ? parent.id : null; n.text = it.text; n.fs = fsFor(d); S.els.push(n); reindex(); }
     else {
-      n = newNode(parent, { text:item.text });
+      n = newNode(parent, { text:it.text });
       if (!parent) { const o = oldRoots[ri]; n.color = COLORS[0]; if (o) { n.x = o.x; n.y = o.y; n.layout = o.layout; } else { n.x = c.x - 60; n.y = c.y + ri * 120; } }
       S.els.push(n);
     }
+    if (it.lay) n.layout = it.lay; else if (parent) delete n.layout;   // a root without a tag keeps its direction
     if (!parent) { roots.push(n); ri++; }
     kept.add(n.id); item.kids.forEach(k => walk(k, n, d + 1));
   };
@@ -1760,7 +1785,7 @@ function applySeed(raw, opt = {}) {
     let tr = parseOutline(o.mindmap);
     if (opt.quiet) {   // an update: a line that names a node already on the map grows that node instead of starting a second tree
       const same = (list, k) => list.find(e => e.type === 'node' && (e.text || '').trim().toLowerCase() === k), roots = new Set();
-      const merge = (node, k) => { const p = parseTags(k.text); if (p.ag) node.ag = p.ag; if (p.ref) node.ref = p.ref; if (p.sub) node.sub = p.sub;
+      const merge = (node, k) => { const p = parseTags(k.text); if (p.ag) node.ag = p.ag; if (p.ref) node.ref = p.ref; if (p.sub) node.sub = p.sub; if (p.lay) node.layout = p.lay;
         for (const c2 of k.kids) { const hit = same(kids(node.id), parseTags(c2.text).text.trim().toLowerCase()); if (hit) merge(hit, c2); else { const grow = (parent, q) => { const n = tagged(newNode(parent, { text:q.text }), true); S.els.push(n); reindex(); q.kids.forEach(x => grow(n, x)); }; grow(node, c2); } }
         roots.add(rootOf(node)); any = true; };
       tr = tr.filter(k => { const hit = same(S.els, parseTags(k.text).text.trim().toLowerCase()); if (!hit) return true; merge(hit, k); return false; });
@@ -1905,7 +1930,12 @@ function toMarkdown() {
   const mks = S.els.filter(e => e.st || e.cm); if (mks.length) { out.push(M.marksH, ''); for (const e of mks) { if (e.st && M.stName[e.st]) out.push(fmt(M.markLine, label(e), M.stName[e.st])); if (e.cm) out.push(fmt(M.cmLine, label(e), flat(e.cm))); } out.push(''); }
   out.push(M.notes, '', S.notes.trim() || M.none);
   const roots = S.els.filter(n => n.type === 'node' && (!n.parent || !byId(n.parent)));
-  if (roots.length) { out.push('', M.tree, ''); const walk = (n, d) => { out.push('  '.repeat(d) + '- ' + (flat(n.text) || M.empty) + markSuffix(n)); kids(n.id).forEach(k => walk(k, d + 1)); }; roots.forEach(r => walk(r, 0)); }
+  if (roots.length) {
+    out.push('', M.tree, '');
+    const layNote = n => ' ' + fmt(M.layOf, isDown(n) ? M.layDown : M.layRight);
+    const walk = (n, d, mixed) => { out.push('  '.repeat(d) + '- ' + (flat(n.text) || M.empty) + markSuffix(n) + ((d === 0 ? mixed || isDown(n) : laySwitch(n) && kids(n.id).length) ? layNote(n) : '')); kids(n.id).forEach(k => walk(k, d + 1)); };   // a tree, and any branch that grows another way, says so
+    roots.forEach(r => walk(r, 0, subtree(r).some(laySwitch)));
+  }
   const arrows = S.els.filter(e => e.type === 'arrow');
   if (arrows.length) {
     out.push('', M.rel, '');
@@ -2053,6 +2083,7 @@ function updateFab() {
   if (one && one.type === 'file') items.push(['path', 'edit']);
   else if (one && one.type !== 'stroke' && one.type !== 'image') items.push(['edit', 'edit']);
   if (one && one.type === 'node') items.push(['child', 'child'], ['sibling', 'sib']);
+  if (one && one.type === 'node' && kids(one.id).length) items.push(isDown(one) ? ['layRight', 'layR'] : ['layDown', 'layD']);
   if (one && one.type !== 'arrow' && one.sub) items.unshift(['enter', 'enter']);
   else if (one && one.type === 'node' && canSub()) items.push(['sub', 'enter']);
   if (selHasNode()) items.push(['tidy', 'tidy']);
@@ -2061,7 +2092,7 @@ function updateFab() {
   const sig = items.map(i => i[0]).join() + lang + (markable.length ? '|m' + (one ? (one.st || '') + (one.cm ? 'c' : '') + fileRef(one) + (one.type !== 'arrow' && one.sub || '') : '*') : '');
   if (sig !== fabSig) {
     fabSig = sig;
-    fab.innerHTML = items.map(([k, ic]) => `<button data-a="${k}" class="${k === 'del' ? 'del' : k === 'enter' ? 'go' : ''}"><svg class="i" viewBox="0 0 24 24">${ICON[ic]}</svg>${k === 'del' ? '' : L.fab[k]}</button>`).join('') +
+    fab.innerHTML = items.map(([k, ic]) => `<button data-a="${k}" class="${k === 'del' ? 'del' : k === 'enter' ? 'go' : ''}"${k.startsWith('lay') ? ` title="${esc(L.fab.layTip)}"` : ''}><svg class="i" viewBox="0 0 24 24">${ICON[ic]}</svg>${k === 'del' ? '' : L.fab[k]}</button>`).join('') +
       (markable.length ? '<span class="sepv"></span>' + STAMPS.map(k => `<button class="stp ${one && one.st === k ? 'on' : ''}" data-st="${k}" title="${esc(L.stamps[k][1])}" style="color:${STAMP_COL[k]}">${L.stamps[k][0]}</button>`).join('') + (one ? `<button data-x="cm">${one.cm ? '✎ ' : ''}${L.fabCm}</button>` : '') + (one && fileRef(one) ? `<span class="sepv"></span><span class="ref" title="${esc(fileRef(one))}">${esc(fileRef(one))}</span>${session.cwd || one.path ? `<button data-x="open">${L.openRef}</button>` : ''}` : '') : '');
     fab.classList.add('show');
   }
@@ -2077,6 +2108,7 @@ fab.addEventListener('click', e => {
   switch (b.dataset.a) {
     case 'edit': case 'path': one && startEdit(one); break; case 'child': one && addChild(one); break; case 'sibling': one && addSibling(one); break; case 'del': deleteSel(); break; case 'enter': one && enterSub(one); break; case 'sub': one && makeSub(one); break;
     case 'tidy': new Set([...sel].map(byId).filter(x => x && x.type === 'node').map(rootOf)).forEach(tidy); commit(); toast(t('tidied')); break;
+    case 'layDown': case 'layRight': if (one && one.type === 'node') { setLay(one, b.dataset.a === 'layDown' ? 'down' : 'right'); commit(); } break;
   }
 });
 
@@ -2214,14 +2246,17 @@ const STAMPS = ['ok', 'no', 'q', 'bang', 'stop'];
 const STAMP_COL = { ok:'#3d7a5a', no:'#c8442f', q:'#c98f22', bang:'#c8442f', stop:'#6b4e8c' };
 const AG_COL = { done:'#3d7a5a', doing:'#c98f22', todo:'#a59e90', new:'#3d7a5a', changed:'#2f5d8a' };
 const MARKABLE = new Set(['node', 'rect', 'ellipse', 'text', 'image', 'file']);
-function parseTags(s) {   // "[done] Login page @src/login.tsx >> Auth/Login" -> { text, ag, ref, sub }
-  let text = String(s == null ? '' : s).trim(), ag = '', ref = '', sub = '', m;
-  if ((m = text.match(/^\[(done|doing|todo|new|changed)\]\s*/i))) { ag = m[1].toLowerCase(); text = text.slice(m[0].length); }
+// a branch's direction as a tag: [tree] / [mindmap] (agents), or the word for it in any of the board's languages (the user's outline)
+const LAYW = (() => { const m = { tree:'down', down:'down', mindmap:'right', 'mind map':'right', right:'right' }; for (const k of Object.keys(I18N)) { const g = I18N[k].layTag; if (g) { m[String(g.down).toLowerCase()] = 'down'; m[String(g.right).toLowerCase()] = 'right'; } } return m; })();
+function parseTags(s) {   // "[done] [tree] Login page @src/login.tsx >> Auth/Login" -> { text, ag, ref, sub, lay }
+  let text = String(s == null ? '' : s).trim(), ag = '', ref = '', sub = '', lay = '', m;
+  while ((m = text.match(/^\[([^\[\]\n]{1,24})\]\s*/))) { const w = m[1].trim().toLowerCase(); if (!ag && /^(done|doing|todo|new|changed)$/.test(w)) ag = w; else if (!lay && LAYW[w]) lay = LAYW[w]; else break; text = text.slice(m[0].length); }
   if ((m = text.match(/\s>>\s*(\S.*)$/))) { sub = normPath(m[1]); text = text.slice(0, m.index).trim(); }
   if ((m = text.match(/\s@(\S+)$/))) { ref = m[1]; text = text.slice(0, m.index).trim(); }
-  return { text, ag, ref, sub };
+  return { text, ag, ref, sub, lay };
 }
-function tagged(n, on) { if (!on) return n; const p = parseTags(n.text); n.text = p.text; if (p.ag) n.ag = p.ag; if (p.ref) n.ref = p.ref; if (p.sub) n.sub = p.sub; return n; }
+function tagged(n, on) { if (!on) return n; const p = parseTags(n.text); n.text = p.text; if (p.ag) n.ag = p.ag; if (p.ref) n.ref = p.ref; if (p.sub) n.sub = p.sub; if (p.lay) n.layout = p.lay; return n; }
+function splitLay(s) { const m = String(s || '').match(/^\s*\[([^\[\]\n]{1,24})\]\s*/), w = m && LAYW[m[1].trim().toLowerCase()]; return w ? { text:String(s).slice(m[0].length).trim(), lay:w } : { text:String(s || '').trim(), lay:'' }; }   // only the direction: the user's outline keeps any other [word] as text
 let ucKey = null, ucBase = null, ucSet = new Set();
 function userChanged() {   // ids the user added, renamed or moved since the agent's (or the last handed-over) version
   const B = D.base; if (!B || !B.items) { ucSet.clear(); ucKey = null; return ucSet; }
@@ -2235,7 +2270,7 @@ function drawMarks(c, e, live) {
   const b = bounds(e);
   if (e.sub && e.type !== 'arrow') {   // opens a deeper map: a second sheet peeks out behind it, and a door sits on its bottom-left corner
     const g = linkSpot(e), col = '#2f5d8a'; c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-    if (!(e.type === 'node' && depth(e) >= 2 && !isDown(e))) { c.lineWidth = 1.4; c.strokeStyle = hexA(col, .5); c.beginPath(); c.moveTo(b.x + 16, b.y + b.h + 4.5); c.lineTo(b.x + b.w - 5, b.y + b.h + 4.5); c.quadraticCurveTo(b.x + b.w + 4.5, b.y + b.h + 4.5, b.x + b.w + 4.5, b.y + b.h - 5); c.lineTo(b.x + b.w + 4.5, b.y + 9); c.stroke(); }
+    if (!(e.type === 'node' && underlined(e))) { c.lineWidth = 1.4; c.strokeStyle = hexA(col, .5); c.beginPath(); c.moveTo(b.x + 16, b.y + b.h + 4.5); c.lineTo(b.x + b.w - 5, b.y + b.h + 4.5); c.quadraticCurveTo(b.x + b.w + 4.5, b.y + b.h + 4.5, b.x + b.w + 4.5, b.y + b.h - 5); c.lineTo(b.x + b.w + 4.5, b.y + 9); c.stroke(); }
     c.beginPath(); c.arc(g.x, g.y, g.r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.lineWidth = 1.6; c.strokeStyle = PAPER; c.stroke();
     c.strokeStyle = '#fff'; c.lineWidth = 1.7; c.beginPath(); c.moveTo(g.x - 3.6, g.y - 3.4); c.lineTo(g.x - 3.6, g.y + 1); c.lineTo(g.x + 3, g.y + 1); c.moveTo(g.x + .6, g.y - 1.6); c.lineTo(g.x + 3.4, g.y + 1); c.lineTo(g.x + .6, g.y + 3.6); c.stroke();
     c.restore();
@@ -2553,6 +2588,10 @@ function applyPush(o) {
   const named = s => { const k = parseTags(s == null ? '' : s).text; return k ? findByText(k) : null; };
   liveFlush();   // what the user did so far goes out first, so the agent's own change is not reported back to it
   if (o.state && typeof o.state === 'object') for (const [k, v] of Object.entries(o.state)) { const e = named(k); if (!e) continue; if (AG_COL[v]) e.ag = v; else delete e.ag; touched = true; }
+  if (o.layout && typeof o.layout === 'object') for (const [k, v] of Object.entries(o.layout)) {   // {"Backend": "tree"}: that branch grows down ("mindmap": right, "none": as the part above it)
+    const e = named(k); if (!e || e.type !== 'node') continue; const w = LAYW[String(v).trim().toLowerCase()];
+    if (w) setLay(e, w); else { delete e.layout; tidy(rootOf(e)); } touched = true;
+  }
   if (o.add && applySeed(o.add, { quiet:true })) touched = true;
   const links = []; if (o.link && typeof o.link === 'object') for (const [k, v] of Object.entries(o.link)) links.push({ node:k, to:v }); if (o._link && typeof o._link === 'object') links.push(o._link);
   for (const lk of links) {
@@ -2657,7 +2696,7 @@ async function boot() {
   }
 }
 addEventListener('resize', resize);
-window.drawprompt = { get state() { return S; }, get draft() { return D; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase, applyPush, setStamp, tourShow, openCanvas, enterSub, goUp, get maps() { return MAPS; } };
+window.drawprompt = { get state() { return S; }, get draft() { return D; }, get cam() { return { ...cam }; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase, applyPush, setStamp, tourShow, openCanvas, enterSub, goUp, get maps() { return MAPS; } };
 boot();
 })();
 </script>

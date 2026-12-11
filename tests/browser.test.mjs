@@ -230,3 +230,42 @@ test('shared board: the agent updates a map the user is not looking at; it lands
     assert.deepEqual(errors, []);
   } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
 });
+
+test('structures mix: a tree carries a mind-map branch and the other way round; the user flips a branch; the text says where', { skip }, async () => {
+  const sb0 = sandbox('mixseed'), seed = path.join(sb0.root, 'seed.json');
+  fs.writeFileSync(seed, JSON.stringify({ mindmap: '[tree] Product\n  Web\n    Login\n  [mindmap] API\n    Users\n    Orders\n  Ops\nPlan\n  Research\n  [tree] Build\n    Front\n    Back\n  Ship' }));
+  const b = await board('mixed', { args: ['--seed', seed, '--ask', 'Mixed'] });
+  try {
+    for (let i = 0; i < 60 && !(await b.page.eval('window.drawprompt.state.els.some(e => e.text === "Ship")')); i++) await sleep(100);
+    const pos = () => b.page.eval(`Object.fromEntries(window.drawprompt.state.els.filter(e => e.type === 'node').map(e => [e.parent ? (window.drawprompt.state.els.find(p => p.id === e.parent).text + '/' + e.text) : e.text, [e.x, e.y]]))`);
+    let p = await pos();
+    assert.ok(p['Product/Web'][1] > p.Product[1] + 30 && p['Web/Login'][1] > p['Product/Web'][1] + 30, 'the tree grows down');
+    assert.ok(p['API/Users'][0] > p['Product/API'][0] + 40 && p['API/Orders'][1] > p['API/Users'][1], 'its API branch grows right, as a mind map');
+    assert.ok(p['API/Users'][1] >= p['Product/API'][1] - 5, 'a mind-map branch in a tree fans out downwards, not back up into the tree');
+    assert.ok(p['Build/Front'][1] > p['Plan/Build'][1] + 30 && p['Build/Back'][0] > p['Build/Front'][0], 'the mind map\'s Build branch is a tree');
+    assert.ok(p['Build/Front'][0] >= p['Plan/Build'][0] - 1, 'a tree branch in a mind map starts at its node, not back towards the root');
+    const md = await b.page.eval('window.drawprompt.toMarkdown()');
+    assert.match(md, /^- Product \(tree, branching down\)$/m); assert.match(md, /^ {2}- API \(mind map, branching right\)$/m);
+    assert.match(md, /^- Plan \(mind map, branching right\)$/m); assert.match(md, /^ {2}- Build \(tree, branching down\)$/m);
+    assert.match(md, /^ {2}- Web$/m, 'a branch that grows like the rest says nothing');
+    // the user selects API and turns its branch into a tree with the button on the floating bar
+    const cam = await b.page.eval('window.drawprompt.cam'), [ax, ay] = p['Product/API'];
+    await b.page.click((ax + 14) * cam.z + cam.x, ay * cam.z + cam.y);
+    for (let i = 0; i < 30 && !(await b.page.rect('#fab [data-a="layDown"]')); i++) await sleep(100);
+    assert.match(await b.page.eval('document.querySelector(\'#fab [data-a="layDown"]\').title'), /branch under this node/);
+    await b.page.click('#fab [data-a="layDown"]');
+    p = await pos();
+    assert.ok(p['API/Users'][1] > p['Product/API'][1] + 30, 'after the click, API\'s branch grows down');
+    assert.equal(await b.page.eval('window.drawprompt.state.els.find(e => e.text === "API").layout || ""'), '', 'a branch that now grows like its tree drops its own setting');
+    // the agent turns Build back into a mind-map branch, and the outline the user types in keeps every direction
+    await b.page.eval(`window.drawprompt.applyPush({ layout: { Build: 'mindmap' } })`);
+    p = await pos(); assert.ok(p['Build/Front'][0] > p['Plan/Build'][0] + 40, 'the agent\'s update switched the branch');
+    await b.page.eval(`window.drawprompt.applyPush({ layout: { Build: 'tree' } })`);
+    const outline = await b.page.eval(`(() => { document.querySelector('[data-tab="outline"]').click(); return document.querySelector('#outline').value; })()`);
+    assert.match(outline, /^\[tree\] Product$/m); assert.match(outline, /^ {2}\[tree\] Build$/m);
+    const dirs = () => b.page.eval('JSON.stringify(window.drawprompt.state.els.filter(e => e.type === "node").map(e => [e.text, e.layout || ""]))');
+    const before = await dirs(); await b.page.eval(`window.drawprompt.applyOutline(document.querySelector('#outline').value)`);
+    assert.equal(await dirs(), before, 'applying the outline unchanged keeps the directions');
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); rmrf(sb0.root); }
+});

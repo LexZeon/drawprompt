@@ -79,6 +79,7 @@ $DP --update update.json        # or:  $DP --say "<one line for the user>"
  "add": {"under": "Tokens", "mindmap": "[new] Refresh token"},
  "say": "Auth is half done",
  "focus": "Login",
+ "layout": {"Tokens": "tree"},
  "link": {"Tokens": "Backend/Auth/Tokens"},
  "tour": [["Login", "one sentence about it"]]}
 ```
@@ -141,8 +142,9 @@ All are `--seed` fields (JSON; a plain Markdown outline file also works, `--seed
 ```
 
 - `mindmap`: indented outline (2 spaces per level) or a Markdown list. `layout`: `right` (mind map) or `down` (tree).
+- Structures mix: put `[tree]` or `[mindmap]` before a line and the branch under it grows that way, so a tree can hold a mind-map branch and a mind map a tree branch, at any depth (`"[tree] Product\n  Web\n  [mindmap] API\n    Users"`). The brief marks where a branch grows another way. `--update` with `"layout": {"API": "tree"}` switches a branch later (`"none"`: as the part above it).
 - `flow`: `[from, to, label]` triples, laid out automatically. `links`: extra connectors between existing nodes, by exact text.
-- Node text, in this order: `[done|doing|todo|new|changed] Text @path/to/file >> Map/Path`. The state is drawn as a dot, the path ties the node to a file (it comes back in the brief), `>>` makes the node open that map.
+- Node text, in this order: `[done|doing|todo|new|changed] [tree|mindmap] Text @path/to/file >> Map/Path`. The state is drawn as a dot, the path ties the node to a file (it comes back in the brief), `>>` makes the node open that map.
 - A seed with `--ask` opens on its own page, so a plan or a set of options never overwrites the project map. Add `--map` to make it the home map.
 - For a large new project, seed what you know and leave obvious blanks, or ask the user to insert the built-in **Project brief** template.
 
