@@ -1,0 +1,19 @@
+name: An idea
+description: Something DrawPrompt could do, or do better.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: 中文也可以。
+  - type: textarea
+    id: moment
+    attributes:
+      label: The moment
+      description: What were you trying to tell (or get from) your agent when you wished the board could do this?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: A sketch from the board says more than words.

@@ -2,6 +2,7 @@
 
 <h1 align="center">DrawPrompt</h1>
 <p align="center"><strong>有些意思画出来比说出来快。你画，你的 coding agent 来读。</strong></p>
+<p align="center"><a href="https://github.com/LexZeon/drawprompt/actions/workflows/test.yml"><img src="https://github.com/LexZeon/drawprompt/actions/workflows/test.yml/badge.svg" alt="在 Windows、macOS、Linux 上的自动测试"></a> <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/LexZeon/drawprompt?label=release" alt="改动记录"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT"></a> <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="零依赖"></p>
 
 DrawPrompt 是一个装进 coding agent 的 skill。它在你的浏览器里打开一块画板，你随手画、拉个思维导图、在截图上圈一圈，或者打字、说话。点一下，Agent 拿到一张图，加一份它能逐行读的文字。反过来也行：Agent 把它理解的项目画给你看，你直接在图上改，就是回答。而且画板会一直开着：Agent 干活的时候，会在上面维护一张你项目的活地图，节点还能点进去看更细的一层。
 
@@ -137,6 +138,8 @@ node drawprompt/install.mjs
 ```
 
 两行都在你的项目文件夹里运行，PowerShell、cmd、bash、zsh 写法一样。装完后 `drawprompt` 这个文件夹可以删掉。
+
+**升级：** 把那句话再发给 Agent 一次，或者把这两行再跑一次。新版本会替换旧的，草稿和地图都保留。每个版本改了什么见 [CHANGELOG.md](CHANGELOG.md)。
 
 一个 skill 就是一个带 `SKILL.md` 的文件夹，所以安装脚本只做一件简单的事：把这个文件夹复制到通用的 skills 文件夹 `~/.agents/skills`（Codex、Antigravity、OpenCode、DeepSeek Harness 等都会读这里），再给只认自己文件夹的 agent 各放一份（Claude Code、Antigravity、Gemini CLI、Cursor、Copilot、Windsurf、Goose、Amp，电脑上有哪个放哪个）。如果是 agent 在沙箱里运行它、主目录写不进去，它会改装到当前项目的 `.agents/skills` 并告诉你。它只会写自己那个 `drawprompt` 文件夹。
 
@@ -278,6 +281,7 @@ Agent ──运行──▶ drawprompt.mjs ──打开──▶ 浏览器里的
 - `--lan` 默认关闭。打开后，别的设备需要链接里的密钥才能进来。
 - 语音输入用的是浏览器自带的语音识别，只在你点话筒时启动。部分浏览器会把音频发到它自己的云端服务。介意的话用系统听写（Windows 按 `Win+H`，Mac 按两下 `Fn`）或直接打字。
 - 草图会进入 Agent 的上下文，和你发给它的任何图片一样。
+- 它在设计上防住了什么、发现安全问题怎么报告，见 [SECURITY.md](SECURITY.md)。
 
 <a id="status"></a>
 ## 🧪 测过什么
@@ -290,7 +294,8 @@ Agent ──运行──▶ drawprompt.mjs ──打开──▶ 浏览器里的
 - **拖入文件、什么都能连线、新的安装脚本（0.3.0）：** 在 Windows 上、Claude 桌面版自带的浏览器面板里，对着命令行启动的画板试过：拖进一个文件、一次拖进好几个；项目里的文件（能找到它的位置）；项目外的文件（复制一份到 `.drawprompt/files`）；超过 20 MB 的文件（不复制，把路径打进卡片）；粘贴一个文件路径、一个文件夹路径；把文件或图片挂到节点、方框、文字上，再拖开、拖到另一个节点；思维导图给挂着的东西让出位置；从文件连线到节点、从一笔手绘连线到文件；擦掉连着线的那一笔；撤销、刷新、交给 Agent、Agent 读画板；1360、620、480 三种宽度都看过。拖放是用脚本模拟的：真正从文件管理器拖进来、拖进一个文件夹，还没试过。安装脚本对着一个临时的"假主目录"跑过：首次安装、更新、主目录写不进去（改装到项目里）、在下载目录里运行、卸载。分别问过 Codex 和 Antigravity（不让它们执行任何命令）看不看得到这个 skill：两家在 `~/.agents/skills` 和项目的 `.agents/skills` 里都找到了。"一句话安装"从头到尾**还没有**在任何一家无人值守地跑通：Antigravity 克隆完仓库，停在需要用户批准的安装命令上；Codex 的 Windows 沙箱要管理员确认才能启动；DeepSeek Harness 的命令行没有 API 密钥。也还没试过：把画板开在 Codex、Antigravity 自带的浏览器面板里。
 - **在各家 Agent 自己的桌面应用里（0.3.0，2026-12-10）：** 把那句安装的话分别打进 Windows 上的 Codex 和 Antigravity 桌面版，各用一个空的测试项目，地址指向本机上的仓库副本而不是 GitHub（新版本当时还没推送）。Codex 约一分半装完，中途没有任何询问：skill 装进了 `~/.agents/skills` 和另外四家 Agent 自己的文件夹；它自带的审查不让删下载下来的文件夹，它如实说了。Antigravity 的沙箱不让写主目录，安装脚本按设计改装进项目的 `.agents/skills`，下载的文件夹也删掉了，约一分钟。之后两家都在自带的浏览器面板里打开了画板；用鼠标在面板里画了草图、点"交给 Agent"，两家都读对了。Antigravity 的浏览器第一次操作画板地址前会问一次。Codex 的面板只有约 320 像素宽：顶部几排按钮叠在一起、"交给 Agent"按钮看不到，这两处已修好，并在那个面板里复查过。DeepSeek Harness 需要用户批准一次：它的沙箱里跑不了 Git，于是请用户同意把下载这一条命令放到沙箱外执行。批准之后它装进了项目（它的沙箱同样不让写主目录），下载的文件夹也删掉了。它没有自带的浏览器面板，画板开在系统浏览器里；草图是在另一个浏览器里打开同一个地址画的。这一步测出一个真问题：主目录只读时画板存不了草稿，"交给 Agent"会悄悄退化成下载图片，而 Agent 还在那边等。两头都修了（草稿改存到项目的 `.drawprompt/home`；存草稿失败不再把交接关掉），并在那个沙箱里复查过：它读对了草图，还在画板上回画了一张地图。新版本推到 GitHub 之后，又用 GitHub 地址把那句话走了一次：在 Antigravity 的命令行里、一个空文件夹中，skill 装进了项目，下载的文件夹删掉了，装好的文件和本仓库一致。Codex 和 DeepSeek Harness 还没有用 GitHub 地址走过。真正从文件管理器拖文件进来仍然没试过。
 - **上面的新手步骤：** 方法一在 Windows 的 Edge 里照着走过一遍，画板是直接从磁盘上的仓库副本打开的。方法二里，安装脚本和画板是用命令行直接运行验证的。没试过：Firefox 和 Safari 直接打开文件、Mac，以及一个全新的 agent 从那句安装的话开始走完全程。
-- **还没试过：** 语音输入、真实的触屏和手写笔、真实平板走 `--lan`、「打开文件」按钮、macOS 和 Linux。
+- **自动测试（每次推送都跑）：** `npm test` 有 20 多项测试，不装任何依赖。覆盖画板程序（页面、接口防护、草稿、交接、共享画板、收件箱、子地图、提问等待、主目录只读）、安装脚本（在假的主目录里装、重装、卸载时保留草稿、只读主目录、拒绝覆盖别人的文件夹），以及在真的无界面 Chrome / Edge 里用鼠标键盘操作：画方框写字交给 Agent、存草稿失败时照样交接、320 像素宽的面板、五种语言、331 个节点的大地图（在作者的电脑上平移时 95% 的帧在 17 毫秒内）。GitHub 在 Windows、macOS、Linux 上，用 Node 18 和 24 各跑一遍。
+- **还没试过：** 语音输入、真实的触屏和手写笔、真实平板走 `--lan`、「打开文件」按钮；macOS 和 Linux 上只有自动测试，还没有人手动用过。
 - **翻译：** 日本語、한국어、Español 是 Claude 翻译的，没有母语者校对过，欢迎纠正。
 
 ## 🌍 加一种语言
@@ -300,5 +305,7 @@ Agent ──运行──▶ drawprompt.mjs ──打开──▶ 浏览器里的
 ## 🙏 致谢
 
 设计上学了 [Excalidraw](https://github.com/excalidraw/excalidraw) 的手绘质感、[tldraw](https://github.com/tldraw/tldraw) 的「画出来再让 AI 做」，以及 [agent-canvas](https://github.com/WHQ25/agent-canvas) 这类让 agent 往画布上画图的 skill。DrawPrompt 主要走反方向：人画给 agent 看，并把图翻译成文字。代码是独立实现，没有第三方依赖。
+
+想帮忙？见 [CONTRIBUTING.md](CONTRIBUTING.md)。翻译纠错、在没试过的系统上试一试，都很欢迎。
 
 [MIT 许可](LICENSE)。

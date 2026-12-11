@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BRIDGE, PNG_1PX, freePort, req, rmrf, run, sandbox, start, stopBoard } from './helpers.mjs';
+import { BRIDGE, PNG_1PX, ROOT, freePort, req, rmrf, run, sandbox, start, stopBoard } from './helpers.mjs';
 
 const boardPort = async p => Number((await p.waitFor(/board: http:\/\/127\.0\.0\.1:(\d+)/))[1]);
 
@@ -12,6 +12,8 @@ test('help, and a wrong option', async () => {
   assert.equal(ok.code, 0); assert.match(ok.stdout, /Usage: node drawprompt\.mjs/);
   const bad = await run([BRIDGE, '--no-such-option']);
   assert.equal(bad.code, 1); assert.match(bad.stderr, /Unknown option/);
+  const v = await run([BRIDGE, '--version']);
+  assert.equal(v.code, 0); assert.match(v.stdout, new RegExp(`^DrawPrompt ${JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version.replace(/\./g, '\\.')} `));
 });
 
 test('one-shot board: serves the page, guards the API, keeps drafts, hands the sketch over', async () => {

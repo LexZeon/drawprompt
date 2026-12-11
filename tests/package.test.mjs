@@ -31,6 +31,13 @@ test('one version everywhere', () => {
   if (fs.existsSync(path.join(ROOT, 'CHANGELOG.md'))) assert.match(read('CHANGELOG.md'), new RegExp(`^## \\[?${v.replace(/\./g, '\\.')}\\]?`, 'm'), 'CHANGELOG.md has a section for this version');
 });
 
+test('release notes come out of CHANGELOG.md for this version', async () => {
+  const v = JSON.parse(read('package.json')).version, r = await run([path.join(ROOT, 'tools', 'release-notes.mjs'), 'v' + v]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /^### /m); assert.doesNotMatch(r.stdout, /^## /m, 'only this version');
+  assert.equal((await run([path.join(ROOT, 'tools', 'release-notes.mjs'), '9.9.9'])).code, 1);
+});
+
 test('SKILL.md front matter follows the Agent Skills format', () => {
   const md = read('skills/drawprompt/SKILL.md'), fm = md.match(/^---\n([\s\S]*?)\n---\n/);
   assert.ok(fm, 'front matter at the top');

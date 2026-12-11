@@ -1,0 +1,45 @@
+name: Something does not work
+description: The board, the installer or an agent did something you did not expect.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A security problem? Please use the Security tab instead (see SECURITY.md).
+        中文也可以。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. A screenshot of the board helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DrawPrompt version
+      description: Ask your agent to run DrawPrompt with `--version`, or look at `version` in its SKILL.md.
+      placeholder: 0.3.0
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options: [Windows, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Agent and where the board was open
+      description: For example "Codex desktop app, its own browser pane" or "Claude Code in a terminal, Chrome".
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: The output of `node --version`.
+  - type: textarea
+    id: output
+    attributes:
+      label: What the command printed (optional)
+      description: The agent's DrawPrompt command and its output, or the installer's output. Remove anything private first.
+      render: text

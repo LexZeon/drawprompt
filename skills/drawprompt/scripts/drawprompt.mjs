@@ -74,6 +74,7 @@ Other
   --serve                Stay open for the user's own use; every save writes a new result
   --latest               Print the most recent result for this project and exit (no board)
   --list                 List saved drafts and exit
+  --version              Print the DrawPrompt version and where this copy is installed
   --out <dir>            Where results go (default: <cwd>/.drawprompt)
   --port <n>             Preferred port (default 4747; next free one is used if busy)
   --timeout <minutes>    Give up waiting (default 30; drafts are still saved). 0 = wait forever
@@ -136,6 +137,7 @@ function parseArgs(argv) {
       case '--lan': o.lan = true; break;
       case '--no-open': o.open = false; break;
       case '-h': case '--help': o.help = true; break;
+      case '-v': case '--version': o.version = true; break;
       default: console.error(`Unknown option: ${a}\n`); o.help = true; o.bad = true;
     }
   }
@@ -400,6 +402,7 @@ async function cmdAsk(o, d, wait) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help) { console.log(HELP); process.exit(o.bad ? 1 : 0); }
+  if (o.version) { const m = /^\s+version:\s*"?([^"\s]+)"?\s*$/m.exec(fs.readFileSync(path.join(HERE, '..', 'SKILL.md'), 'utf8')); console.log('DrawPrompt ' + (m ? m[1] : '(unknown version)') + '  ' + path.join(HERE, '..')); return; }
   useHome(o.out);
   if (o.list) {   // maps of this project are marked, so a draft id can be told from a map
     const paths = new Map(loadAtlas(o.out).maps.map(m => [m.id, m.path]));

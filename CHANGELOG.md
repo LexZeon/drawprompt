@@ -1,0 +1,63 @@
+# Changelog
+
+What changed in each version, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
+
+**Updating:** send your agent the install sentence again, or run the same two lines again (`git clone --depth 1 …` and `node drawprompt/install.mjs`). The installer replaces the old copy; your drafts and maps in `~/.drawprompt` and in each project's `.drawprompt` are kept.
+
+## [0.3.0] - 2026-12-10
+
+The first release published on GitHub. Versions 0.1 to 0.2.1 below were development milestones and were not released on their own.
+
+### Added
+- Drop files, folders and pictures on the board. A file becomes a card; dropped on a block it hangs there and moves with it. The board finds the file in the project so the agent gets its real address; a small file from elsewhere is copied to `.drawprompt/files`, a big one (over 20 MB) asks for its path. Pasted or dragged paths become file cards too.
+- Lines can start and end on anything: files, pictures, text, freehand strokes. Every connection is written into the text the agent reads.
+- The board opens in the agent app's own browser pane when it has one (Claude, Codex, Antigravity), so it sits beside the chat.
+- A box drawn empty with one text typed inside it is named by that text in the agent's brief.
+- Automated tests (`npm test`, no dependencies): the board program, the installer, what ships, and the board in a real headless Chrome or Edge. GitHub runs them on Windows, macOS and Linux with Node 18 and 24 on every push.
+- `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates, and a release workflow that publishes a release from this file when a version tag is pushed.
+
+### Changed
+- `install.mjs` installs to the shared folder `~/.agents/skills` first and gives a copy only to agents that need their own; it falls back to the project when the home folder is read-only (sandboxes), copies before it swaps, and exits with 1 when nothing was installed. `AGENTS.md` steps work the same in every shell.
+- Installing downloads about 0.6 MB instead of 13 MB: the README pictures and the promo video moved to the `media` branch.
+- Narrow panes (down to 320 px): the rows at the top no longer overlap, the tools scroll, and the hand-over button stays in reach.
+
+### Fixed
+- In a sandbox that keeps the home folder read-only, saving failed and **Hand to agent** quietly fell back to downloading the picture while the agent kept waiting. Drafts now move to the project's `.drawprompt/home`, and a failed save never switches the hand-over off.
+- A broken element can no longer blank the whole board.
+
+## [0.2.1] - 2026-12-09
+
+### Added
+- A one-line reply box and a **Pause** button on the top card. A typed line (or Pause) ends a waiting `--ask` at once (`DRAWPROMPT_REPLY`).
+- Two tabs on the same canvas follow each other's saves.
+
+### Changed
+- An agent update waits while the user is typing, commenting or dragging; what it adds out of view gets a notice with "Fit all".
+- The board no longer holds the project folder open (its working directory and log moved to `~/.drawprompt/logs`) and exits when the project's `.drawprompt` disappears.
+
+### Fixed
+- Offline edits are sent again on reconnect; one failed save no longer ends saving for the session.
+- A question whose command was stopped becomes a standing line, and a later hand-over lands in the inbox.
+- Cross-site requests can no longer reach the board's API.
+
+## [0.2.0] - 2026-12-09
+
+### Added
+- One shared board per project that stays open, with a live project map the agent keeps current while it works. The user can add to it at any time; the agent can read it at any time.
+- Maps inside maps: a node can open a deeper map; back with the parent button, the breadcrumb, `Alt+Up` or the browser's Back button. The **Maps · Drafts** menu shows every map as a tree and has the switch for the live map.
+- Commands `--submap`, `--read`, `--status`, `--viz`, `--foreground`, `--once`.
+- A Claude Code plugin manifest and the `skills` CLI install line.
+
+## [0.1.0] - 2026-12-09
+
+### Added
+- The sketch board: pen, highlighter, boxes, circles, arrows, text, mind maps, templates, typed outlines and voice notes. One click hands the agent a PNG and a structured text brief.
+- The agent can draw first (a project map, a plan, options, a guided tour); the user answers by editing, stamping (✓ ✗ ? ! Hold) and leaving notes, and the agent reads exactly what changed.
+- `--live`, `--update`, `--say`, `--inbox`, `--stop`; `--map` remembers the project map; `--image` puts a screenshot on the board.
+- Five languages: 简体中文, English, 日本語, 한국어, Español.
+- `--lan` (off by default) lets a tablet join through a secret link.
+
+[0.3.0]: https://github.com/LexZeon/drawprompt/releases/tag/v0.3.0
+[0.2.1]: https://github.com/LexZeon/drawprompt/commit/2de5c1b
+[0.2.0]: https://github.com/LexZeon/drawprompt/commit/c45f914
+[0.1.0]: https://github.com/LexZeon/drawprompt/commit/e2e9b2e
