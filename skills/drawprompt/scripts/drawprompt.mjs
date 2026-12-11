@@ -58,7 +58,7 @@ Work alongside the user (none of these block)
                             "link":{"Node text":"Map/Name"},
                             "layout":{"Node text":"tree|mindmap|none"},
                             "remove":["Node text"],
-                            "replace":"<a whole new seed: redraws the canvas, undoable>",
+                            "replace":"<a whole new seed: redraws the canvas>",
                             "tour":[["Node text","explanation"]]}
                          Prints what the user stamped / wrote / added / handed over since last time
   --say "<text>"         Shortcut for --update with only a message
@@ -66,7 +66,7 @@ Work alongside the user (none of these block)
                          sits under "Backend". It opens from the node called B on the map above
                          it, or from the node there that already links to it with ">> A/B"
                          (--from "<node text>" to pick another node; the node is added if missing).
-                         --replace redraws a map that exists from the new --seed (undoable)
+                         --replace redraws a map that exists from the new --seed
   --inbox                Only print what the user sent since last time
   --read [map]           Print a map as it is right now: image + text, no hand-over needed.
                          No name = the canvas on the user's screen; "home" = the home map
@@ -463,7 +463,7 @@ async function main() {
     const np = normPath(o.submap);
     if (!r || r.ok === false) { console.error(r && r.error === 'exists' ? `Map "${np}" already exists. Change it with --update and "map":"${np}" ("remove" takes nodes away), redraw it with --submap "${np}" --seed <file> --replace, or look at it with --read "${np}".` : 'Could not add the map' + (r && r.error ? ': ' + r.error : '')); process.exit(1); }
     const on = r.parent ? `"${r.parent}"` : 'the home map', link = `link: ${mapUrl(r, r.path)}`;
-    if (r.replaced) { console.log(`DRAWPROMPT_SUBMAP "${r.path}" redrawn from your seed${!r.clients ? ' (applied when the board is next open in a browser)' : r.onScreen ? ' while the user is looking at it' : ''}. The user can undo it on the board.\n${link}`); printInbox(o.out); return; }
+    if (r.replaced) { console.log(`DRAWPROMPT_SUBMAP "${r.path}" redrawn from your seed${!r.clients ? ' (applied when the board is next open in a browser)' : r.onScreen ? ' while the user is looking at it' : ''}.${r.onScreen ? ' The user can undo it on the board.' : ' It was not on screen, so there is no undo for it: keep your seed if you may need the old version.'}\n${link}`); printInbox(o.out); return; }
     console.log(`DRAWPROMPT_SUBMAP "${r.path}" added under ${on}. ` + (r.how === 'linked' ? `It opens from the node "${r.node}" there, which already linked to it; nothing was added there.`
       : r.how === 'from' ? `It opens from the node "${r.node}" there.`
       : `No node there linked to it${o.from ? ' or was called "' + o.from + '"' : ''}, so a new node "${r.node}" was added there to open it. If it belongs on a node that is already there, remove the new one with --update {"map":"${r.parent || 'home'}","remove":["${r.node}"]} and run --submap again with --from "<that node's exact text>".`)

@@ -21,7 +21,7 @@ The first release published on GitHub. Versions 0.1 to 0.2.1 below were developm
 - Structures mix: a tree can hold a mind-map branch and a mind map a tree branch, at any depth. Select a node and press **As tree** / **As mind map** to change only the branch under it. Agents write `[tree]` or `[mindmap]` before a line in a seed, or send `"layout": {"Node": "tree"}` in an update. The text the agent reads, and the typed outline, say where a branch grows another way.
 - `--read` pictures any map, not only the one on screen, and its reply says the picture is light whatever the theme, and that it can be sent to a user who follows from a phone.
 - Addresses `#map/<path>` and `#d/<id>` open that canvas, also when typed into the address bar of a page that is already open. `--submap` and `--read` print each map's address.
-- `--update` takes `"remove": [...]` (nodes with their branches) and `"replace": "<seed>"` (redraws the canvas, undoable); `--submap ... --replace` redraws a sub-map that exists.
+- `--update` takes `"remove": [...]` (nodes with their branches) and `"replace": "<seed>"` (redraws the canvas; undoable when it is on screen); `--submap ... --replace` redraws a sub-map that exists.
 
 ### Changed
 - `install.mjs` installs to the shared folder `~/.agents/skills` first and gives a copy only to agents that need their own; it falls back to the project when the home folder is read-only (sandboxes), copies before it swaps, and exits with 1 when nothing was installed. `AGENTS.md` steps work the same in every shell.
