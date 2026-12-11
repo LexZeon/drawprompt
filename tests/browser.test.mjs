@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BRIDGE, NODE_MAJOR, freePort, rmrf, sandbox, sleep, start } from './helpers.mjs';
+import { BRIDGE, NODE_MAJOR, freePort, rmrf, run, sandbox, sleep, start, stopBoard } from './helpers.mjs';
 import { findBrowser, launch } from '../tools/media/cdp.mjs';
 
 const why = typeof WebSocket === 'undefined' ? `Node ${process.versions.node} has no built-in WebSocket (Node 22+ does)` : !findBrowser() ? 'no Chrome or Edge found (set BROWSER_BIN)' : '';
@@ -186,4 +186,47 @@ test('a big map (331 nodes) loads fast and pans smoothly', { skip }, async () =>
     assert.equal(r.code, 0); assert.match(r.stdout, /Item 30\.10/);
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); rmrf(sb0.root); }
+});
+
+test('shared board: the agent updates a map the user is not looking at; it lands at once, --read shows it, a link switches maps', { skip }, async () => {
+  const sb = sandbox('offscreen'), port = await freePort();
+  const dp = (args, input) => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, input, timeout: 30000 });
+  fs.writeFileSync(path.join(sb.root, 'map.json'), JSON.stringify({ mindmap: 'Shop\n  [doing] Checkout\n    Card form\n  [todo] Search', layout: 'right' }));
+  fs.writeFileSync(path.join(sb.root, 'plan.json'), JSON.stringify({ mindmap: 'Plan\n  A first\n  B first', layout: 'down' }));
+  let page;
+  try {
+    assert.equal((await dp(['--live', '--map', '--seed', path.join(sb.root, 'map.json'), '--ask', 'The shop'])).code, 0);
+    page = await launch({ width: 1000, height: 650, port: await freePort() });
+    const errors = [];
+    page.on(m => {
+      if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+      if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push('console.error: ' + m.params.args.map(a => a.value ?? a.description).join(' '));
+      if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text + ' ' + (m.params.entry.url || ''));   // a failed request (a 404) shows up here
+    });
+    await page.send('Log.enable');
+    await page.goto(`http://127.0.0.1:${port}/`);
+    const nodes = () => page.eval('window.drawprompt.state.els.filter(e => e.type === "node").map(e => e.text)');
+    for (let i = 0; i < 60 && !(await nodes()).includes('Checkout'); i++) await sleep(100);
+    assert.equal(await page.eval('document.querySelector("#panel").classList.contains("hide")'), true, 'a live map in a 1000 px pane starts with the side panel folded');
+    const homeId = await page.eval('window.drawprompt.draft.id');
+    assert.equal((await dp(['--live', '--seed', path.join(sb.root, 'plan.json'), '--ask', 'Which first?'])).code, 0);
+    for (let i = 0; i < 60 && !(await nodes()).includes('Plan'); i++) await sleep(100);
+    const up = await dp(['--update', '-'], JSON.stringify({ map: 'home', state: { Checkout: 'done' }, add: { under: 'Search', mindmap: '[new] Filters' }, focus: 'Filters' }));
+    assert.equal(up.code, 0, up.stderr); assert.match(up.stdout, /DRAWPROMPT_UPDATED sent on the home map: .* in the background/);
+    for (let i = 0; i < 40 && !(await page.eval('document.querySelector("#toast").classList.contains("show")')); i++) await sleep(100);
+    assert.match(await page.eval('document.querySelector("#toastMsg").textContent'), /"Shop"|Shop/, 'the notice names the map by its title, not the folder');
+    assert.ok((await nodes()).includes('Plan'), 'the user stays on the page they are looking at');
+    const rd = await dp(['--read', 'home']);
+    assert.equal(rd.code, 0, rd.stderr);
+    assert.match(rd.stdout, /DRAWPROMPT_READ home map {2}\(live: as it is now; the user is looking at another canvas\)/);
+    assert.match(rd.stdout, /Checkout \[done\]/); assert.match(rd.stdout, /Filters \[new\]/);
+    const png = fs.readFileSync(rd.stdout.match(/^image: (.+)$/m)[1].trim()); assert.equal(png.subarray(1, 4).toString(), 'PNG');
+    const st = await dp(['--status']); assert.doesNotMatch(st.stdout, /waiting until/, 'nothing is left waiting');
+    await page.eval('location.hash = "#map/"');
+    for (let i = 0; i < 40 && (await page.eval('window.drawprompt.draft.id')) !== homeId; i++) await sleep(100);
+    assert.equal(await page.eval('window.drawprompt.draft.id'), homeId, 'the address #map/ opens the home map');
+    assert.ok((await nodes()).includes('Filters'));
+    await sleep(700); assert.equal(await page.eval('window.drawprompt.draft.show || null'), null, 'the spot the agent sent while the user was away is shown on arrival');
+    assert.deepEqual(errors, []);
+  } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
 });

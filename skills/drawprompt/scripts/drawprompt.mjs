@@ -352,7 +352,7 @@ async function ensureBoard(o) {   // start the shared board in the background un
 }
 const boardUrl = r => `http://127.0.0.1:${r.port}/`;
 function mapLines(st) {
-  return (st.maps || []).map(m => `  ${m.path ? '"' + m.path + '"' : 'home'}${m.title && m.title !== lastSeg(m.path) ? '  ' + JSON.stringify(m.title) : ''}${m.id === st.shown ? '  <- on screen' : ''}${m.pending ? `  (${m.pending} update(s) waiting until the user opens it)` : ''}${!m.path && st.skeleton ? '  (automatic folder skeleton: replace it with your own, --map --seed <file>)' : ''}`);
+  return (st.maps || []).map(m => `  ${m.path ? '"' + m.path + '"' : 'home'}${m.title && m.title !== lastSeg(m.path) ? '  ' + JSON.stringify(m.title) : ''}${m.id === st.shown ? '  <- on screen' : ''}${m.pending ? `  (${m.pending} update(s) waiting until the board is open in a browser)` : ''}${!m.path && st.skeleton ? '  (automatic folder skeleton: replace it with your own, --map --seed <file>)' : ''}`);
 }
 function printFooter(st) {   // every reply reminds the agent that the board is shared and stays open
   if (!st) return;
@@ -439,11 +439,13 @@ async function main() {
       console.log(`DRAWPROMPT_READ ${m.path ? 'map "' + m.path + '"' : 'home map'}  (board closed; text as last seen ${new Date(fs.statSync(f).mtimeMs).toTimeString().slice(0, 5)})\nbrief: ${f}\n\n----- brief -----\n${fs.readFileSync(f, 'utf8')}`); return;
     }
     const what = r.path == null ? `canvas ${JSON.stringify(r.title || 'untitled')}` : r.path ? `map "${r.path}"` : 'home map';
-    if (r.unopened) { console.log(`DRAWPROMPT_READ ${what}  (the user has not opened it yet${r.seeded ? '; it holds only what you seeded' : ' and it is empty'})`); printFooter(await liveCall(o.out, '/api/status')); return; }
-    const L = [`DRAWPROMPT_READ ${what}  (${r.fresh ? 'live: exactly what is on screen now' : 'not on screen now; text as last seen ' + new Date(r.at).toTimeString().slice(0, 5)})`];
+    const waiting = n => n ? `; ${n} update(s) of yours are not in it yet: they are applied as soon as the board is open in a browser` : '';
+    if (r.unopened) { console.log(`DRAWPROMPT_READ ${what}  (the board is not open in a browser, and this canvas has not been opened yet${r.seeded ? '; it holds only what you seeded' : ' and it is empty'}${waiting(r.pending)})`); printFooter(await liveCall(o.out, '/api/status')); return; }
+    const L = [`DRAWPROMPT_READ ${what}  (${r.fresh ? (r.onScreen ? 'live: as it is on screen now' : 'live: as it is now; the user is looking at another canvas') : 'not open in a browser now; text as last seen ' + new Date(r.at).toTimeString().slice(0, 5) + waiting(r.pending)})`];
     if (r.image) L.push('image: ' + r.image);
     L.push('brief: ' + r.brief, '', '----- brief -----', fs.existsSync(r.brief) ? fs.readFileSync(r.brief, 'utf8') : '(missing)');
-    if (r.image) L.push('', '----- next step -----', 'Open the image above with your file/image reading tool when layout or freehand marks matter.');
+    if (r.image) L.push('', '----- next step -----', 'Open the image above with your file/image reading tool when layout or freehand marks matter. It is drawn on a light background, whatever theme the user has on screen.',
+      'If the user follows your work from another device (a phone, a remote session) and cannot open the board, send them this image.');
     console.log(L.join('\n')); printFooter(await liveCall(o.out, '/api/status')); return;
   }
   if (o.seedFile) o.seed = o.seedFile === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(o.seedFile), 'utf8');
@@ -464,8 +466,9 @@ async function main() {
       if (r && r.ok === false) { console.error(`No such map: ${push.map}. Maps: ${(r.maps || []).join(', ')}. Add one with --submap.`); process.exit(1); }
       if (!r) { console.error('No board is running for this project. Start one first:  node drawprompt.mjs --live --map'); process.exit(1); }
       const where = r.sketch ? (push.map ? ` on the page${r.title ? ' "' + r.title + '"' : ''}` : ` on the separate page${r.title ? ' "' + r.title + '"' : ''} you opened last, which is not a map (to change a map, add "map": "home" or its path)`) : r.path == null ? '' : r.path ? ` on map "${r.path}"` : ' on the home map';
-      console.log(!r.clients ? `DRAWPROMPT_UPDATED queued${where}: the board is not open in a browser right now. It appears when the user opens ${boardUrl(r)}`
-        : (r.path != null || r.sketch) && !r.onScreen ? `DRAWPROMPT_UPDATED queued${where}: the user is looking at another canvas. They get a notice with an "Open" button, and it is applied when they open it (${boardUrl(r)})`
+      const readIt = '--read ' + (r.sketch ? r.id : r.path ? JSON.stringify(r.path) : 'home');
+      console.log(!r.clients ? `DRAWPROMPT_UPDATED queued${where}: the board is not open in a browser right now. It is applied when the user opens ${boardUrl(r)}`
+        : (r.path != null || r.sketch) && !r.onScreen ? `DRAWPROMPT_UPDATED sent${where}: the user is looking at another canvas, so their browser applies it in the background and shows them a notice with an "Open" button. ${readIt} shows the result (${boardUrl(r)})`
         : `DRAWPROMPT_UPDATED shown${where} (${boardUrl(r)})`);
     }
     printInbox(o.out); return;
@@ -495,6 +498,11 @@ async function runServer(o, mode) {
   if (live) { const r = await liveCall(o.out, '/api/ping'); if (r) { console.log(`DRAWPROMPT_LIVE already running at ${boardUrl(r)}`); return; } }
   let port = o.port, done = false, mapSaved = !(o.map && o.seed), seedUsed = false;
   const key = crypto.randomBytes(12).toString('hex'), clients = new Set(), snaps = new Map(), gone = new Map();
+  // which canvas each open tab shows (by the tab's own id): a canvas nobody is looking at is brought up to date by a hidden helper page,
+  // and while that page works on it (held), a tab that opens the canvas waits for the result instead of reading the old one
+  const views = new Map(), held = new Map();
+  const viewing = id => [...views.values()].some(v => v.n > 0 && v.id === id);
+  const tabId = s => String(s || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
   const PROJ = o.project || process.cwd();   // the project this board belongs to (the process itself may run elsewhere)
   const A = live ? loadAtlas(o.out) : null;
   let ask = null, idle = null, shown = '', agentCur = '', lastSay = '', sayId = '', agentName = o.agent || '', lang = o.lang || '', lastTouch = Date.now(), lanUrls = [];
@@ -539,7 +547,7 @@ async function runServer(o, mode) {
     agentCur = id; shown = id; keep(); return id;
   };
   const status = () => ({ ok: true, viz: A.viz !== false, clients: clients.size, shown, skeleton: !!A.skeleton, asking: !!(ask && !ask.done), project: path.basename(PROJ),
-    maps: A.maps.map(m => ({ path: m.path, id: m.id, title: m.title || '', by: m.by || '', pending: (A.queue[m.id] || []).length })) });
+    maps: A.maps.map(m => ({ path: m.path, id: m.id, title: m.title || '', by: m.by || '', pending: (A.queue[m.id] || []).length, viewed: viewing(m.id) })) });
   const session = local => live
     ? { mode, daemon: true, agent: agentName, prompt: (ask && !ask.done && ask.prompt) || lastSay || '', promptId: (ask && !ask.done && ask.id) || (lastSay && sayId) || '', asking: !!(ask && !ask.done), open: (ask && !ask.done && ask.id) || shown || (A.viz !== false ? ensureHome().id : ''), ...status(), seed: '', resume: '', map: false, layout: '', lang, cwd: local ? PROJ : '', current: readJson(STATE, {}).current || '' }
     : { mode, agent: o.agent || '', prompt: o.ask || '', seed: seedUsed ? '' : o.seed || '', map: !!o.map, layout: o.layout || '', resume: seedUsed ? (readJson(STATE, {}).current || '') : o.resume || '', lang: o.lang || '', cwd: local ? PROJ : '', current: readJson(STATE, {}).current || '' };
@@ -579,15 +587,21 @@ async function runServer(o, mode) {
       if (m === 'GET' && (p === '/' || p === '/index.html')) { const b = fs.readFileSync(APP); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...(setCookie ? { 'set-cookie': setCookie } : {}) }); return res.end(b); }
       if (m === 'GET' && p === '/api/session') return send(res, 200, session(local));
       if (m === 'GET' && p === '/api/drafts') return send(res, 200, listDrafts());
-      if (m === 'POST' && p === '/api/state') { const b = await readBody(req); if (okId(b.current)) { writeAtomic(STATE, JSON.stringify({ current: b.current })); if (live) shown = b.current; if (b.seeded) seedUsed = true;   // a long-lived board must not re-seed a fresh draft on every reload
+      if (m === 'POST' && p === '/api/state') { const b = await readBody(req); if (okId(b.current)) { writeAtomic(STATE, JSON.stringify({ current: b.current })); if (b.seeded) seedUsed = true;   // a long-lived board must not re-seed a fresh draft on every reload
+          if (live) { shown = b.current; const c = tabId(b.c); if (c) { const v = views.get(c) || { id: '', n: 0 }; v.id = b.current; views.set(c, v); } }
           if (!live && b.seeded && b.map && !mapSaved) { mapSaved = true; fs.mkdirSync(o.out, { recursive: true }); ensureIgnore(o.out); writeAtomic(mapFile, JSON.stringify({ draft: b.current })); const a = loadAtlas(o.out); a.maps = a.maps.filter(x => x.path !== ''); a.maps.unshift({ path: '', id: b.current, title: '', at: Date.now() }); saveAtlas(o.out, a); } }
         return send(res, 200, { ok: true }); }
       const dm = p.match(/^\/api\/drafts\/([a-z0-9]+)$/i);
       if (dm && okId(dm[1])) {
         const id = dm[1];
-        if (m === 'GET') { if (!fs.existsSync(draftPath(id))) return send(res, 404, { ok: false }); const b = fs.readFileSync(draftPath(id)); res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(b); }
+        if (m === 'GET') {
+          while ((held.get(id) || 0) > Date.now()) await sleep(40);   // a hidden page is writing what the agent queued into it: wait for that
+          if (!fs.existsSync(draftPath(id))) return send(res, 200, null);   // nothing saved yet is an answer, not an error (the page then makes it)
+          const b = fs.readFileSync(draftPath(id)); res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(b);
+        }
         if (m === 'PUT' || m === 'POST') {
-          const d = await readBody(req); d.id = id; saveDraft(id, d); writeAtomic(STATE, JSON.stringify({ current: id }));
+          const d = await readBody(req), bg = url.searchParams.get('bg') === '1'; d.id = id; saveDraft(id, d);
+          if (bg) held.delete(id); else writeAtomic(STATE, JSON.stringify({ current: id }));   // a canvas updated in the background is not the one the user is on
           if (live) cast({ saved: id, cid: String(url.searchParams.get('c') || '').slice(0, 16) });   // other tabs showing this canvas follow
           return send(res, 200, { ok: true });
         }
@@ -595,7 +609,9 @@ async function runServer(o, mode) {
       }
       if (m === 'GET' && p === '/api/events') {   // the agent's updates stream to the open page
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
-        res.write('retry: 2000\n\n'); clients.add(res); req.on('close', () => clients.delete(res));
+        res.write('retry: 2000\n\n'); clients.add(res);
+        const c = tabId(url.searchParams.get('c')); if (c) { const v = views.get(c) || { id: '', n: 0 }; v.n++; views.set(c, v); }
+        req.on('close', () => { clients.delete(res); const v = c && views.get(c); if (v && --v.n <= 0) views.delete(c); });
         return;
       }
       if (m === 'POST' && p === '/api/say') { const b = await readBody(req); const lines = (Array.isArray(b.lines) ? b.lines : []).map(x => String(x).slice(0, 500)).slice(0, 40);
@@ -604,13 +620,15 @@ async function runServer(o, mode) {
         if (lines.length) { const mp = live && okId(b.draftId) ? pathOfId(b.draftId) : null; inboxAdd(o.out, { title: String(b.title || '').slice(0, 80), ...(mp == null ? (live ? { sketch: true } : {}) : { map: mp || 'home' }), lines }); } return send(res, 200, { ok: true }); }
       if (live && m === 'GET' && p === '/api/maps') return send(res, 200, status());
       if (live && m === 'POST' && p === '/api/queue') {   // the page takes what the agent queued for the canvas it shows
-        const b = await readBody(req), ops = okId(b.id) ? A.queue[b.id] || [] : [];
-        if (ops.length) { delete A.queue[b.id]; keep(); }
+        const b = await readBody(req), id = okId(b.id) ? b.id : '';
+        if (b.bg && (b.done || !id || viewing(id))) { if (b.done) held.delete(id); return send(res, 200, { ok: true, ops: [] }); }   // a hidden page never takes what belongs to a canvas a tab shows: that tab takes it
+        const ops = id ? A.queue[id] || [] : [];
+        if (ops.length) { delete A.queue[id]; keep(); if (b.bg) held.set(id, Date.now() + 8000); }
         return send(res, 200, { ok: true, ops });
       }
       if (live && m === 'POST' && p === '/api/sync') {   // text of the canvas on screen, so the agent can read it at any time
         const b = await readBody(req); if (!okId(b.id)) return send(res, 400, { ok: false });
-        fs.writeFileSync(path.join(nowDir(), b.id + '.md'), String(b.markdown || ''));
+        fs.writeFileSync(path.join(nowDir(), b.id + '.md'), String(b.markdown || '').split('sketch.png').join(b.id + '.png'));   // here the picture is named after the canvas
         const mp = mapOfId(b.id), title = String(b.title || '').slice(0, 80); if (mp && title && mp.title !== title) { mp.title = title; keep(); cast({ maps: 1 }); }
         return send(res, 200, { ok: true });
       }
@@ -670,20 +688,22 @@ async function runServer(o, mode) {
         }
         if (p === '/api/read') {
           let id = shown || agentCur;
-          if (typeof b.map === 'string') { const mp = findMap(b.map); if (!mp) return send(res, 400, { ok: false, error: 'no such map', maps: A.maps.map(x => x.path || 'home') }); id = mp.id; }
+          if (typeof b.map === 'string') { const mp = findMap(b.map); if (mp) id = mp.id; else if (okId(b.map) && fs.existsSync(draftPath(b.map))) id = b.map; else return send(res, 400, { ok: false, error: 'no such map', maps: A.maps.map(x => x.path || 'home') }); }
           if (!id) id = ensureHome().id;
-          const meta = { path: pathOfId(id), title: (mapOfId(id) || {}).title || '' }, f = path.join(nowDir(), id + '.md'), img = path.join(nowDir(), id + '.png');
-          if (clients.size && id === shown) {
-            const token = crypto.randomBytes(6).toString('hex');
-            const got = await new Promise(ok => { snaps.set(token, ok); cast({ want: 'snapshot', id, token }); setTimeout(() => { if (snaps.delete(token)) ok(null); }, 5000); });
-            if (got && typeof got.markdown === 'string') {
-              fs.writeFileSync(f, got.markdown); let image = '';
+          const meta = { path: pathOfId(id), title: (mapOfId(id) || {}).title || titleOf(id) }, f = path.join(nowDir(), id + '.md'), img = path.join(nowDir(), id + '.png');
+          if (clients.size) {   // a browser is open: the tab showing the canvas pictures it; for any other canvas a hidden page first brings it up to date
+            const token = crypto.randomBytes(6).toString('hex'), on = viewing(id);
+            const got = await new Promise(ok => { snaps.set(token, ok); cast({ want: 'snapshot', id, token, viewed: on }); setTimeout(() => { if (snaps.delete(token)) ok(null); }, on ? 5000 : 9000); });
+            if (got && typeof got.markdown === 'string' && !(got.empty && !on)) {
+              let image = '';
               if (typeof got.png === 'string' && got.png.startsWith('data:image/png;base64,')) { fs.writeFileSync(img, Buffer.from(got.png.slice(22), 'base64')); image = img; }
-              return send(res, 200, { ok: true, fresh: true, ...meta, title: String(got.title || meta.title), brief: f, image });
+              fs.writeFileSync(f, image ? got.markdown.split('sketch.png').join(path.basename(img)) : got.markdown);
+              return send(res, 200, { ok: true, fresh: true, onScreen: on, ...meta, title: String(got.title || meta.title), brief: f, image });
             }
           }
-          if (fs.existsSync(f)) return send(res, 200, { ok: true, fresh: false, ...meta, brief: f, at: fs.statSync(f).mtimeMs });
-          return send(res, 200, { ok: true, fresh: false, unopened: true, ...meta, seeded: (A.queue[id] || []).filter(x => x.seed).length });
+          const q = A.queue[id] || [], pending = q.filter(x => !x.seed).length;
+          if (fs.existsSync(f)) return send(res, 200, { ok: true, fresh: false, ...meta, brief: f, at: fs.statSync(f).mtimeMs, pending: q.length });
+          return send(res, 200, { ok: true, fresh: false, unopened: true, ...meta, seeded: q.length - pending, pending });
         }
         if (p === '/api/submap') {
           const pth = normPath(b.path); if (!pth || /^home$/i.test(pth)) return send(res, 400, { ok: false, error: 'a map needs a name of its own, e.g. "Backend/Auth" ("home" is the home map)' });
@@ -692,7 +712,7 @@ async function runServer(o, mode) {
           const id = newId(), node = String(b.from || lastSeg(pth)).slice(0, 120);
           A.maps.push({ path: pth, id, title: '', at: Date.now(), by: 'agent' });
           A.queue[id] = [{ seed: b.seed || lastSeg(pth), map: true }]; enqueue(par.id, { _link: { node, to: pth, name: lastSeg(pth) } }); keep();
-          cast({ maps: 1 }); cast({ queue: par.id, made: pth });
+          cast({ maps: 1 }); cast({ queue: par.id, made: pth, viewed: viewing(par.id) });
           return send(res, 200, { ok: true, id, path: pth, parent: par.path, node, clients: clients.size });
         }
         // /api/push: change a canvas that is (or will be) open
@@ -703,9 +723,9 @@ async function runServer(o, mode) {
         }
         const { say, map: _m, ...ops } = b;
         if (typeof say === 'string' && say.trim()) { lastSay = say.trim().slice(0, 500); sayId = ''; cast({ say: lastSay }); }
-        if (Object.keys(ops).length) { enqueue(target, ops); keep(); cast({ queue: target }); }
+        if (Object.keys(ops).length) { enqueue(target, ops); keep(); cast({ queue: target, viewed: viewing(target) }); }
         const has = Object.keys(ops).length > 0, tp = has ? pathOfId(target) : null, sk = has && tp == null;
-        return send(res, 200, { ok: true, clients: clients.size, onScreen: clients.size > 0 && shown === target, path: tp, sketch: sk, title: sk ? titleOf(target) : '' });
+        return send(res, 200, { ok: true, clients: clients.size, onScreen: viewing(target), id: target, path: tp, sketch: sk, title: sk ? titleOf(target) : '' });
       }
       if (m === 'POST' && p.startsWith('/api/files/')) {   // where a dropped file lives; only for a browser on this computer
         if (!local) return send(res, 403, { ok: false, error: 'this computer only' });

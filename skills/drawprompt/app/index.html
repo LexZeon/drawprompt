@@ -260,6 +260,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   #dock{overflow-y:auto;scrollbar-width:none}
 }
 @media (max-width:1180px){#styles{bottom:72px}#toast{bottom:130px}.help{bottom:128px}}
+@media (min-width:821px){body.pnl #ask{left:calc((100vw - 162px) / 2);max-width:min(520px,calc(100vw - 540px))}}   /* between the pill on the left and the open panel */
 @media (min-width:821px) and (max-width:1000px){#saved,#brand .txt{display:none!important}}
 @media (max-width:820px){
   #panel{width:calc(100vw - 32px);top:auto;bottom:74px;max-height:60vh;z-index:5}
@@ -728,6 +729,9 @@ let tool = 'pen', colorI = 0, sizeI = 1;
 const sel = new Set();
 let editing = null, editingNew = false;
 let session = { mode:'file', prompt:'' };
+// a hidden helper page (?bg=<canvas id>): brings a canvas nobody is looking at up to date with what the agent queued for it, and pictures it
+// when the agent asks to see it. It never changes what the user's own tabs show or remember.
+const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new Map(); } })(), BG = /^[a-z0-9]{1,40}$/i.test(QS.get('bg') || '') ? QS.get('bg') : '';
 let justSent = false;
 let MAPS = [], VIZ = true, PROJECT = '';   // the project's maps (a tree of canvases), when the board is shared with an agent
 const fresh = new Set(), HIST = new Map();   // maps the agent changed while the user was elsewhere; undo stacks of canvases left behind
@@ -779,7 +783,7 @@ const store = {
     return list.sort((a, b) => b.updated - a.updated);
   },
   async get(id) {
-    if (this.server) { try { return await this.api('GET', '/api/drafts/' + id); } catch {} }
+    if (this.server) { try { const d = await this.api('GET', '/api/drafts/' + id); if (d) return d; } catch {} }   // nothing on disk: the copy in this browser, if there is one
     return this.lget('d:' + id);
   },
   async put(d) {
@@ -788,7 +792,7 @@ const store = {
     const okL = this.lset('d:' + d.id, d) && this.lset('index', idx);
     let okS = false;
     if (this.server || (this.downAt && Date.now() - this.downAt > 4000)) {   // one failed save must not end saving to disk for the rest of the session: try again a little later
-      try { await this.api('PUT', '/api/drafts/' + d.id + '?c=' + CID, d); okS = true; this.had = true; if (!this.server) { this.server = true; this.downAt = 0; this.syncUp(); } }
+      try { await this.api('PUT', '/api/drafts/' + d.id + '?c=' + CID + (BG ? '&bg=1' : ''), d); okS = true; this.had = true; if (!this.server) { this.server = true; this.downAt = 0; this.syncUp(); } }
       catch (e) { if (!e.status) { this.server = false; if (this.had) this.downAt = Date.now(); } }   // a board that is running but cannot write the draft to disk (read-only home in a sandbox) can still take the hand-over: never switch that off here
     }
     return okL || okS ? (okL ? true : 'disk') : false;
@@ -813,7 +817,7 @@ function autoTitle() {
 function draftData() {
   const used = new Set(S.els.filter(e => e.type === 'image').map(e => e.asset)), assets = {};
   for (const k of Object.keys(S.assets)) if (used.has(k)) assets[k] = S.assets[k];
-  return { app:'drawprompt', version:1, id:D.id, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam }, base:D.base || null, tour:D.tour || null };
+  return { app:'drawprompt', version:1, id:D.id, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam }, base:D.base || null, tour:D.tour || null, show:D.show || null };   // show: a tour or a spot the agent sent while nobody was looking, played on the next visit
 }
 let saveT = 0, dirty = false, quotaWarned = false;
 function save() { dirty = true; D.updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(saveNow, 500); liveSoon(); }
@@ -822,7 +826,7 @@ async function saveNow() {
   if (!S.els.length && !S.notes.trim() && !D.persisted) { dirty = false; return; }   // never litter empty drafts
   dirty = false; D.persisted = true;
   const ok = await store.put(draftData());
-  store.lset('cur', D.id);
+  if (!BG) store.lset('cur', D.id);
   if (ok === 'disk' && !quotaWarned) { quotaWarned = true; toast(t('quota')); }
   $('#saved').textContent = ok ? t('savedAt', new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })) : '';
 }
@@ -842,14 +846,17 @@ function resetDoc() {
   H.undo = []; H.redo = []; lastSnap = snap(); sel.clear(); editing = null; imgCache.clear(); mcache.clear();
   $('#notes').value = S.notes; outlineDirty = false; $('#outline').value = ''; hudSig = ''; justSent = false; ucKey = null; if (tourI >= 0) tourEnd(); req();
 }
+function loadDraft(d) {
+  stashHist();
+  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true, base:d.base || null }; if (d.tour) D.tour = d.tour; if (d.show) D.show = d.show;
+  S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' };
+  if (d.cam) Object.assign(cam, d.cam); resetDoc();
+}
 async function openDraft(id) {
   await saveNow();
   const d = await store.get(id); if (!d) return false;
-  stashHist();
-  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true, base:d.base || null }; if (d.tour) D.tour = d.tour;
-  S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' };
-  if (d.cam) Object.assign(cam, d.cam); resetDoc(); store.lset('cur', D.id);
-  if (store.server) store.api('POST', '/api/state', { current:D.id }).catch(() => {});
+  loadDraft(d); store.lset('cur', D.id);
+  if (store.server) store.api('POST', '/api/state', { current:D.id, c:CID }).catch(() => {});
   takeHist(); setTool(S.els.length ? 'select' : 'pen'); updateMode(); return true;
 }
 async function renderDrafts() {
@@ -1248,13 +1255,14 @@ function contentBox(list = S.els) {
   return { x:x0, y:y0, w:x1 - x0, h:y1 - y0 };
 }
 const panelOpen = () => !$('#panel').classList.contains('hide') && innerWidth > 820;
+const viewRight = () => panelOpen() ? Math.max(60, innerWidth - $('#panel').getBoundingClientRect().left + 24) : 60;   // room the right side needs: the open panel, or a margin
 function fitView(list) {
   const b = contentBox(list); if (!b) return;
-  const pw = Math.max(200, innerWidth - (panelOpen() && innerWidth > 820 ? 400 : 140)), ar = $('#ask').getBoundingClientRect(), top = Math.max($('#crumbs').classList.contains('show') && innerWidth > 820 ? 108 : 85, ar.height ? ar.bottom + 14 : 0), ph = Math.max(200, innerHeight - top - 105);
+  const pw = Math.max(200, innerWidth - 80 - viewRight()), ar = $('#ask').getBoundingClientRect(), top = Math.max($('#crumbs').classList.contains('show') && innerWidth > 820 ? 108 : 85, ar.height ? ar.bottom + 14 : 0), ph = Math.max(200, innerHeight - top - 105);
   cam.z = clamp(Math.min(pw / Math.max(b.w, 1), ph / Math.max(b.h, 1)), .2, 1.3);
   cam.x = 80 + pw / 2 - (b.x + b.w / 2) * cam.z; cam.y = top + ph / 2 - (b.y + b.h / 2) * cam.z; req(); save();
 }
-function viewCenter() { return toW(80 + Math.max(200, innerWidth - (panelOpen() && innerWidth > 820 ? 400 : 140)) / 2, innerHeight / 2); }
+function viewCenter() { return toW(80 + Math.max(200, innerWidth - 80 - viewRight()) / 2, innerHeight / 2); }
 
 // =====================================================================
 // inline text editor
@@ -2086,8 +2094,8 @@ $('#bLang').onclick = () => {
 };
 $('#langs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; setLang(b.dataset.l, true); closePopovers(); });
 $('#send').onclick = submit; $('#bCopyImg').onclick = copyImage; $('#bCopyMd').onclick = copyMd; $('#bDown').onclick = downloadAll;
-$('#bHide').onclick = () => { $('#panel').classList.add('hide'); $('#openPanel').classList.add('show'); };
-$('#openPanel').onclick = () => { $('#panel').classList.remove('hide'); $('#openPanel').classList.remove('show'); };
+$('#bHide').onclick = () => { $('#panel').classList.add('hide'); $('#openPanel').classList.add('show'); document.body.classList.remove('pnl'); };
+$('#openPanel').onclick = () => { $('#panel').classList.remove('hide'); $('#openPanel').classList.remove('show'); document.body.classList.add('pnl'); };
 $('#sent').onclick = () => $('#sent').classList.remove('show');
 $('#bBackMap').onclick = () => goUp();
 const notes = $('#notes');
@@ -2158,7 +2166,8 @@ function updateMode() {
   updateLegend();
 }
 let toastT = 0, toastFn = null;
-function toast(s, act) { const el = $('#toast'); $('#toastMsg').textContent = s; const b = $('#toastAct'); toastFn = act ? act.fn : null; b.textContent = act ? act.label : ''; b.style.display = act ? '' : 'none'; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), act ? 6000 : 2800); }
+function toast(s, act) { const el = $('#toast'); $('#toastMsg').textContent = s; const b = $('#toastAct'); toastFn = act ? act.fn : null; b.textContent = act ? act.label : ''; b.style.display = act ? '' : 'none'; el.classList.add('show'); toastLife(act ? act.ms || 6000 : 2800); }
+function toastLife(ms) { const el = $('#toast'); clearTimeout(toastT); toastT = setTimeout(() => { if (el.matches(':hover') || el.contains(document.activeElement)) return toastLife(1500); el.classList.remove('show'); }, ms); }   // a notice with a button stays while the pointer or focus is on it
 $('#toastAct').onclick = () => { const f = toastFn; toastFn = null; $('#toast').classList.remove('show'); if (f) f(); };
 
 function setLang(code, user) {
@@ -2326,16 +2335,50 @@ function liveFlush() {
 function syncText() {
   if (!session.daemon || !store.server || !D.id || (!S.els.length && !S.notes.trim() && !syncSig.startsWith(D.id + '\n'))) return;   // an empty page is not news, unless it has just been emptied
   const md = toMarkdown(), sig = D.id + '\n' + md; if (sig === syncSig) return; syncSig = sig;
-  store.api('POST', '/api/sync', { id:D.id, title:autoTitle(), markdown:md }).then(() => { if (!dirty) $('#saved').textContent = t('liveShared', new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })); }).catch(() => {});
+  return store.api('POST', '/api/sync', { id:D.id, title:autoTitle(), markdown:md }).then(() => { if (!dirty) $('#saved').textContent = t('liveShared', new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })); }).catch(() => {});
 }
 async function sendSnapshot(token, id) {   // the agent asked to see the canvas right now
   if (id !== D.id) return;
-  try { const md = toMarkdown(), c = await exportCanvas(2); await store.api('POST', '/api/snapshot', { token, id, title:autoTitle(), markdown:md, png:c ? c.toDataURL('image/png') : null }); } catch {}
+  try { const md = toMarkdown(), c = await exportCanvas(2); await store.api('POST', '/api/snapshot', { token, id, title:autoTitle(), markdown:md, png:c ? c.toDataURL('image/png') : null, empty:!S.els.length && !S.notes.trim() }); } catch {}
+}
+// ---------- canvases nobody is looking at: brought up to date in a hidden page of their own ----------
+let bgQ = Promise.resolve(); const bgWant = new Set();
+function bgSync(id, token) {
+  if (!session.daemon || !store.server || BG || !id || (!token && bgWant.has(id))) return;
+  if (!token) bgWant.add(id);
+  bgQ = bgQ.then(() => new Promise(done => {
+    bgWant.delete(id);
+    if (id === D.id) { if (token) sendSnapshot(token, id); return done(); }   // the user went there meanwhile: this tab takes it
+    const f = document.createElement('iframe'); let t = 0;
+    const end = () => { clearTimeout(t); removeEventListener('message', on); f.remove(); done(); };
+    const on = ev => { if (ev.source === f.contentWindow && ev.data && ev.data.dpbg === id) end(); };
+    addEventListener('message', on); t = setTimeout(end, 15000);
+    f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = '';
+    f.style.cssText = 'position:fixed;left:-12000px;top:0;width:1280px;height:800px;border:0;visibility:hidden;pointer-events:none';
+    f.src = '/?bg=' + encodeURIComponent(id) + (token ? '&t=' + encodeURIComponent(token) : '');
+    document.body.appendChild(f);
+  })).catch(() => {});
+}
+async function bgRun() {   // this page is the hidden helper: load the canvas, take what was queued for it, save, share its text, picture it if asked
+  let ok = false;
+  try {
+    if (session.daemon && store.server) {
+      MAPS = session.maps || []; VIZ = session.viz !== false; PROJECT = session.project || '';   // the text names the map it belongs to
+      const d = await store.get(BG);
+      if (d) loadDraft(d); else { newDraft(); D.id = BG; }
+      liveB = makeBase('live'); syncSig = D.id + '\n' + toMarkdown();   // only a change is news
+      await drain();
+      try { await store.api('POST', '/api/queue', { id:BG, bg:true, done:true }); } catch {}   // finished (even when nothing changed): a tab that opens it now reads it at once
+      const token = QS.get('t'); if (token) await sendSnapshot(token, BG);
+      ok = true;
+    }
+  } catch (err) { console.warn(err); }
+  try { parent.postMessage({ dpbg:BG, ok }, location.origin); } catch {}
 }
 // ---------- guided tour / focus ----------
 let tourI = -1, spot = null, panRaf = 0;
 function panTo(e) {
-  const b = bounds(e), sx = 80 + Math.max(200, innerWidth - (panelOpen() && innerWidth > 820 ? 400 : 140)) / 2, sy = innerHeight / 2;
+  const b = bounds(e), sx = 80 + Math.max(200, innerWidth - 80 - viewRight()) / 2, sy = innerHeight / 2;
   const x0 = cam.x, y0 = cam.y, z0 = cam.z, z1 = Math.max(cam.z, .85), x1 = sx - (b.x + b.w / 2) * z1, y1 = sy - (b.y + b.h / 2) * z1, t0 = performance.now();
   cancelAnimationFrame(panRaf);
   const step = now => { const k = Math.min(1, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (now - t0) / 320), q = 1 - Math.pow(1 - k, 3); cam.x = x0 + (x1 - x0) * q; cam.y = y0 + (y1 - y0) * q; cam.z = z0 + (z1 - z0) * q; req(); if (k < 1) panRaf = requestAnimationFrame(step); };
@@ -2365,7 +2408,7 @@ const mapOf = id => MAPS.find(m => m.id === id) || null, mapAt = p => MAPS.find(
 const curMap = () => session.daemon ? mapOf(D.id) : null;
 const curPrompt = () => session.prompt && (!session.promptId || session.promptId === D.id) ? session.prompt : '';   // a question belongs to the canvas it was asked on
 const canSub = () => !!(session.daemon && store.server && VIZ && curMap());
-const mapName = m => !m ? '' : m.path ? m.path.split('/').pop() : (PROJECT || m.title || t('mapHome'));
+const mapName = m => !m ? '' : m.path ? m.path.split('/').pop() : (m.title || PROJECT || t('mapHome'));   // the home map goes by what it says at its root; the folder's name only until it has one
 function parentMap(m) { if (!m || !m.path) return null; for (let q = m.path; ;) { q = q.includes('/') ? q.slice(0, q.lastIndexOf('/')) : ''; const x = mapAt(q); if (x || !q) return x; } }
 const mapsShut = new Set(store.lget('mapsShut') || []);
 const freshId = () => Date.now().toString(36) + uid().slice(0, 4);
@@ -2383,6 +2426,7 @@ $('#replyIn').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.k
 async function loadMaps() {
   if (!session.daemon || !store.server) return;
   try { const j = await store.api('GET', '/api/maps'); MAPS = j.maps || []; VIZ = j.viz !== false; PROJECT = j.project || PROJECT; for (const id of [...fresh]) if (!MAPS.some(m => m.id === id)) fresh.delete(id); } catch {}
+  for (const m of MAPS) if (m.pending && m.id !== D.id && !m.viewed) bgSync(m.id);   // what the agent sent while no browser was open
   renderCrumbs(); updateMode(); fabSig = ''; updateFab(); if ($('#drafts').classList.contains('show')) renderDrafts();
 }
 function navHash() { const m = curMap(); return m ? '#map/' + m.path.split('/').map(encodeURIComponent).join('/') : '#d/' + D.id; }
@@ -2395,7 +2439,7 @@ async function openCanvas0(id, opt) {   // show a canvas by id; an id nobody has
   if (editing) endEdit(); if (cmEl) closeCm(true);
   if (moved) {
     liveFlush(); await saveNow();
-    if (!(await openDraft(id))) { newDraft(); D.id = id; store.lset('cur', id); if (store.server) store.api('POST', '/api/state', { current:id }).catch(() => {}); setTool('pen'); }
+    if (!(await openDraft(id))) { newDraft(); D.id = id; store.lset('cur', id); if (store.server) store.api('POST', '/api/state', { current:id, c:CID }).catch(() => {}); setTool('pen'); }
     liveB = makeBase('live'); syncSig = '';
     if (!opt.nopush) { try { history.pushState({ id }, '', navHash()); } catch {} }
   }
@@ -2404,22 +2448,33 @@ async function openCanvas0(id, opt) {   // show a canvas by id; an id nobody has
   if (!liveB) liveB = makeBase('live');
   updateMode(); renderCrumbs(); hud(); req();
   if (moved && S.els.length) fitView();   // arriving on a map always shows all of it, whatever screen it was last seen on
+  if (D.show) {   // what the agent wanted to show while the user was elsewhere: shown now that they are here
+    const s = D.show; delete D.show; save();
+    setTimeout(() => { if (D.id !== id) return; if (s.tour && D.tour) tourShow(0); else if (s.focus) { const e = findByText(parseTags(s.focus).text); if (e) { spot = e.id; panTo(e); setTimeout(() => { if (spot === e.id && tourI < 0) { spot = null; req(); } }, 4000); } } }, 450);
+  }
   if (S.els.some(e => e.sub && e.type !== 'arrow')) tip1('sub', t('tipSub'));
   return true;
 }
 addEventListener('popstate', ev => { const id = ev.state && ev.state.id; if (session.daemon && id && id !== D.id) openCanvas(id, { nopush:true }); });   // the browser's Back button walks back up too
+function hashTarget() {   // the canvas a link names: #map/<path> (#map/ alone is the home map) or #d/<id>
+  const h = location.hash || '', dec = s => { try { return decodeURIComponent(s); } catch { return s; } };
+  let m = /^#map\/?(.*)$/.exec(h); if (m) { const x = mapAt(normPath(m[1].split('/').map(dec).join('/'))); return x ? x.id : ''; }
+  m = /^#d\/([a-z0-9]{1,40})$/i.exec(h); return m ? m[1] : '';
+}
+addEventListener('hashchange', () => { if (!session.daemon || BG) return; const id = hashTarget(); if (id && id !== D.id) openCanvas(id, { nopush:true }); });   // a link or an address typed by hand
 async function drain() {   // take what the agent queued for the canvas on screen
   if (!session.daemon || !store.server || !D.id) return;
-  let ops = []; try { ops = (await store.api('POST', '/api/queue', { id:D.id })).ops || []; } catch { return; }
+  let ops = []; try { ops = (await store.api('POST', '/api/queue', { id:D.id, bg:!!BG })).ops || []; } catch { return; }
   const blank = !S.els.length && !S.notes.trim();
   for (const op of ops) {
     if (!op || typeof op !== 'object') continue;
     if (op.seed != null && !S.els.length && !S.notes.trim()) {
-      if (applySeed(op.seed)) { D.base = makeBase('agent'); H.undo = []; H.redo = []; hudSig = ''; save(); liveB = makeBase('live'); setTool('select'); toast(t('seeded')); if (D.tour) setTimeout(() => tourShow(0), 600); }
+      if (applySeed(op.seed)) { D.base = makeBase('agent'); H.undo = []; H.redo = []; hudSig = ''; save(); liveB = makeBase('live'); setTool('select'); toast(t('seeded')); if (D.tour) { if (BG) D.show = { tour:1 }; else setTimeout(() => tourShow(0), 600); } }
     } else applyPush(op.seed != null ? { add:op.seed } : op);
   }
   if (blank && S.els.length && !D.base) { D.base = makeBase('agent'); H.undo = []; H.redo = []; hudSig = ''; fitView(); setTool('select'); save(); liveB = makeBase('live'); }   // the agent filled an empty page: from here on the user's edits are reported against it
-  if (ops.length) { await saveNow(); syncText(); renderCrumbs(); }
+  if (ops.length) { await saveNow(); await syncText(); renderCrumbs(); }
+  return ops.length;
 }
 const linkSpot = e => { const b = bounds(e); return { x:b.x + 3, y:b.y + b.h + 1, r:8.5 }; };
 let overLink = '';
@@ -2516,10 +2571,15 @@ function applyPush(o) {
     ucKey = null; hudSig = ''; fabSig = ''; save(); liveB = makeBase('live');
   }
   if (typeof o.say === 'string' && o.say.trim()) { session.prompt = o.say.trim(); toast(t('liveSay', session.prompt)); }
+  if (BG) {   // nobody is looking: what was meant to be shown waits for the user's next visit
+    if (Array.isArray(o.tour)) { setTour(o.tour); if (D.tour) D.show = { tour:1 }; save(); }
+    else if (o.focus || linked) { D.show = { focus:String(o.focus || flat(linked.text)) }; save(); }
+    return;
+  }
   updateLegend(); hud(); req();
   if (linked) { const id = linked.id; spot = id; toast(t('subAdded', flat(linked.text))); setTimeout(() => { if (spot === id && tourI < 0) { spot = null; req(); } }, 5000); }
   else if (touched && !o.focus && !Array.isArray(o.tour)) {   // the camera stays where the user left it; what landed out of sight gets a notice with a way to see it
-    const right = innerWidth - (panelOpen() && innerWidth > 820 ? 400 : 0);
+    const right = innerWidth - (panelOpen() ? viewRight() : 0);
     const off = S.els.filter(e => !had.has(e.id) && e.type !== 'arrow').filter(e => { const b = bounds(e), x = (b.x + b.w / 2) * cam.z + cam.x, y = (b.y + b.h / 2) * cam.z + cam.y; return x < 0 || y < 60 || x > right || y > innerHeight - 60; }).length;
     if (off) setTimeout(() => toast(t('addedOff', off), { label:L.tips.fit, fn:() => fitView() }), typeof o.say === 'string' && o.say.trim() ? 2900 : 0);
   }
@@ -2535,15 +2595,16 @@ function onEvent(o) {   // one message from the board process
   if (typeof o.prompt === 'string') { session.prompt = o.prompt; session.promptId = o.promptId || o.open || ''; session.asking = !!o.asking; session.autoAsk = false; updateMode(); if (o.prompt && document.hidden) document.title = '● ' + t('title'); }
   if (o.open) { const was = D.id; openCanvas(o.open).then(() => { if (was && was !== D.id && mapOf(was)) toast(t('askOpened')); }); }
   if (o.queue) {
-    const qid = o.queue, made = o.made;   // decided when its turn comes, not when the message arrived: the user may be on the way to another canvas
+    const qid = o.queue, made = o.made, viewed = o.viewed;   // decided when its turn comes, not when the message arrived: the user may be on the way to another canvas
     navQ = navQ.then(async () => {
       if (qid === D.id) return openCanvas0(qid, {});
+      if (!viewed) bgSync(qid);   // no tab shows it: it is brought up to date in the background, so the agent can read it and it is ready when the user opens it
       await loadMaps(); const m = mapOf(qid); if (m) { fresh.add(qid); renderCrumbs(); if ($('#drafts').classList.contains('show')) renderDrafts(); }
-      if (!made) toast(m ? t('mapChanged', mapName(m)) : t('pageChanged'), { label:t('mapOpen'), fn:() => openCanvas(qid) });
+      if (!made) toast(m ? t('mapChanged', mapName(m)) : t('pageChanged'), { label:t('mapOpen'), fn:() => openCanvas(qid), ms:15000 });
     }).catch(err => { console.warn(err); });
   }
   if (typeof o.say === 'string' && o.say.trim()) { if (!session.asking) { session.prompt = o.say.trim(); session.promptId = ''; } toast(t('liveSay', o.say.trim())); updateMode(); }   // a question that is still waiting keeps its place
-  if (o.want === 'snapshot') sendSnapshot(o.token, o.id);
+  if (o.want === 'snapshot') { if (o.id === D.id) sendSnapshot(o.token, o.id); else if (!o.viewed) bgSync(o.id, o.token); }   // a canvas another tab shows is pictured by that tab
   if (o.saved && o.saved === D.id && o.cid !== CID) { clearTimeout(mirrorT); mirrorT = setTimeout(mirror, 250); }
 }
 let mirrorT = 0;
@@ -2553,7 +2614,7 @@ async function mirror() {   // another tab or device saved the canvas this one s
   const id = D.id; let d = null; try { d = await store.api('GET', '/api/drafts/' + id); } catch { return; }
   if (!d || D.id !== id || dirty || editing || drag) return;
   const s = JSON.stringify(d.els || []); if (s === lastSnap && (d.notes || '') === S.notes) return;
-  S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' }; D.title = d.title; D.updated = d.updated; D.sentAt = d.sentAt || 0; D.persisted = true; if (d.base) D.base = d.base; if (d.tour) D.tour = d.tour;
+  S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' }; D.title = d.title; D.updated = d.updated; D.sentAt = d.sentAt || 0; D.persisted = true; if (d.base) D.base = d.base; if (d.tour) D.tour = d.tour; if (d.show) D.show = d.show;
   if (s !== lastSnap) { H.undo.push(lastSnap); if (H.undo.length > 200) H.undo.shift(); H.redo = []; }   // the other tab's change is one step here too, so Undo never skips over it
   reindex(); imgCache.clear(); mcache.clear(); lastSnap = s; for (const k of [...sel]) if (!byId(k)) sel.delete(k);
   $('#notes').value = S.notes; hudSig = ''; fabSig = ''; liveB = makeBase('live'); syncSig = ''; updateLegend(); hud(); updateFab(); req();
@@ -2562,9 +2623,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && do
 
 async function boot() {
   resize();
-  if (innerWidth <= 900) $('#bHide').onclick();   // small screens: canvas first, words one tap away
+  if (innerWidth <= 900) $('#bHide').onclick(); else document.body.classList.add('pnl');   // small screens: canvas first, words one tap away
   if (location.protocol.startsWith('http')) { try { const r = await fetch('/api/session', { cache:'no-store' }); if (r.ok) { session = Object.assign({ mode:'agent' }, await r.json()); store.server = true; } } catch {} }
+  if (session.daemon && !session.asking && innerWidth <= 1100 && panelOpen()) $('#bHide').onclick();   // a live map in a narrow pane (an app's browser pane) wants the width too
   setLang(store.lget('lang') || pickLang([session.lang, ...(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])]));
+  if (BG) return bgRun();
   if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0) showFinger();
   await store.syncUp();
   if (!session.prompt && session.map) { session.prompt = t('mapAsk'); session.autoAsk = true; }
@@ -2572,7 +2635,8 @@ async function boot() {
   let opened = false;
   if (session.daemon) {   // shared board: the process tells us which canvas to show; what the agent drew waits in its queue
     MAPS = session.maps || []; VIZ = session.viz !== false; PROJECT = session.project || '';
-    const id = session.open || cur; if (id) opened = await openCanvas(id, { nopush:true });
+    const id = (session.asking && session.open) || hashTarget() || session.open || cur; if (id) opened = await openCanvas(id, { nopush:true });   // a reload stays on the canvas in the address, unless the agent is waiting for an answer
+    for (const m of MAPS) if (m.pending && m.id !== D.id && !m.viewed) bgSync(m.id);   // what the agent sent while no browser was open
     if (VIZ) tip1('live', t('tipLive'));
     try { history.replaceState({ id:D.id }, '', navHash()); } catch {}
   }
@@ -2586,8 +2650,8 @@ async function boot() {
   if (session.mode === 'live' && store.server) {
     if (!liveB) liveB = makeBase('live');
     try {
-      const es = new EventSource('/api/events'); let first = true;
-      es.onopen = () => { if (!first) { store.server = true; store.downAt = 0; store.syncUp().then(() => { loadMaps(); navQ = navQ.then(() => openCanvas0(D.id, {})).catch(() => {}); }); } first = false; };   // reconnected: first hand back what was drawn meanwhile, then catch up on what was missed
+      const es = new EventSource('/api/events?c=' + CID); let first = true;
+      es.onopen = () => { if (!first) { store.server = true; store.downAt = 0; store.api('POST', '/api/state', { current:D.id, c:CID }).catch(() => {}); store.syncUp().then(() => { loadMaps(); navQ = navQ.then(() => openCanvas0(D.id, {})).catch(() => {}); }); } first = false; };   // reconnected: first hand back what was drawn meanwhile, then catch up on what was missed
       es.onmessage = ev => { try { onEvent(JSON.parse(ev.data)); } catch (err) { console.warn(err); } };
     } catch {}
   }

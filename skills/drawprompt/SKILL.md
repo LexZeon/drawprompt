@@ -83,7 +83,7 @@ $DP --update update.json        # or:  $DP --say "<one line for the user>"
  "tour": [["Login", "one sentence about it"]]}
 ```
 
-Every field is optional. `map` picks the canvas: a map path, `"home"`, or the `draft:` id of any other page. Without it the update goes to the home map, unless a page you opened yourself is in play (a plan you put up with `--live --seed`, or a question that is still open): then it goes there, and the reply says so. States: `done | doing | todo | new | changed | none`. `add` also takes a plain outline: a line that names a node already on the map grows that node (and takes its tag), so `"add": "Backend\n  [new] Queue"` puts Queue under the existing Backend instead of drawing a second Backend. The command answers `shown` when the user is looking at that map, `queued` when they are elsewhere (they get a notice with an Open button) or have no browser open.
+Every field is optional. `map` picks the canvas: a map path, `"home"`, or the `draft:` id of any other page. Without it the update goes to the home map, unless a page you opened yourself is in play (a plan you put up with `--live --seed`, or a question that is still open): then it goes there, and the reply says so. States: `done | doing | todo | new | changed | none`. `add` also takes a plain outline: a line that names a node already on the map grows that node (and takes its tag), so `"add": "Backend\n  [new] Queue"` puts Queue under the existing Backend instead of drawing a second Backend. The command answers `shown` when the user is looking at that map; `sent` when they are on another canvas (their browser applies it in the background, so `--read` already shows it, and they get a notice with an Open button); `queued` when no browser has the board open (it is applied as soon as one does).
 
 **c. Go deeper with sub-maps.** A map is a tree of maps. Keep each one to about 30 nodes; when a part needs detail, give it its own map. The name is a path, which is also how you categorise: `Backend/Auth` sits under `Backend`.
 
@@ -111,10 +111,12 @@ The board also has a one-line reply box and a **Pause** button, so the inbox can
 
 ```bash
 $DP --read              # the canvas on the user's screen right now
-$DP --read home         # or any map by path: --read "Backend/Auth"
+$DP --read home         # or any map by path: --read "Backend/Auth", or a page by its draft id
 ```
 
-Prints the image path and the text, exactly as it stands, including what the user added.
+Prints the image path and the text as they stand now, including what the user added and your own updates, also for a map the user is not looking at. That needs the board open in a browser; without one you get the text as last seen, and the reply says which of your updates are not in it yet.
+
+**When the user is away from this computer** (following from a phone or another device, where `127.0.0.1` does not open): keep the board open in your app's own browser pane if it has one, and send them the image `--read` prints. It is drawn on a light background, whatever theme they use. Do not turn on `--lan` for this unless they ask.
 
 **Manners.** Say once that the map is open and where; do not narrate every update. Never rebuild a map the user has edited: change it with `--update`. If the inbox or the block says the user **turned live visualization off**, stop updating maps unless they ask (`--viz on|off` does the same from your side; off = the board opens only for `--ask` and closes after the hand-over). Leave the board running when you finish; `--stop` only when the user is done with it (it also exits by itself after 8 idle hours). Drafts and maps are always kept.
 
