@@ -18,7 +18,9 @@ The user sent you this repository and asked you to install it. DrawPrompt is an 
 
    It copies the skill to the shared skills folder `~/.agents/skills` and to every agent it finds that needs a copy of its own, and prints where it went. If your sandbox keeps the home folder read-only, it installs into this project (`.agents/skills`) instead and says so. It installs nothing else and needs no network. Exit code 0 means installed; anything else prints what to do next.
 4. The downloaded `drawprompt` folder is not needed any more. Delete it if you created it inside the user's project. If your harness refuses the deletion, leave it and tell the user they can delete that folder.
-5. Tell the user in one or two sentences: where it was installed; that the board opens in their browser and stays open; that while you work you keep a map of the project on it, they can add to it at any time, and they can switch that off in the board's **Maps · Drafts** menu.
+5. Tell the user in one or two sentences: where it was installed; that the board opens beside the chat if your app has its own browser pane, otherwise in their browser, and stays open; that while you work you keep a map of the project on it, they can add to it at any time, and they can switch that off in the board's **Maps · Drafts** menu.
+
+If the user asked you to open the board too, do it now. **Does your app have its own browser or preview pane** (Claude desktop, Codex, Antigravity, Cursor, VS Code and the like)? Open the board there: start it with `--live --no-open` and open the `http://127.0.0.1:...` link it prints in that pane. Without such a pane, leave `--no-open` off and their default browser opens.
 
 The skill works right away: read the `SKILL.md` the installer points to and follow it. An agent that was already running may list it as a skill only in a new chat or after a restart.
 

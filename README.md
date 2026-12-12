@@ -78,7 +78,7 @@ A coding agent is an AI that can work on your own computer: read and change file
 
    The agent downloads DrawPrompt and installs it. It needs [Node.js](https://nodejs.org) for this, a free program that lets your computer run the small script that opens the board. If the agent says Node.js is missing, download the version marked **LTS** from nodejs.org, install it by clicking Next until it finishes, and send the sentence again.
 3. Close the agent and open it again, so it notices the new skill.
-4. Say **"Open the sketch board"**. Your browser opens the board, and the agent's question is shown at the top.
+4. Say **"Open the sketch board"**. The board opens beside the chat if your agent's app has its own browser pane, otherwise in your browser. The agent's question is shown at the top.
 5. Draw. When you are done, click the big dark button on the right, **Hand to agent**. A red **SENT** stamp appears.
 
    <img src="https://raw.githubusercontent.com/LexZeon/drawprompt/media/docs/media/sent.png" alt="The board after handing over: a red SENT stamp and the words 'Handed to your agent'" width="640">
