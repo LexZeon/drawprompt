@@ -153,3 +153,25 @@ test('ask and wait: the agent gets the picture the user hands over, or the line 
     assert.match(r2.stdout, /^DRAWPROMPT_REPLY[\s\S]*B, please/);
   } finally { await stopBoard(sb); rmrf(sb.root); }
 });
+
+test('two hand-overs with the same name in the same second: both are kept, each with its own words and picture', async () => {
+  const sb = sandbox('twice'), port = await freePort();
+  try {
+    const r0 = await run([BRIDGE, '--live', '--no-open', '--port', String(port), '--lang', 'en'], { cwd: sb.proj, env: sb.env });
+    assert.equal(r0.code, 0, r0.stderr);
+    const hand = (markdown, png) => req(port, 'POST', '/api/submit', { body: { title: 'Login page', markdown, png, scene: { id: 'aaaa1111', els: [], notes: markdown }, draftId: 'aaaa1111' } });
+    const all = [];
+    for (let i = 0; i < 4; i++) all.push((await hand('version ' + i, i === 0 ? PNG_1PX : null)).json.dir);   // faster than the clock of the folder names
+    assert.equal(new Set(all).size, 4, 'four folders: ' + all.map(d => path.basename(d)).join(', '));
+    all.forEach((d, i) => {
+      assert.equal(fs.readFileSync(path.join(d, 'sketch.md'), 'utf8'), 'version ' + i);
+      assert.equal(JSON.parse(fs.readFileSync(path.join(d, 'scene.json'), 'utf8')).notes, 'version ' + i);
+      assert.equal(fs.existsSync(path.join(d, 'sketch.png')), i === 0, 'only the first had a picture');
+    });
+    const last = await run([BRIDGE, '--latest'], { cwd: sb.proj, env: sb.env });
+    assert.match(last.stdout, /version 3/); assert.doesNotMatch(last.stdout, /^image:/m);
+    assert.ok(last.stdout.includes('brief: ' + path.join(all[3], 'sketch.md')), 'the agent is pointed at the folder that never changes again, not at latest/: ' + last.stdout);
+    const inbox = await run([BRIDGE, '--inbox'], { cwd: sb.proj, env: sb.env });
+    for (const d of all) assert.ok(inbox.stdout.includes(d), 'the inbox names every hand-over');
+  } finally { await stopBoard(sb); rmrf(sb.root); }
+});

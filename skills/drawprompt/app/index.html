@@ -36,6 +36,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .pill:hover{color:var(--ink);background:rgb(var(--hi) / .9)}
 .pill svg.i{width:15px;height:15px}
 #saved{font-size:11px;color:var(--ink3);pointer-events:none;white-space:nowrap}
+#saved.bad{color:var(--seal);font-weight:600}
 #drafts{top:60px;left:16px;width:330px;max-height:72vh;overflow:auto;padding:12px;display:none;z-index:6}
 #drafts.show{display:block}
 #drafts h4{margin:10px 4px 6px;font-size:11.5px;letter-spacing:1.5px;color:var(--ink2);font-weight:600}
@@ -231,9 +232,9 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
 #langs button{display:block;width:100%;text-align:left;height:36px;padding:0 12px;border-radius:9px;font-size:13px;color:var(--ink)}
 #langs button:hover{background:rgb(var(--lo) / .06)}
 #langs button.on{background:var(--ink);color:var(--paper)}
-#toast{left:50%;bottom:78px;transform:translateX(-50%) translateY(8px);padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;border-radius:12px;z-index:12;display:flex;gap:12px;align-items:center;max-width:90vw}
+#toast{left:50%;bottom:78px;transform:translateX(-50%) translateY(8px);padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;border-radius:12px;z-index:12;display:flex;gap:12px;align-items:center;width:max-content;max-width:min(90vw,640px)}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
-#toast button{color:var(--indigo);font-weight:700}
+#toast button{color:var(--indigo);font-weight:700;white-space:nowrap;flex:none}
 
 .help{left:16px;bottom:76px;width:350px;padding:16px 18px;display:none;font-size:12.5px;line-height:1.9;color:var(--ink2);z-index:6}
 .help.show{display:block}
@@ -287,6 +288,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   #dock{left:10px;top:122px;transform:none;max-height:calc(100vh - 204px);overflow-y:auto;scrollbar-width:none}
   #ask{top:122px;left:70px;right:10px}
   #reply{flex-wrap:wrap}
+  #toast{left:calc(50% + 30px);max-width:calc(100vw - 84px)}   /* beside the tools, not over them */
   #reply input{flex:1 1 110px}
   #hint{left:calc(50% + 30px);width:calc(100vw - 100px);top:auto;bottom:88px;transform:translateX(-50%)}
   #hint .big{font-size:24px}
@@ -423,7 +425,7 @@ zh: {
   tplG1:'让 Agent 一次听懂 · 填空就行', tplG2:'画结构 · 插入后双击改字', rec:'推荐',
   empty:'画布还是空的，先画点什么或写几句', emptyCanvas:'画布是空的', cleared:'已清空', undoBtn:'撤销',
   copied:'图片已复制，粘贴到 Claude Code / Codex 对话里就行', copyFail:'浏览器不让复制图片，已改为下载', mdCopied:'文字说明已复制',
-  sendFail:'没送出去：{0}。草稿没丢，可以先用「复制图片」', quota:'浏览器暂存空间满了（图片较大），草稿仍会存到磁盘',
+  sendFail:'没送出去：{0}。草稿没丢，可以先用「复制图片」', quota:'浏览器暂存空间满了（图片较大），草稿仍会存到磁盘', notSaved:'还没存上', notSavedBoth:'还没存上：浏览器和磁盘都写不进去。先别关页面，会一直重试', notSavedHere:'还没存上：浏览器存不下了。先别关页面，会一直重试', saveCopy:'下载一份', savedAgain:'好了，已经存上', bothChanged:'另一个标签页也改了同一处文字。你的留在这里，另一份存成了草稿', delFail:'没删掉：现在连不上画板程序，它存在磁盘上。稍后再试', copyOpened:'已打开你下载的那份', copyBad:'这个文件不是画板的副本',
   imgAdded:'图片已放上来，可以直接在上面圈画标注', fileAdded:'文件已放上来。拖到方块上就附在它上面，也可以用连线连起来', fileNameOnly:'只记下了文件名：直接打开的画板读不到文件在哪', fileBig:'文件比较大，没有拷贝。双击卡片，把它的完整路径贴进去就行', dirNoPath:'没在项目里找到这个文件夹。双击卡片，把它的完整路径贴进去', attachedTo:'已附到「{0}」上，拖开就取消', pathPh:'粘贴完整路径，按回车', pathBad:'这台电脑上找不到这个路径', pathOk:'已记下它的位置', fileMetaNo:'还不知道位置', fileMetaCopy:'已存一份副本', listToMap:'已把列表变成思维导图', tplTip:'双击任意文字就能改；选中节点按 Tab 加子项',
   stamps:{ ok:['✓', '没问题'], no:['✕', '不要'], q:['?', '有疑问'], bang:['!', '重要 / 优先'], stop:['停', '先别动这里'] }, fabCm:'留言', cmPh:'想对这里说什么？回车保存', cmMic:'语音', cmDel:'删掉', cmOk:'好了', openRef:'打开', tourLab:'Agent 讲解', tourPrev:'上一步', tourNext:'下一步', tourEnd:'结束', tourAgain:'再讲一遍', legend:'● 做完  ◐ 正在做  ○ 还没动  ＋ 新增  ～ 改过', modeLive:'和 {0} 共享中：你加的、盖的章、写的字它都看得到。按钮是把整张图现在交给它', liveSay:'Agent：{0}', liveSent:'已告诉 Agent', liveSentS:'画板可以一直开着，Agent 的进度会实时出现在图上。\n你随时可以盖章、留言，或者改完再交一次。', planTitle:'计划', optTitle:'方案 {0}', tplG3:'不只写代码', tidied:'已整理', seeded:'Agent 先画了个草稿，随便改', redrawn:'Agent 重画了这张图，要找回原来的可以撤销', chg:'你的改动 {0} 处，会一起告诉 Agent', chgZero:'还没改动；原样交回 = 确认这张图', mapAsk:'这是我理解的项目地图。哪里不对直接改：改名、拖动、连线、圈出来都行，改完交给我。', penSeen:'检测到手写笔：手指改为移动画布，笔来画',
   outlineApplied:'大纲已应用到画布', outlineEmpty:'大纲是空的',
@@ -477,7 +479,7 @@ en: {
   tplG1:'Get understood in one go · fill the blanks', tplG2:'Structure · double-click to edit', rec:'START HERE',
   empty:'The canvas is empty. Draw something or write a few words first', emptyCanvas:'Canvas is empty', cleared:'Cleared', undoBtn:'Undo',
   copied:'Image copied. Paste it into your Claude Code / Codex chat', copyFail:'Browser blocked image copy; downloaded instead', mdCopied:'Text copied',
-  sendFail:'Could not send: {0}. Your draft is safe; use Copy image for now', quota:'Browser storage is full (large images); the draft is still saved to disk',
+  sendFail:'Could not send: {0}. Your draft is safe; use Copy image for now', quota:'Browser storage is full (large images); the draft is still saved to disk', notSaved:'Not saved yet', notSavedBoth:'Not saved yet: neither the browser nor the disk took it. Keep this page open; it keeps trying', notSavedHere:'Not saved yet: the browser has no room left. Keep this page open; it keeps trying', saveCopy:'Download a copy', savedAgain:'Done, it is saved now', bothChanged:'Another tab changed the same words. Yours stay here; the other version is now a draft', delFail:'Not deleted: the board is not answering and the draft is on disk. Try again later', copyOpened:'Opened the copy you downloaded', copyBad:'This file is not a copy of a board',
   imgAdded:'Image placed. Draw right on top of it to annotate', fileAdded:'File placed. Drop it on a block to attach it, or connect it with a line', fileNameOnly:'Only the name was kept: a board opened from disk cannot tell where a file lives', fileBig:'Large file, not copied. Double-click the card and paste its full path', dirNoPath:'Folder not found in the project. Double-click the card and paste its full path', attachedTo:'Attached to "{0}". Drag it away to detach', pathPh:'Paste the full path, press Enter', pathBad:'No such path on this computer', pathOk:'Location saved', fileMetaNo:'location unknown', fileMetaCopy:'copy saved', listToMap:'Turned your list into a mind map', tplTip:'Double-click any text to edit; select a node and press Tab for a child',
   stamps:{ ok:['✓', 'Fine'], no:['✕', 'No'], q:['?', 'Question'], bang:['!', 'Important / first'], stop:['Hold', 'Do not touch this yet'] }, fabCm:'Note', cmPh:'What do you want to say about this? Enter saves', cmMic:'Voice', cmDel:'Remove', cmOk:'Done', openRef:'Open', tourLab:'Agent walkthrough', tourPrev:'Back', tourNext:'Next', tourEnd:'Close', tourAgain:'Replay walkthrough', legend:'● done  ◐ in progress  ○ not started  ＋ new  ～ changed', modeLive:'Shared with {0}: it sees what you add, stamp or write here. The button hands over the whole picture right now', liveSay:'Agent: {0}', liveSent:'Told the agent', liveSentS:'Keep the board open: the agent\'s progress shows up on the picture as it works.\nStamp, leave notes, or edit and hand it over again any time.', planTitle:'Plan', optTitle:'Option {0}', tplG3:'Beyond code', tidied:'Tidied', seeded:'Your agent drafted this first. Change anything', redrawn:'Your agent redrew this map. Undo brings the old one back', chg:'{0} edit(s) of yours will be reported to the agent', chgZero:'No edits yet. Handing it back as is = confirming it', mapAsk:'This is the project as I understand it. Fix whatever is wrong: rename, drag, connect, circle things. Hand it back when done.', penSeen:'Pen detected: finger now pans, pen draws',
   outlineApplied:'Outline applied to canvas', outlineEmpty:'Outline is empty',
@@ -531,7 +533,7 @@ ja: {
   tplG1:'一度で Agent に伝える · 空欄を埋めるだけ', tplG2:'構造を描く · ダブルクリックで編集', tplG3:'コード以外にも', rec:'おすすめ',
   empty:'キャンバスが空です。何か描くか、数行書いてください', emptyCanvas:'キャンバスが空です', cleared:'消去しました', undoBtn:'元に戻す',
   copied:'画像をコピーしました。Claude Code / Codex のチャットに貼り付けてください', copyFail:'ブラウザが画像コピーを拒否したため、ダウンロードしました', mdCopied:'テキストをコピーしました',
-  sendFail:'送れませんでした：{0}。下書きは無事です。ひとまず「画像をコピー」を使ってください', quota:'ブラウザの保存領域がいっぱいです（画像が大きい）。下書きはディスクに保存されます',
+  sendFail:'送れませんでした：{0}。下書きは無事です。ひとまず「画像をコピー」を使ってください', quota:'ブラウザの保存領域がいっぱいです（画像が大きい）。下書きはディスクに保存されます', notSaved:'まだ保存できていません', notSavedBoth:'まだ保存できていません。ブラウザにもディスクにも書き込めません。ページを閉じずにお待ちください。再試行を続けます', notSavedHere:'まだ保存できていません。ブラウザの空きがありません。ページを閉じずにお待ちください。再試行を続けます', saveCopy:'コピーを保存', savedAgain:'保存できました', bothChanged:'別のタブも同じ文字を変更しました。こちらの内容はそのまま残し、もう一方は下書きにしました', delFail:'削除できませんでした。ボードにつながらず、下書きはディスクに残っています。あとでもう一度お試しください', copyOpened:'ダウンロードしたコピーを開きました', copyBad:'このファイルはボードのコピーではありません',
   imgAdded:'画像を置きました。そのまま上に書き込めます', fileAdded:'ファイルを置きました。ブロックの上にドロップすると添付できます。線でつなぐこともできます', fileNameOnly:'名前だけ記録しました。ディスクから直接開いたボードでは、ファイルの場所を取得できません', fileBig:'大きいファイルなのでコピーしていません。カードをダブルクリックしてフルパスを貼り付けてください', dirNoPath:'プロジェクト内にこのフォルダが見つかりません。カードをダブルクリックしてフルパスを貼り付けてください', attachedTo:'「{0}」に添付しました。ドラッグで引き離すと外れます', pathPh:'フルパスを貼り付けて Enter', pathBad:'このパソコンにそのパスはありません', pathOk:'場所を記録しました', fileMetaNo:'場所が不明', fileMetaCopy:'コピーを保存済み', listToMap:'リストをマインドマップにしました', tplTip:'文字はダブルクリックで編集。ノードを選んで Tab で子を追加',
   stamps:{ ok:['✓', '問題なし'], no:['✕', 'いらない'], q:['?', '質問あり'], bang:['!', '重要 / 先に'], stop:['保留', 'まだ触らないで'] }, fabCm:'メモ', cmPh:'ここについて言いたいことは？ Enter で保存', cmMic:'音声', cmDel:'削除', cmOk:'OK', openRef:'開く',
   tourLab:'Agent の案内', tourPrev:'戻る', tourNext:'次へ', tourEnd:'閉じる', tourAgain:'もう一度案内', legend:'● 完了  ◐ 作業中  ○ 未着手  ＋ 新規  ～ 変更',
@@ -594,7 +596,7 @@ ko: {
   tplG1:'한 번에 Agent에게 전하기 · 빈칸만 채우세요', tplG2:'구조 그리기 · 더블클릭으로 수정', tplG3:'코드 외 활용', rec:'추천',
   empty:'캔버스가 비어 있습니다. 먼저 그리거나 몇 줄 적어 주세요', emptyCanvas:'캔버스가 비어 있습니다', cleared:'비웠습니다', undoBtn:'실행 취소',
   copied:'이미지를 복사했습니다. Claude Code / Codex 대화에 붙여넣으세요', copyFail:'브라우저가 이미지 복사를 막아 다운로드했습니다', mdCopied:'텍스트를 복사했습니다',
-  sendFail:'보내지 못했습니다: {0}. 초안은 그대로 남아 있습니다. 우선 "이미지 복사"를 쓰세요', quota:'브라우저 저장 공간이 찼습니다(이미지가 큼). 초안은 디스크에는 그대로 저장됩니다',
+  sendFail:'보내지 못했습니다: {0}. 초안은 그대로 남아 있습니다. 우선 "이미지 복사"를 쓰세요', quota:'브라우저 저장 공간이 찼습니다(이미지가 큼). 초안은 디스크에는 그대로 저장됩니다', notSaved:'아직 저장되지 않음', notSavedBoth:'아직 저장되지 않았습니다. 브라우저와 디스크 모두 쓰지 못했습니다. 페이지를 닫지 마세요. 계속 다시 시도합니다', notSavedHere:'아직 저장되지 않았습니다. 브라우저에 공간이 없습니다. 페이지를 닫지 마세요. 계속 다시 시도합니다', saveCopy:'사본 내려받기', savedAgain:'이제 저장되었습니다', bothChanged:'다른 탭에서도 같은 글을 바꿨습니다. 내 것은 여기에 남고, 다른 버전은 초안으로 저장했습니다', delFail:'삭제하지 못했습니다. 보드에 연결되지 않고 초안은 디스크에 있습니다. 나중에 다시 시도하세요', copyOpened:'내려받은 사본을 열었습니다', copyBad:'이 파일은 보드 사본이 아닙니다',
   imgAdded:'이미지를 올렸습니다. 그 위에 바로 표시하세요', fileAdded:'파일을 올렸습니다. 블록 위에 놓으면 첨부되고, 선으로 이을 수도 있습니다', fileNameOnly:'이름만 기록했습니다. 디스크에서 직접 연 보드는 파일 위치를 알 수 없습니다', fileBig:'파일이 커서 복사하지 않았습니다. 카드를 더블클릭해 전체 경로를 붙여넣으세요', dirNoPath:'프로젝트에서 이 폴더를 찾지 못했습니다. 카드를 더블클릭해 전체 경로를 붙여넣으세요', attachedTo:'"{0}"에 첨부했습니다. 끌어서 떼면 해제됩니다', pathPh:'전체 경로를 붙여넣고 Enter', pathBad:'이 컴퓨터에 그런 경로가 없습니다', pathOk:'위치를 기록했습니다', fileMetaNo:'위치 모름', fileMetaCopy:'사본 저장됨', listToMap:'목록을 마인드맵으로 바꿨습니다', tplTip:'글자는 더블클릭으로 수정. 노드를 선택하고 Tab으로 하위 추가',
   stamps:{ ok:['✓', '괜찮음'], no:['✕', '안 됨'], q:['?', '질문 있음'], bang:['!', '중요 / 먼저'], stop:['보류', '아직 건드리지 말 것'] }, fabCm:'메모', cmPh:'이 부분에 대해 하고 싶은 말은? Enter로 저장', cmMic:'음성', cmDel:'지우기', cmOk:'확인', openRef:'열기',
   tourLab:'Agent 안내', tourPrev:'이전', tourNext:'다음', tourEnd:'닫기', tourAgain:'다시 안내', legend:'● 완료  ◐ 진행 중  ○ 시작 전  ＋ 새로 추가  ～ 변경',
@@ -657,7 +659,7 @@ es: {
   tplG1:'Que te entiendan a la primera · rellena los huecos', tplG2:'Estructura · doble clic para editar', tplG3:'Más allá del código', rec:'EMPIEZA AQUÍ',
   empty:'El lienzo está vacío. Dibuja algo o escribe unas palabras', emptyCanvas:'El lienzo está vacío', cleared:'Vaciado', undoBtn:'Deshacer',
   copied:'Imagen copiada. Pégala en tu chat de Claude Code / Codex', copyFail:'El navegador bloqueó la copia; se descargó la imagen', mdCopied:'Texto copiado',
-  sendFail:'No se pudo enviar: {0}. Tu borrador está a salvo; usa Copiar imagen por ahora', quota:'El almacenamiento del navegador está lleno (imágenes grandes); el borrador se guarda en disco',
+  sendFail:'No se pudo enviar: {0}. Tu borrador está a salvo; usa Copiar imagen por ahora', quota:'El almacenamiento del navegador está lleno (imágenes grandes); el borrador se guarda en disco', notSaved:'Aún sin guardar', notSavedBoth:'Aún sin guardar: ni el navegador ni el disco lo aceptaron. No cierres la página; se sigue intentando', notSavedHere:'Aún sin guardar: el navegador no tiene espacio. No cierres la página; se sigue intentando', saveCopy:'Descargar una copia', savedAgain:'Listo, ya está guardado', bothChanged:'Otra pestaña cambió el mismo texto. El tuyo se queda aquí; la otra versión es ahora un borrador', delFail:'No se borró: la pizarra no responde y el borrador está en el disco. Inténtalo más tarde', copyOpened:'Se abrió la copia que descargaste', copyBad:'Este archivo no es una copia de la pizarra',
   imgAdded:'Imagen colocada. Dibuja encima para anotarla', fileAdded:'Archivo colocado. Suéltalo sobre un bloque para adjuntarlo, o únelo con una línea', fileNameOnly:'Solo se guardó el nombre: una pizarra abierta desde el disco no sabe dónde está el archivo', fileBig:'Archivo grande, no se copió. Haz doble clic en la tarjeta y pega su ruta completa', dirNoPath:'No se encontró la carpeta en el proyecto. Haz doble clic en la tarjeta y pega su ruta completa', attachedTo:'Adjuntado a «{0}». Arrástralo fuera para separarlo', pathPh:'Pega la ruta completa y pulsa Enter', pathBad:'No existe esa ruta en este equipo', pathOk:'Ubicación guardada', fileMetaNo:'ubicación desconocida', fileMetaCopy:'copia guardada', listToMap:'Tu lista ahora es un mapa mental', tplTip:'Doble clic en cualquier texto para editar; selecciona un nodo y pulsa Tab para un hijo',
   stamps:{ ok:['✓', 'Bien'], no:['✕', 'No'], q:['?', 'Tengo una duda'], bang:['!', 'Importante / primero'], stop:['Espera', 'No toques esto todavía'] }, fabCm:'Nota', cmPh:'¿Qué quieres decir sobre esto? Enter guarda', cmMic:'Voz', cmDel:'Quitar', cmOk:'Listo', openRef:'Abrir',
   tourLab:'Recorrido del agente', tourPrev:'Atrás', tourNext:'Siguiente', tourEnd:'Cerrar', tourAgain:'Repetir recorrido', legend:'● hecho  ◐ en curso  ○ sin empezar  ＋ nuevo  ～ cambiado',
@@ -769,47 +771,145 @@ function redo() { if (!H.redo.length) return; H.undo.push(lastSnap); restore(H.r
 // drafts: disk (via local server) first, browser storage as a second copy
 // =====================================================================
 const CID = Math.random().toString(36).slice(2, 10);   // this tab, so the board process can tell its saves from another tab's
+// What this tab last agreed on with the disk (seen) and with the browser's own storage (seenL). When another tab or device saved the same canvas
+// since, the two versions are put together against that common ancestor instead of one wiping out the other.
+let seen = { id:'', els:'[]', notes:'', updated:0 }, seenL = seen;
 const store = {
   server:false, had:false, downAt:0,
+  mem:new Map(),   // canvases that could not be written anywhere yet: kept here and tried again until they are
   lget(k) { try { return JSON.parse(localStorage.getItem(LS + k) || 'null'); } catch { return null; } },
   lset(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); return true; } catch { return false; } },
   ldel(k) { try { localStorage.removeItem(LS + k); } catch {} },
   lindex() { return this.lget('index') || []; },
-  async api(method, path, body) {
-    const r = await fetch(path, { method, headers:body ? { 'content-type':'application/json' } : undefined, body:body ? JSON.stringify(body) : undefined, cache:'no-store' });
-    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json();   // .status: the board answered; it is still there, only this request failed
+  usable() { return this.server || !!(this.downAt && Date.now() - this.downAt > 4000); },   // one failed save must not end saving to disk for the rest of the session: try again a little later
+  async api(method, path, body, ms) {
+    const r = await fetch(path, { method, headers:body ? { 'content-type':'application/json' } : undefined, body:body ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined, cache:'no-store', signal:ms && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined });
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; try { e.info = await r.json(); } catch {} throw e; } return r.json();   // .status: the board answered; it is still there, only this request failed
   },
+  meta(d) { return { id:d.id, title:d.title, updated:d.updated, sentAt:d.sentAt || 0, n:d.els.length }; },
+  pack(d) { const els = JSON.stringify(d.els); return { els, body:'{"els":' + els + ',' + JSON.stringify({ ...d, els:undefined, off:undefined }).slice(1) }; },
+  mark(d, off) { const m = this.meta(d); if (off) m.off = 1; return this.lset('index', [...this.lindex().filter(x => x.id !== d.id), m]); },   // off: the disk does not have this version yet
+  off(id) { return this.mem.has(id) || this.lindex().some(x => x.id === id && x.off); },
+  local(d, body) { let ok = true; try { localStorage.setItem(LS + 'd:' + d.id, body); } catch { ok = false; } return ok && this.mark(d, this.server || this.had); },
   async list() {
     let list = null;
     if (this.server) { try { list = await this.api('GET', '/api/drafts'); this.had = true; } catch (e) { if (!e.status) { this.server = false; if (this.had) this.downAt = Date.now(); } } }
     if (!list) list = this.lindex();
+    for (const [id, m] of this.mem) list = [...list.filter(x => x.id !== id), m.meta];
     return list.sort((a, b) => b.updated - a.updated);
   },
   async get(id) {
-    if (this.server) { try { const d = await this.api('GET', '/api/drafts/' + id); if (d) return d; } catch {} }   // nothing on disk: the copy in this browser, if there is one
-    return this.lget('d:' + id);
+    if (this.mem.has(id)) return { ...JSON.parse(this.mem.get(id).body), off:1 };
+    const l = () => { const d = this.lget('d:' + id); if (d && this.off(id)) d.off = 1; return d; };
+    if (this.server) { try { const d = await this.api('GET', '/api/drafts/' + id), m = d && this.off(id) ? l() : null; if (m && m.updated > d.updated) return m; if (d) return d; } catch {} }   // nothing on disk, or the disk refused the latest version: the copy in this browser
+    return l();
   },
-  async put(d) {
-    const meta = { id:d.id, title:d.title, updated:d.updated, sentAt:d.sentAt || 0, n:d.els.length };
-    const idx = this.lindex().filter(x => x.id !== d.id); idx.push(meta);
-    const okL = this.lset('d:' + d.id, d) && this.lset('index', idx);
-    let okS = false;
-    if (this.server || (this.downAt && Date.now() - this.downAt > 4000)) {   // one failed save must not end saving to disk for the rest of the session: try again a little later
-      try { await this.api('PUT', '/api/drafts/' + d.id + '?c=' + CID + (BG ? '&bg=1' : ''), d); okS = true; this.had = true; if (!this.server) { this.server = true; this.downAt = 0; this.syncUp(); } }
-      catch (e) { if (!e.status) { this.server = false; if (this.had) this.downAt = Date.now(); } }   // a board that is running but cannot write the draft to disk (read-only home in a sandbox) can still take the hand-over: never switch that off here
+  async disk(d, body, aside) {   // → { ok, rev } · { stale, rev }: someone else saved this canvas since our copy · {}: not saved
+    try {
+      const j = await this.api('PUT', '/api/drafts/' + d.id + '?c=' + CID + '&rev=' + (d.rev || 0) + (BG || aside ? '&bg=1' : ''), body, 30000); this.had = true;
+      const back = !this.server; this.server = true; this.downAt = 0; return { ok:true, rev:j.rev || 0, back };
+    } catch (e) {
+      if (e.status === 409 && e.info) return { stale:true, rev:e.info.rev || 0 };
+      if (!e.status) { this.server = false; if (this.had) this.downAt = Date.now(); }   // a board that is running but cannot write the draft to disk (read-only home in a sandbox) can still take the hand-over: never switch that off here
+      return {};
     }
-    return okL || okS ? (okL ? true : 'disk') : false;
   },
-  async del(id) {
-    this.ldel('d:' + id); this.lset('index', this.lindex().filter(x => x.id !== id));
-    if (this.server) { try { await this.api('DELETE', '/api/drafts/' + id); } catch {} }
+  clash(d) { if (this.usable() || BG || seenL.id !== d.id) return null; const c = this.lget('d:' + d.id); return c && c.by && c.by !== CID && c.updated > seenL.updated ? c : null; },   // without a board process: another tab of this browser saved the same canvas
+  async put(d) {   // the canvas on screen → true, 'disk' (too big for the browser's copy), false (nowhere yet), or { theirs } when another tab or device saved it since
+    const other = this.clash(d); if (other) return { theirs:other, local:true };
+    const { els, body } = this.pack(d), at = { id:d.id, els, notes:d.notes, updated:d.updated };
+    const okL = this.local(d, body); let okS = false;
+    if (okL) { seenL = at; this.mem.delete(d.id); } else this.mem.set(d.id, { body, meta:this.meta(d) });
+    if (this.usable()) {
+      const r = await this.disk(d, body);
+      if (r.stale) { let o = null; try { o = await this.api('GET', '/api/drafts/' + d.id); } catch {} if (o) { o.rev = r.rev; return { theirs:o }; } }
+      if (r.ok) { okS = true; seen = at; if (D.id === d.id) D.rev = r.rev; if (okL) this.mark(d); const m = this.mem.get(d.id); if (m && m.body === body) this.mem.delete(d.id); if (r.back) this.syncUp(); }
+    }
+    return okL ? true : okS ? 'disk' : false;
+  },
+  async push(d) {   // a canvas that is not on screen: edited while the board was away, an undone delete, a second version
+    for (let i = 0; i < 4; i++) {
+      const r = await this.disk(d, this.pack(d).body, true);
+      if (r.ok) { if (this.lindex().some(x => x.id === d.id && x.off)) this.mark(d); return true; }
+      if (!r.stale) return false;
+      let o = null; try { o = await this.api('GET', '/api/drafts/' + d.id); } catch { return false; }
+      if (!o) return false;
+      const m = merge3(null, d, o); if (m.clash) await keepBoth(o);
+      d = { ...d, els:m.els, notes:m.notes, assets:m.assets, rev:r.rev, updated:Date.now() };
+    }
+    return false;
+  },
+  async del(id) {   // → false when the copy on disk could not be deleted: saying "deleted" would be a lie, it would come back
+    if (this.server || this.had) { try { await this.api('DELETE', '/api/drafts/' + id); } catch { return false; } }
+    this.ldel('d:' + id); this.lset('index', this.lindex().filter(x => x.id !== id)); this.mem.delete(id); return true;
   },
   async syncUp() {   // drafts edited while the server was gone → push to disk
     if (!this.server) return;
     let remote = []; try { remote = await this.api('GET', '/api/drafts'); } catch { return; }
-    for (const m of this.lindex()) { const r = remote.find(x => x.id === m.id); if (!r || r.updated < m.updated) { const d = this.lget('d:' + m.id); if (d) { try { await this.api('PUT', '/api/drafts/' + m.id, d); } catch {} } } }
+    for (const m of this.lindex()) {
+      const r = remote.find(x => x.id === m.id); if (r && !m.off && r.updated >= m.updated) continue;
+      if (m.id === D.id) { dirty = true; await saveNow(); continue; }
+      const d = this.lget('d:' + m.id); if (d) await this.push(d);
+    }
   }
 };
+// ---------- two versions of one canvas → one that has the work of both ----------
+const SOFT = new Set(['x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'fs', 'size', 'color', 'seed', 'layout', 'parent', 'pts']);   // where and how it is drawn: when both sides changed it, this side's stays. Anything else is content
+const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const sameWords = (a, b) => !!a && !!b && [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => SOFT.has(k) || same(a[k], b[k]));
+function merge3(base, mine, theirs) {   // each { els, notes, assets }; base = the last version both sides had (null: unknown, then nothing counts as deleted)
+  const map = x => new Map((x && Array.isArray(x.els) ? x.els : []).filter(e => e && e.id).map(e => [e.id, e])), B = map(base), M = map(mine), T = map(theirs), kept = new Map(); let clash = false;
+  const one = (b, m, t) => {
+    if (same(m, t) || same(t, b)) return m;
+    if (same(m, b)) return t;
+    if (!m || !t) return sameWords(m || t, b) ? undefined : m || t;   // deleted on one side: gone, unless the other side changed what it says (moving over for a neighbour is no change)
+    const e = { ...m };
+    for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) {
+      const bv = b ? b[k] : undefined, mv = m[k], tv = t[k];
+      if (same(mv, tv) || same(tv, bv)) continue;
+      if (same(mv, bv)) { if (tv === undefined) delete e[k]; else e[k] = tv; continue; }
+      if (SOFT.has(k)) continue;
+      if (typeof mv === 'string' && typeof tv === 'string' && mv && tv && (tv.startsWith(mv) || mv.startsWith(tv))) { if (tv.length > mv.length) e[k] = tv; continue; }   // one is the other, further typed
+      clash = true;
+    }
+    return e;
+  };
+  for (const id of new Set([...M.keys(), ...T.keys(), ...B.keys()])) { const e = one(B.get(id), M.get(id), T.get(id)); if (e) kept.set(id, e); }
+  for (let again = true; again;) { again = false; for (const e of [...kept.values()]) for (const id of [e.parent, e.from, e.to]) if (id && !kept.has(id)) { const p = M.get(id) || T.get(id) || B.get(id); if (p) { kept.set(id, p); again = true; } } }   // something new hangs on what the other side deleted: that comes back with it
+  const seq = (x, y) => [...x.keys()].filter(id => y.has(id)).join(), [P, Q] = seq(M, B) === seq(B, M) ? [T, M] : [M, T];   // the order of whichever side moved things around
+  const ids = [...P.keys()].filter(id => kept.has(id)), has = new Set(ids); let prev = '';
+  for (const id of [...Q.keys(), ...kept.keys()]) { if (!kept.has(id)) continue; if (!has.has(id)) { ids.splice(prev ? ids.indexOf(prev) + 1 : 0, 0, id); has.add(id); } prev = id; }
+  const top = (X, e) => { let g = 0; while (e.parent && X.has(e.parent) && g++ < 99) e = X.get(e.parent); return e.id; };
+  const trees = X => { const out = new Set(); for (const e of X.values()) if (e.type === 'node') { const b = B.get(e.id); if (!b || b.text !== e.text || b.parent !== e.parent) out.add(top(X, e)); } for (const b of B.values()) if (b.type === 'node' && !X.has(b.id)) out.add(top(B, b)); return out; };
+  const tT = trees(T), tidyUp = [...trees(M)].filter(id => tT.has(id) && kept.has(id));   // mind maps that grew on both sides need laying out again
+  const bn = (base && base.notes) || '', mn = mine.notes || '', tn = theirs.notes || ''; let notes = mn;
+  if (mn !== tn && tn !== bn) {
+    if (mn === bn) notes = tn;
+    else { const L2 = mn.split('\n'); for (const l of tn.split('\n')) { if (!l.trim()) continue; const i = L2.findIndex(x => x.startsWith(l) || (x.trim() && l.startsWith(x))); if (i < 0) L2.push(l); else if (l.length > L2[i].length) L2[i] = l; } notes = L2.join('\n'); }   // both wrote: every line of both
+  }
+  return { els:ids.map(id => kept.get(id)), notes, assets:{ ...(theirs.assets || {}), ...(mine.assets || {}) }, clash, tidyUp };
+}
+const ancestor = local => { const a = local ? seenL : seen; return a.id === D.id ? { els:JSON.parse(a.els), notes:a.notes } : null; };
+async function takeIn(theirs, local) {   // the canvas on screen was saved by someone else too: put their changes into it
+  liveFlush();
+  const m = merge3(ancestor(local), { els:S.els, notes:S.notes, assets:S.assets }, theirs);
+  S = { els:m.els, assets:m.assets, notes:m.notes }; reindex(); for (const id of m.tidyUp) { const r = byId(id); if (r) tidy(r); }
+  if ((theirs.sentAt || 0) > (D.sentAt || 0)) { D.sentAt = theirs.sentAt; D.base = theirs.base || D.base; } if (theirs.tour && !D.tour) D.tour = theirs.tour;
+  const at = { id:D.id, els:JSON.stringify(theirs.els || []), notes:theirs.notes || '', updated:theirs.updated || 0 }; if (local) seenL = at; else { seen = at; D.rev = theirs.rev; } D.updated = Math.max(Date.now(), at.updated + 1);
+  redraw(); if (m.clash) await keepBoth(theirs);
+}
+async function keepBoth(d) {   // both sides changed the same words: one stays on the canvas, the other version becomes a draft of its own
+  const id = freshId(), c = { ...d, id, rev:0, by:CID, created:Date.now(), updated:Date.now(), title:(d.title || t('untitled')) + ' (2)' }, body = store.pack(c).body;
+  await keep(c, body);
+  if (!BG) toast(t('bothChanged'), { label:t('mapOpen'), fn:() => session.daemon ? openCanvas(id) : openDraft(id), ms:20000 });
+}
+async function keep(d, body) { const okL = store.local(d, body), okS = store.usable() && await store.push(d); if (!okL && !okS) store.mem.set(d.id, { body, meta:store.meta(d) }); }   // a canvas that is not on screen
+function redraw() {   // the canvas on screen now holds someone else's changes too
+  reindex(); imgCache.clear(); mcache.clear(); const s = snap();
+  if (s !== lastSnap) { H.undo.push(lastSnap); if (H.undo.length > 200) H.undo.shift(); H.redo = []; }   // the other tab's change is one step here too, so Undo never skips over it
+  lastSnap = s; for (const k of [...sel]) if (!byId(k)) sel.delete(k);
+  if ($('#notes').value !== S.notes) $('#notes').value = S.notes; hudSig = ''; fabSig = ''; liveB = makeBase('live'); syncSig = ''; updateLegend(); hud(); updateFab(); req();
+}
 function autoTitle() {
   const pick = s => (s || '').split('\n')[0].trim().slice(0, 40);
   const root = S.els.find(e => e.type === 'node' && !e.parent && e.text.trim());
@@ -820,29 +920,66 @@ function autoTitle() {
 function draftData() {
   const used = new Set(S.els.filter(e => e.type === 'image').map(e => e.asset)), assets = {};
   for (const k of Object.keys(S.assets)) if (used.has(k)) assets[k] = S.assets[k];
-  return { app:'drawprompt', version:1, id:D.id, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam }, base:D.base || null, tour:D.tour || null, show:D.show || null };   // show: a tour or a spot the agent sent while nobody was looking, played on the next visit
+  return { app:'drawprompt', version:1, id:D.id, rev:D.rev || 0, by:CID, title:autoTitle(), created:D.created, updated:D.updated, sentAt:D.sentAt || 0, els:S.els, assets, notes:S.notes, cam:{ ...cam }, base:D.base || null, tour:D.tour || null, show:D.show || null };   // show: a tour or a spot the agent sent while nobody was looking, played on the next visit
 }
-let saveT = 0, dirty = false, quotaWarned = false;
+let saveT = 0, dirty = false, saving = false, quotaWarned = false, saveQ = Promise.resolve(), againT = 0;
 function save() { dirty = true; D.updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(saveNow, 500); liveSoon(); }
-async function saveNow() {
-  clearTimeout(saveT); if (!dirty) return;
+function saveNow() { clearTimeout(saveT); if (dirty) saveQ = saveQ.then(saveOnce).catch(err => { dirty = true; console.warn(err); }); return saveQ; }   // one save at a time, in order
+async function saveOnce() {
+  if (!dirty) return;
   if (!S.els.length && !S.notes.trim() && !D.persisted) { dirty = false; return; }   // never litter empty drafts
-  dirty = false; D.persisted = true;
-  const ok = await store.put(draftData());
+  let ok = false, joined = false; saving = true;
+  try {
+    for (let i = 0; i < 6; i++) {
+      dirty = false; D.persisted = true; ok = await store.put(draftData());
+      if (!ok || !ok.theirs) break;
+      if (editing || drag || cmEl) { dirty = true; clearTimeout(saveT); saveT = setTimeout(saveNow, 700); return; }   // after the word or the stroke the user is on
+      await takeIn(ok.theirs, ok.local); joined = true; ok = false; dirty = true;
+    }
+  } finally { saving = false; }
   if (!BG) store.lset('cur', D.id);
   if (ok === 'disk' && !quotaWarned) { quotaWarned = true; toast(t('quota')); }
-  $('#saved').textContent = ok ? t('savedAt', new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })) : '';
+  if (dirty && !store.mem.size) saveT = setTimeout(saveNow, 700);
+  showSaved(ok); if (joined) syncText();
 }
-function flushSync() {   // tab closing: keep the last half second of work
-  if (!dirty) return; const d = draftData(); D.persisted = true;
-  store.lset('d:' + d.id, d); const idx = store.lindex().filter(x => x.id !== d.id); idx.push({ id:d.id, title:d.title, updated:d.updated, sentAt:d.sentAt, n:d.els.length }); store.lset('index', idx); store.lset('cur', d.id);
-  if (store.server && navigator.sendBeacon) navigator.sendBeacon('/api/drafts/' + d.id, new Blob([JSON.stringify(d)], { type:'application/json' }));
+// ---------- nothing could be written: say so until it is, and offer a copy ----------
+const copied = new Map(), atRisk = () => [...store.mem].some(([id, m]) => copied.get(id) !== m.meta.updated);   // canvases the user took a copy of
+function showSaved(ok) {
+  const el = $('#saved'), bad = store.mem.size > 0; el.classList.toggle('bad', bad);
+  el.textContent = bad ? t('notSaved') : ok ? t('savedAt', new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })) : '';
+  if (bad) { nag(); clearTimeout(againT); againT = setTimeout(tryAgain, 5000); } else if (toastNag) { toastNag = false; toast(t('savedAgain')); }
 }
+function nag() { if (!BG && atRisk() && !toastBusy()) toast(t(store.had ? 'notSavedBoth' : 'notSavedHere'), { label:t('saveCopy'), fn:saveCopies, ms:864e5, nag:true }); }   // whatever notice is up now goes first; this one follows it
+async function tryAgain() {
+  for (const [id, m] of [...store.mem]) {
+    if (id === D.id) { dirty = true; await saveNow(); continue; }
+    store.mem.delete(id); await keep(JSON.parse(m.body), m.body);
+  }
+  showSaved(true);
+}
+function saveCopies() { for (const [id, m] of store.mem) { copied.set(id, m.meta.updated); const u = URL.createObjectURL(new Blob([m.body], { type:'application/json' })); download(u, (m.meta.title || 'drawprompt').replace(/[\\/:*?"<>|\s.]+/g, '-').slice(0, 40) + '.drawprompt.json'); setTimeout(() => URL.revokeObjectURL(u), 60000); } }
+async function openCopy(f) {   // a copy saved that way, dropped back on the board
+  let d = null; try { d = JSON.parse(await f.text()); } catch {}
+  if (!d || d.app !== 'drawprompt' || !Array.isArray(d.els)) return false;
+  const id = freshId(), c = { ...d, id, rev:0, by:CID, els:d.els.filter(e => e && typeof e === 'object' && e.id && e.type), updated:Date.now() }, body = store.pack(c).body;
+  await saveNow(); await keep(c, body);
+  if (session.daemon) await openCanvas(id); else await openDraft(id);
+  showSaved(true); toast(t('copyOpened')); return true;
+}
+function flushSync(ev) {   // tab closing: keep the last half second of work
+  if (!dirty || (!S.els.length && !S.notes.trim() && !D.persisted)) return;
+  let d = draftData(); D.persisted = true;
+  const o = store.clash(d); if (o) { const m = merge3(ancestor(true), d, o); d = { ...d, els:m.els, notes:m.notes, assets:m.assets }; }
+  const { body } = store.pack(d), okL = store.local(d, body); if (!BG) store.lset('cur', d.id);
+  const sent = !!(store.server && navigator.sendBeacon && navigator.sendBeacon('/api/drafts/' + d.id + '?c=' + CID + '&rev=' + (d.rev || 0) + (BG ? '&bg=1' : '') + (ev && ev.type === 'pagehide' ? '&bye=1' : ''), new Blob([body], { type:'application/json' })));
+  if (okL || sent) { if (okL && !o) seenL = { id:d.id, els:JSON.stringify(d.els), notes:d.notes, updated:d.updated }; } else store.mem.set(d.id, { body, meta:store.meta(d) });
+}
+addEventListener('beforeunload', ev => { if (BG) return; flushSync(); if (atRisk()) { ev.preventDefault(); ev.returnValue = ''; } });   // the only time the board asks before closing: something is not written anywhere
 addEventListener('pagehide', flushSync);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSync(); });
 function newDraft() {
   stashHist();
-  D = { id:Date.now().toString(36) + uid().slice(0, 4), title:'', created:Date.now(), updated:Date.now(), sentAt:0, persisted:false };
+  D = { id:Date.now().toString(36) + uid().slice(0, 4), title:'', created:Date.now(), updated:Date.now(), sentAt:0, persisted:false, rev:0 }; seen = seenL = { id:'', els:'[]', notes:'', updated:0 };
   S = { els:[], assets:{}, notes:'' }; cam.x = 0; cam.y = 0; cam.z = 1; resetDoc();
 }
 function resetDoc() {
@@ -851,9 +988,9 @@ function resetDoc() {
 }
 function loadDraft(d) {
   stashHist();
-  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true, base:d.base || null }; if (d.tour) D.tour = d.tour; if (d.show) D.show = d.show;
+  D = { id:d.id, title:d.title, created:d.created || d.updated, updated:d.updated, sentAt:d.sentAt || 0, persisted:true, rev:d.rev || 0, base:d.base || null }; if (d.tour) D.tour = d.tour; if (d.show) D.show = d.show;
   S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' };
-  if (d.cam) Object.assign(cam, d.cam); resetDoc();
+  if (d.cam) Object.assign(cam, d.cam); resetDoc(); seenL = { id:D.id, els:lastSnap, notes:S.notes, updated:D.updated }; seen = d.off ? { ...seenL, id:'' } : seenL;   // a version the disk never got is no common ancestor
 }
 async function openDraft(id) {
   await saveNow();
@@ -883,11 +1020,11 @@ $('#drafts').addEventListener('click', async e => {
   if (mrow) { closePopovers(); openCanvas(mrow.dataset.map); return; }
   if (e.target.closest('#bNew')) { closePopovers(); if (session.daemon) { await openCanvas(freshId()); updateMode(); return; } await saveNow(); newDraft(); setTool('pen'); updateMode(); return; }   // on the shared board every change of page goes through openCanvas, so the agent is never told about a page it is not on
   if (del) {
-    e.stopPropagation(); const id = del.dataset.del, backup = await store.get(id);
-    await store.del(id);
+    e.stopPropagation(); const id = del.dataset.del; if (id === D.id) await saveNow(); const backup = await store.get(id);
+    if (!(await store.del(id))) { toast(t('delFail')); return; }
     if (id === D.id) { dirty = false; if (session.daemon) { liveB = null; clearTimeout(liveT); const home = VIZ && mapAt(''); await openCanvas(home ? home.id : freshId()); } else { newDraft(); setTool('pen'); } }
     renderDrafts();
-    toast(t('draftDeleted'), backup ? { label:t('undoBtn'), fn:async () => { await store.put(backup); renderDrafts(); } } : null); return;
+    toast(t('draftDeleted'), backup ? { label:t('undoBtn'), fn:async () => { await keep(backup, store.pack(backup).body); renderDrafts(); } } : null); return;
   }
   if (row) { if (session.daemon) { closePopovers(); await openCanvas(row.dataset.id); } else { await openDraft(row.dataset.id); closePopovers(); } }
 });
@@ -1589,6 +1726,8 @@ addEventListener('drop', e => {   // files, folders and pictures from the file m
   if (pl) addPaths(pl, at);
 });
 function addFiles(files, at, dirs = NOSKIP) {
+  const copies = files.filter(f => /\.drawprompt( ?\(\d+\))?\.json$/i.test(f.name) && !dirs.has(f.name));
+  if (copies.length) { openCopy(copies[0]).then(ok => { if (!ok) toast(t('copyBad')); }); files = files.filter(f => !copies.includes(f)); }
   const host = at ? hostAt(at, NOSKIP) : null, p = at || viewCenter(); let n = 0;
   for (const f of files.slice(0, 24)) { const q = { x:p.x + n * 20, y:p.y + n * 20 }; n++; if (f.type.startsWith('image/') && !dirs.has(f.name)) addImageFile(f, q, host); else addFileCard(f, q, host, dirs.has(f.name)); }
 }
@@ -2198,11 +2337,11 @@ function updateMode() {
   { const dl = $('#bDrafts span'); if (dl) dl.textContent = t(session.daemon && store.server && VIZ ? 'mapsDrafts' : 'drafts'); }
   updateLegend();
 }
-let toastT = 0, toastFn = null, toastAct = false;
-function toast(s, act) { const el = $('#toast'); $('#toastMsg').textContent = s; const b = $('#toastAct'); toastFn = act ? act.fn : null; toastAct = !!act && !act.tip; b.textContent = act ? act.label : ''; b.style.display = act ? '' : 'none'; el.classList.add('show'); toastLife(act ? act.ms || 6000 : 2800); }
+let toastT = 0, toastFn = null, toastAct = false, toastNag = false;
+function toast(s, act) { const el = $('#toast'); $('#toastMsg').textContent = s; const b = $('#toastAct'); toastFn = act ? act.fn : null; toastAct = !!act && !act.tip; if (act && act.nag) toastNag = true; b.textContent = act ? act.label : ''; b.style.display = act ? '' : 'none'; el.classList.add('show'); toastLife(act ? act.ms || 6000 : 2800); }
 const toastBusy = () => toastAct && $('#toast').classList.contains('show');
-function toastLife(ms) { const el = $('#toast'); clearTimeout(toastT); toastT = setTimeout(() => { if (el.matches(':hover') || el.contains(document.activeElement)) return toastLife(1500); el.classList.remove('show'); }, ms); }   // a notice with a button stays while the pointer or focus is on it
-$('#toastAct').onclick = () => { const f = toastFn; toastFn = null; $('#toast').classList.remove('show'); if (f) f(); };
+function toastLife(ms) { const el = $('#toast'); clearTimeout(toastT); toastT = setTimeout(() => { if (el.matches(':hover') || el.contains(document.activeElement)) return toastLife(1500); el.classList.remove('show'); nag(); }, ms); }   // a notice with a button stays while the pointer or focus is on it
+$('#toastAct').onclick = () => { const f = toastFn; toastFn = null; $('#toast').classList.remove('show'); if (f) f(); if (atRisk()) setTimeout(() => { if (!$('#toast').classList.contains('show')) nag(); }, 1500); };
 
 function setLang(code, user) {
   if (!I18N[code]) code = 'en'; lang = code; L = I18N[code]; if (user) store.lset('lang', code);
@@ -2661,15 +2800,22 @@ function onEvent(o) {   // one message from the board process
 let mirrorT = 0;
 async function mirror() {   // another tab or device saved the canvas this one shows: follow it, so an older tab never puts stale content back
   clearTimeout(mirrorT); if (!session.daemon || !store.server) return;
-  if (dirty || editing || drag || cmEl || document.activeElement === $('#notes')) { mirrorT = setTimeout(mirror, 900); return; }
+  if (dirty || saving || editing || drag || cmEl || document.activeElement === $('#notes')) { mirrorT = setTimeout(mirror, 900); return; }
+  if (store.off(D.id)) { dirty = true; return saveNow(); }   // the disk does not have this tab's work yet: saving puts the two together
   const id = D.id; let d = null; try { d = await store.api('GET', '/api/drafts/' + id); } catch { return; }
-  if (!d || D.id !== id || dirty || editing || drag) return;
-  const s = JSON.stringify(d.els || []); if (s === lastSnap && (d.notes || '') === S.notes) return;
-  S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' }; D.title = d.title; D.updated = d.updated; D.sentAt = d.sentAt || 0; D.persisted = true; if (d.base) D.base = d.base; if (d.tour) D.tour = d.tour; if (d.show) D.show = d.show;
-  if (s !== lastSnap) { H.undo.push(lastSnap); if (H.undo.length > 200) H.undo.shift(); H.redo = []; }   // the other tab's change is one step here too, so Undo never skips over it
-  reindex(); imgCache.clear(); mcache.clear(); lastSnap = s; for (const k of [...sel]) if (!byId(k)) sel.delete(k);
-  $('#notes').value = S.notes; hudSig = ''; fabSig = ''; liveB = makeBase('live'); syncSig = ''; updateLegend(); hud(); updateFab(); req();
+  if (!d || D.id !== id || (d.rev && d.rev === D.rev)) return;
+  if (dirty || saving || editing || drag) { mirrorT = setTimeout(mirror, 900); return; }   // the save that is on its way finds out by itself
+  follow(d);
 }
+function follow(d, local) {
+  S = { els:d.els || [], assets:d.assets || {}, notes:d.notes || '' }; D.title = d.title; D.updated = d.updated; D.sentAt = d.sentAt || 0; D.persisted = true; if (d.base) D.base = d.base; if (d.tour) D.tour = d.tour; if (d.show) D.show = d.show;
+  redraw(); seenL = { id:D.id, els:lastSnap, notes:S.notes, updated:D.updated };
+  if (!local) seen = seenL; else if ((d.rev || 0) !== (D.rev || 0)) seen = { ...seenL, id:'' }; D.rev = d.rev || 0;
+}
+addEventListener('storage', ev => {   // the page opened as a file: another tab of this browser saved the same canvas
+  if (store.usable() || BG || ev.key !== LS + 'd:' + D.id || dirty || saving || editing || drag || cmEl || document.activeElement === $('#notes')) return;
+  const d = store.lget('d:' + D.id); if (d && d.by !== CID && d.updated > seenL.updated) follow(d, true);
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.title.startsWith('● ')) document.title = t('title'); });
 
 async function boot() {
@@ -2702,13 +2848,13 @@ async function boot() {
     if (!liveB) liveB = makeBase('live');
     try {
       const es = new EventSource('/api/events?c=' + CID); let first = true;
-      es.onopen = () => { if (!first) { store.server = true; store.downAt = 0; store.api('POST', '/api/state', { current:D.id, c:CID }).catch(() => {}); store.syncUp().then(() => { loadMaps(); navQ = navQ.then(() => openCanvas0(D.id, {})).catch(() => {}); }); } first = false; };   // reconnected: first hand back what was drawn meanwhile, then catch up on what was missed
+      es.onopen = () => { if (!first) { store.server = true; store.downAt = 0; store.api('POST', '/api/state', { current:D.id, c:CID }).catch(() => {}); store.syncUp().then(() => { loadMaps(); navQ = navQ.then(() => openCanvas0(D.id, {})).catch(() => {}); mirror(); }); } first = false; };   // reconnected: first hand back what was drawn meanwhile, then catch up on what was missed
       es.onmessage = ev => { try { onEvent(JSON.parse(ev.data)); } catch (err) { console.warn(err); } };
     } catch {}
   }
 }
 addEventListener('resize', resize);
-window.drawprompt = { get state() { return S; }, get draft() { return D; }, get cam() { return { ...cam }; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase, applyPush, setStamp, tourShow, tip1, openCanvas, enterSub, goUp, get maps() { return MAPS; } };
+window.drawprompt = { get state() { return S; }, get draft() { return D; }, get cam() { return { ...cam }; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase, applyPush, setStamp, tourShow, tip1, merge3, openCopy, openCanvas, enterSub, goUp, get maps() { return MAPS; } };
 boot();
 })();
 </script>

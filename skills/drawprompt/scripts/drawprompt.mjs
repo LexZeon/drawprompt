@@ -171,10 +171,15 @@ function listDrafts() {
   }
   return out.sort((a, b) => b.updated - a.updated);
 }
-function saveDraft(id, d) {
+// every save gives the draft a new revision number. A page says which one its copy started from, so a save that does not know the latest
+// changes is refused instead of wiping them out; the page then puts both sides together and saves again
+const draftRev = id => { if (!fs.existsSync(draftPath(id))) return { rev: 0, by: '', none: true }; const m = readJson(path.join(DRAFTS, id + '.meta.json'), {}); return { rev: m.rev || 0, by: m.by || '' }; };
+function saveDraft(id, d, by = '') {
   fs.mkdirSync(DRAFTS, { recursive: true });
+  const rev = d.rev = Math.max(draftRev(id).rev, Number(d.rev) || 0) + 1;
   writeAtomic(draftPath(id), JSON.stringify(d));
-  writeAtomic(path.join(DRAFTS, id + '.meta.json'), JSON.stringify({ id, title: String(d.title || '').slice(0, 80), updated: d.updated || Date.now(), sentAt: d.sentAt || 0, n: Array.isArray(d.els) ? d.els.length : 0 }));
+  writeAtomic(path.join(DRAFTS, id + '.meta.json'), JSON.stringify({ id, title: String(d.title || '').slice(0, 80), updated: d.updated || Date.now(), sentAt: d.sentAt || 0, n: Array.isArray(d.els) ? d.els.length : 0, rev, by }));
+  return rev;
 }
 function trashDraft(id) {   // never hard-delete the user's work
   fs.mkdirSync(TRASH, { recursive: true });
@@ -293,9 +298,12 @@ function printResult(dir) {
 function writeResult(outRoot, body, isMap) {
   const stamp = stampNow();
   const slug = String(body.title || '').replace(/[\\/:*?"<>|\s.]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
-  const dir = path.join(outRoot, slug ? `${stamp}-${slug}` : stamp), latest = path.join(outRoot, 'latest');
-  fs.mkdirSync(dir, { recursive: true });
-  ensureIgnore(outRoot);
+  fs.mkdirSync(outRoot, { recursive: true }); ensureIgnore(outRoot);
+  const latest = path.join(outRoot, 'latest'); let dir = '';
+  for (let n = 1; !dir; n++) {   // every hand-over gets a folder nobody had before, also when two arrive in the same second: making it fails if it is there, so nothing is ever written over
+    const d = path.join(outRoot, stamp + (slug ? '-' + slug : '') + (n > 1 ? '-' + n : ''));
+    try { fs.mkdirSync(d); dir = d; } catch (e) { if (e.code !== 'EEXIST' || n > 999) throw e; }
+  }
   const files = { 'sketch.md': String(body.markdown || ''), 'scene.json': JSON.stringify(body.scene || {}) };
   if (typeof body.png === 'string' && body.png.startsWith('data:image/png;base64,')) files['sketch.png'] = Buffer.from(body.png.slice(22), 'base64');
   for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), data);
@@ -305,7 +313,8 @@ function writeResult(outRoot, body, isMap) {
     for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(latest, name), data);
     fs.writeFileSync(path.join(latest, 'FROM.txt'), dir + '\n'); fs.rmSync(ptr, { force: true });
   } catch { try { fs.writeFileSync(ptr, dir + '\n'); } catch {} }   // a file in latest/ is open in another program (Windows refuses to replace it): --latest follows this pointer instead
-  if (isMap) { const h = path.join(outRoot, 'map-history'); fs.mkdirSync(h, { recursive: true }); fs.writeFileSync(path.join(h, stamp + '.md'), files['sketch.md']); }   // how the project map looked over time
+  if (isMap) { const h = path.join(outRoot, 'map-history'); fs.mkdirSync(h, { recursive: true });
+    for (let n = 1; ; n++) { try { fs.writeFileSync(path.join(h, stamp + (n > 1 ? '-' + n : '') + '.md'), files['sketch.md'], { flag: 'wx' }); break; } catch (e) { if (e.code !== 'EEXIST' || n > 999) throw e; } } }   // how the project map looked over time
   return dir;
 }
 
@@ -417,8 +426,8 @@ async function main() {
     return;
   }
   if (o.latest) {
-    let dir = path.join(o.out, 'latest');
-    try { const p2 = fs.readFileSync(path.join(o.out, 'latest.txt'), 'utf8').trim(); if (p2 && fs.existsSync(path.join(p2, 'sketch.md'))) dir = p2; } catch {}
+    let dir = path.join(o.out, 'latest');   // point the agent at the dated folder: it never changes again, while latest/ is replaced by the next hand-over
+    for (const f of ['latest.txt', path.join('latest', 'FROM.txt')]) { try { const p2 = fs.readFileSync(path.join(o.out, f), 'utf8').trim(); if (p2 && fs.existsSync(path.join(p2, 'sketch.md'))) { dir = p2; break; } } catch {} }
     if (!fs.existsSync(path.join(dir, 'sketch.md'))) { console.error(`No sketch saved for this project yet (${dir}).`); process.exit(1); }
     printResult(dir); return;
   }
@@ -626,10 +635,16 @@ async function runServer(o, mode) {
           const b = fs.readFileSync(draftPath(id)); res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(b);
         }
         if (m === 'PUT' || m === 'POST') {
-          const d = await readBody(req), bg = url.searchParams.get('bg') === '1'; d.id = id; saveDraft(id, d);
+          const d = await readBody(req), bg = url.searchParams.get('bg') === '1', by = tabId(url.searchParams.get('c')), from = url.searchParams.get('rev'), now = draftRev(id); d.id = id;
+          if (from !== null && !now.none && Number(from) !== now.rev && !(by && now.by === by)) {   // someone else saved it since (a tab is never behind its own saves: an answer it did not get does not count)
+            if (url.searchParams.get('bye') !== '1') return send(res, 409, { ok: false, error: 'stale', rev: now.rev });
+            const id2 = Date.now().toString(36) + crypto.randomBytes(2).toString('hex'); d.id = id2; d.rev = 0; d.title = String(d.title || '').slice(0, 70) + ' (2)'; saveDraft(id2, d, by);   // a closing tab cannot put the two together any more: its version is kept as a draft of its own
+            return send(res, 200, { ok: true, copy: id2 });
+          }
+          const rev = saveDraft(id, d, by);
           if (bg) held.delete(id); else writeAtomic(STATE, JSON.stringify({ current: id }));   // a canvas updated in the background is not the one the user is on
           if (live) cast({ saved: id, cid: String(url.searchParams.get('c') || '').slice(0, 16) });   // other tabs showing this canvas follow
-          return send(res, 200, { ok: true });
+          return send(res, 200, { ok: true, rev });
         }
         if (m === 'DELETE') { trashDraft(id); return send(res, 200, { ok: true }); }
       }

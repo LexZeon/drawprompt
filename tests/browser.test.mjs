@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BRIDGE, NODE_MAJOR, freePort, rmrf, run, sandbox, sleep, start, stopBoard } from './helpers.mjs';
+import { pathToFileURL } from 'node:url';
+import { BRIDGE, NODE_MAJOR, SKILL, freePort, rmrf, run, sandbox, sleep, start, stopBoard } from './helpers.mjs';
 import { findBrowser, launch } from '../tools/media/cdp.mjs';
 
 const why = typeof WebSocket === 'undefined' ? `Node ${process.versions.node} has no built-in WebSocket (Node 22+ does)` : !findBrowser() ? 'no Chrome or Edge found (set BROWSER_BIN)' : '';
@@ -324,4 +325,108 @@ test('sub-maps: one opens from the node that already links to it, a missing one 
     assert.ok((await texts()).includes('Window'), 'the address #map/舞台/全屏 opened that map');
     assert.deepEqual(errors, []);
   } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
+});
+
+// ---------- no work is lost ----------
+const nodeTexts = p => p.eval('window.drawprompt.state.els.filter(e => e.type === "node").map(e => e.text)');
+const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; ;) { const r = await f(); if (r || Date.now() > end) return r; await sleep(100); } };
+const said = p => p.eval('document.querySelector("#toast").classList.contains("show") ? document.querySelector("#toastMsg").textContent : ""');
+const watch = (page, errors) => page.on(m => { if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
+
+test('two browsers change one map at the same moment, and one of them while the board is away: nobody loses anything', { skip }, async () => {
+  const sb = sandbox('both'), port = await freePort(), url = `http://127.0.0.1:${port}/`, errors = [];
+  const dp = args => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, timeout: 30000 });
+  let A, B;
+  try {
+    assert.equal((await dp(['--live', '--map', '--seed-text', 'Shop\n  Search\n  Checkout\n  Old idea'])).code, 0);
+    A = await launch({ width: 1200, height: 760, port: await freePort() }); B = await launch({ width: 1200, height: 760, port: await freePort() }); watch(A, errors); watch(B, errors);
+    await A.goto(url); await until(async () => (await nodeTexts(A)).includes('Checkout')); await sleep(800);
+    await B.goto(url); await until(async () => (await nodeTexts(B)).includes('Checkout')); await sleep(800);
+    const id = await A.eval('window.drawprompt.draft.id'), disk = async () => JSON.parse(fs.readFileSync(path.join(sb.drafts, id + '.json'), 'utf8')), words = async () => (await disk()).els.filter(e => e.type === 'node').map(e => e.text).sort();
+    const push = (p, op) => p.eval(`window.drawprompt.applyPush(${JSON.stringify(op)})`), drafts = () => fs.readdirSync(sb.drafts).filter(f => f.endsWith('.meta.json')).length, n0 = drafts();
+    const agree = async want => { want = [...want].sort(); const ok = await until(async () => { const all = [await nodeTexts(A), await nodeTexts(B)].map(x => x.sort().join()); return all[0] === want.join() && all[1] === want.join() && (await words()).join() === want.join(); }, 9000); assert.ok(ok, JSON.stringify({ want, A: await nodeTexts(A), B: await nodeTexts(B), disk: await words() })); };
+
+    // within the same half second: both add, one deletes
+    await Promise.all([push(A, { add: { under: 'Search', mindmap: 'From A' }, remove: ['Old idea'] }), push(B, { add: { under: 'Checkout', mindmap: 'From B' } })]);
+    await agree(['Shop', 'Search', 'Checkout', 'From A', 'From B']);
+    const boxes = await A.eval('window.drawprompt.state.els.filter(e => e.type === "node").map(e => e.y)'); assert.equal(new Set(boxes.map(Math.round)).size > 2, true, 'laid out again');
+    assert.equal(drafts(), n0, 'no second version when nothing contradicts');
+
+    // the same words, differently: one stays, the other is kept as a draft and said so
+    const write = (p, from, to) => p.eval(`(() => { const d = window.drawprompt, e = d.state.els.find(e => e.text === ${JSON.stringify(from)}); e.text = ${JSON.stringify(to)}; d.applyPush({ state: { [${JSON.stringify(to)}]: 'doing' } }); })()`);
+    await Promise.all([write(A, 'Checkout', 'Pay by card'), write(B, 'Checkout', 'Pay on delivery')]);
+    const told = await until(async () => /Another tab changed the same words/.test(await said(A) + await said(B)), 9000); assert.ok(told, 'the user is told');
+    const metas = fs.readdirSync(sb.drafts).filter(f => f.endsWith('.meta.json')).map(f => JSON.parse(fs.readFileSync(path.join(sb.drafts, f), 'utf8'))), second = metas.find(m => / \(2\)$/.test(m.title));
+    assert.ok(second, 'the other version is a draft'); const copy = JSON.parse(fs.readFileSync(path.join(sb.drafts, second.id + '.json'), 'utf8')).els.map(e => e.text);
+    const there = [...await words(), ...copy]; assert.ok(there.includes('Pay by card') && there.includes('Pay on delivery'), 'both wordings exist: ' + there);
+
+    // the board goes away; A draws on and is closed; B changes the map when the board is back; then A opens again
+    await sleep(1500); await dp(['--stop']); await sleep(300);
+    await push(A, { add: { under: 'Search', mindmap: 'Drawn offline' } }); await sleep(1200);
+    assert.ok(await A.eval('!document.querySelector("#saved").classList.contains("bad")'), 'this browser has it: no alarm');
+    await A.goto('about:blank');
+    assert.equal((await dp(['--live'])).code, 0);
+    await until(async () => (await B.eval('fetch("/api/ping", { method: "GET" }).then(() => 1, () => 0)')) === 1, 8000); await sleep(3500);
+    await push(B, { add: { under: 'Search', mindmap: 'Added meanwhile' } }); await until(async () => (await words()).includes('Added meanwhile'));
+    await A.goto(url);
+    const all = await until(async () => { const w = await words(); return w.includes('Drawn offline') && w.includes('Added meanwhile') && (await nodeTexts(A)).includes('Drawn offline') && (await nodeTexts(B)).includes('Drawn offline'); }, 12000);
+    assert.ok(all, JSON.stringify({ A: await nodeTexts(A), B: await nodeTexts(B), disk: await words() }));
+    assert.deepEqual(errors, []);
+  } finally { try { await A?.close(); } catch {} try { await B?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
+});
+
+test('nothing can be written anywhere: the board says so, keeps the work, offers a copy that opens again, and saves once it can', { skip }, async () => {
+  const b = await board('nowhere', { args: ['--ask', 'Sketch it'], width: 900, height: 700 }), p = b.page;
+  try {
+    await p.eval(`(() => { const set = Storage.prototype.setItem, f = window.fetch; window.__full = true; window.__saves = 0;
+      Storage.prototype.setItem = function (k, v) { if (window.__full) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); };
+      window.fetch = (u, o) => { if (o && o.method === 'PUT') { window.__saves++; if (window.__full) return Promise.resolve(new Response('{"ok":false}', { status: 500 })); } return f(u, o); };
+      window.__files = []; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__files.push({ name: this.download, text: fetch(this.href).then(r => r.text()) }); else click.call(this); }; })()`);
+    await b.box(300, 300, 540, 420, 'Precious');
+    assert.ok(await until(async () => /^Not saved yet/.test(await said(p))), 'it says so');
+    assert.equal(await p.eval('document.querySelector("#saved").textContent'), 'Not saved yet');
+    assert.ok(await p.eval('(() => { const r = document.querySelector("#toast").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })()'), 'the notice fits a narrow pane');
+    const leaving = () => p.eval('(() => { const e = new Event("beforeunload", { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; })()');
+    assert.equal(await leaving(), true, 'closing the page asks first');
+    await b.box(560, 300, 700, 420, 'Second'); await sleep(900);   // drawn after the first failed save
+    const n = await p.eval('window.__saves'); await sleep(5600); assert.ok(await p.eval('window.__saves') > n, 'it keeps trying without a new edit');
+    assert.match(await said(p), /^Not saved yet/, 'and the notice stays');
+    await p.click('#toastAct'); await sleep(300);
+    const file = await p.eval('window.__files[0].text.then(text => ({ name: window.__files[0].name, text }))');
+    assert.match(file.name, /\.drawprompt\.json$/); assert.deepEqual(JSON.parse(file.text).els.map(e => e.text), ['Precious', 'Second']);
+    assert.equal(await leaving(), false, 'with a copy taken it no longer asks');
+    await b.box(300, 450, 540, 560, 'Third'); assert.ok(await until(async () => /^Not saved yet/.test(await said(p))), 'a later edit is not in that copy: it says so again');
+    await p.eval('window.__full = false');
+    assert.ok(await until(async () => /saved now/.test(await said(p)), 9000), 'it says when it is saved');
+    assert.equal(await p.eval('document.querySelector("#saved").classList.contains("bad")'), false); assert.equal(await leaving(), false);
+    const id = await p.eval('window.drawprompt.draft.id');
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(b.sb.drafts, id + '.json'), 'utf8')).els.map(e => e.text), ['Precious', 'Second', 'Third']);
+    // the copy opens as a draft of its own
+    assert.equal(await p.eval(`window.drawprompt.openCopy(new File([${JSON.stringify(file.text)}], 'x.drawprompt.json'))`), true);
+    assert.deepEqual((await b.els()).map(e => e.text), ['Precious', 'Second']); assert.notEqual(await p.eval('window.drawprompt.draft.id'), id);
+    assert.equal(await p.eval('window.drawprompt.openCopy(new File(["{}"], "x.drawprompt.json"))'), false);
+    // a delete the disk did not take is not called deleted
+    await p.eval('(() => { const f = window.fetch; window.fetch = (u, o) => o && o.method === "DELETE" ? Promise.reject(new TypeError("gone")) : f(u, o); })()');
+    await p.click('#bDrafts'); await sleep(500); await p.eval(`document.querySelector('#drafts [data-del="${id}"]').click()`);
+    assert.ok(await until(async () => /^Not deleted/.test(await said(p))), await said(p)); assert.ok(await p.eval(`!!document.querySelector('#drafts [data-del="${id}"]')`), 'it is still in the list');
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); }
+});
+
+test('the page opened as a file: a second tab of the same browser does not wipe out the first', { skip }, async () => {
+  const page = await launch({ width: 1100, height: 700, port: await freePort() }), errors = []; watch(page, errors);
+  try {
+    await page.goto(pathToFileURL(path.join(SKILL, 'app', 'index.html')).href); await page.eval('window.drawprompt.setLang("en")');
+    await page.eval('window.drawprompt.applyPush({ add: { mindmap: "Plan\\n  One\\n  Two" } })'); await sleep(900);
+    const id = await page.eval('window.drawprompt.draft.id');
+    // what another tab would have stored: its own node, saved just now
+    const other = text => page.eval(`(() => { const k = 'drawprompt:d:${id}', d = JSON.parse(localStorage.getItem(k)), root = d.els.find(e => e.text === 'Plan'); d.els.push({ ...root, id: 'o' + Math.random().toString(36).slice(2), parent: root.id, text: ${JSON.stringify(text)} }); d.by = 'othertab'; d.updated = Date.now() + 5; localStorage.setItem(k, JSON.stringify(d)); return k; })()`);
+    await page.eval('window.drawprompt.applyPush({ add: { under: "One", mindmap: "Mine" } })'); await other('Theirs'); await sleep(1200);
+    const kept = await page.eval(`JSON.parse(localStorage.getItem('drawprompt:d:${id}')).els.map(e => e.text)`);
+    for (const t of ['Plan', 'One', 'Two', 'Mine', 'Theirs']) assert.ok(kept.includes(t), t + ' in ' + kept);
+    assert.ok((await nodeTexts(page)).includes('Theirs'), 'and on screen');
+    const k = await other('Theirs too'); await page.eval(`dispatchEvent(new StorageEvent('storage', { key: ${JSON.stringify(k)} }))`);
+    assert.ok((await nodeTexts(page)).includes('Theirs too'), 'an idle tab follows');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
 });
