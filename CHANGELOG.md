@@ -34,6 +34,8 @@ The first release published on GitHub. Versions 0.1 to 0.2.1 below were developm
 - A broken element can no longer blank the whole board.
 - An agent's update to a map the user was not looking at waited until they opened that map, so `--read` showed the old map. While a browser has the board open, the update now lands at once, without changing what the user sees; they get a notice with an **Open** button that names the map by its title and stays while the pointer is on it.
 - In an app's narrow browser pane, the side panel covered part of a live map, and the question at the top overlapped the panel. A live map in a pane up to 1100 px wide starts with the panel folded, and fitting the map leaves room for an open panel.
+- A first-time tip could cover a notice with a button ("the map changed · Open"); tips now wait until it is gone.
+- In a pane about 820 to 990 px wide, the **Pause** button of the reply row stuck out of the card at the top.
 - Opening a canvas that had not been saved yet logged a 404 error in the browser console.
 - `--submap "A/B"` added a second node B on the map above even when a node there already linked to `A/B`; it now opens from that node, and the reply says whether it found one or added one.
 

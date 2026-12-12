@@ -217,7 +217,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
 #tour .q{font-family:var(--hand);font-size:17px;line-height:1.5;margin-top:4px;white-space:pre-wrap}
 #tour button[disabled]{opacity:.35;pointer-events:none}
 #askLegend{font-size:11px;color:var(--ink3);margin-top:5px;letter-spacing:.5px}
-#reply{display:none;gap:6px;align-items:center;margin-top:8px;min-width:min(360px,70vw)}
+#reply{display:none;gap:6px;align-items:center;margin-top:8px;width:360px;max-width:100%}   /* as wide as it likes, never wider than its card */
 #reply.show{display:flex}
 #reply input{flex:1;min-width:0;height:30px;border:1px solid var(--line);border-radius:15px;padding:0 12px;background:rgb(var(--hi) / .55);font:13px var(--ui);color:var(--ink);outline:none}
 #reply input:focus{border-color:var(--ink2);background:var(--field)}
@@ -270,6 +270,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   #saved,#brand .txt{display:none!important}
   #ask{top:122px;left:76px;right:16px;transform:none;max-width:none;text-align:left;padding:7px 14px 8px}
   #ask .q{font-size:15px}
+  #reply{width:auto}
   #nav{bottom:auto;top:60px;left:auto;right:16px;flex-wrap:nowrap;max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
   #nav>*{flex:none}
   #tpl{width:calc(100vw - 96px)}
@@ -285,7 +286,7 @@ kbd{font-family:var(--ui);font-size:11px;padding:1px 6px;border-radius:5px;borde
   #nav{left:10px;right:10px}
   #dock{left:10px;top:122px;transform:none;max-height:calc(100vh - 204px);overflow-y:auto;scrollbar-width:none}
   #ask{top:122px;left:70px;right:10px}
-  #reply{min-width:0;flex-wrap:wrap}
+  #reply{flex-wrap:wrap}
   #reply input{flex:1 1 110px}
   #hint{left:calc(50% + 30px);width:calc(100vw - 100px);top:auto;bottom:88px;transform:translateX(-50%)}
   #hint .big{font-size:24px}
@@ -2197,8 +2198,9 @@ function updateMode() {
   { const dl = $('#bDrafts span'); if (dl) dl.textContent = t(session.daemon && store.server && VIZ ? 'mapsDrafts' : 'drafts'); }
   updateLegend();
 }
-let toastT = 0, toastFn = null;
-function toast(s, act) { const el = $('#toast'); $('#toastMsg').textContent = s; const b = $('#toastAct'); toastFn = act ? act.fn : null; b.textContent = act ? act.label : ''; b.style.display = act ? '' : 'none'; el.classList.add('show'); toastLife(act ? act.ms || 6000 : 2800); }
+let toastT = 0, toastFn = null, toastAct = false;
+function toast(s, act) { const el = $('#toast'); $('#toastMsg').textContent = s; const b = $('#toastAct'); toastFn = act ? act.fn : null; toastAct = !!act && !act.tip; b.textContent = act ? act.label : ''; b.style.display = act ? '' : 'none'; el.classList.add('show'); toastLife(act ? act.ms || 6000 : 2800); }
+const toastBusy = () => toastAct && $('#toast').classList.contains('show');
 function toastLife(ms) { const el = $('#toast'); clearTimeout(toastT); toastT = setTimeout(() => { if (el.matches(':hover') || el.contains(document.activeElement)) return toastLife(1500); el.classList.remove('show'); }, ms); }   // a notice with a button stays while the pointer or focus is on it
 $('#toastAct').onclick = () => { const f = toastFn; toastFn = null; $('#toast').classList.remove('show'); if (f) f(); };
 
@@ -2450,7 +2452,7 @@ const freshId = () => Date.now().toString(36) + uid().slice(0, 4);
 function stashHist() { if (!D.id) return; HIST.delete(D.id); HIST.set(D.id, { undo:H.undo, redo:H.redo, last:lastSnap }); while (HIST.size > 8) HIST.delete(HIST.keys().next().value); }   // undo survives a trip into another map
 function takeHist() { const h = HIST.get(D.id); if (h && h.last === lastSnap) { H.undo = h.undo; H.redo = h.redo; } }
 let tipAt = 0;
-function tip1(key, text) { if (store.lget('tip:' + key)) return; store.lset('tip:' + key, 1); const at = Math.max(Date.now() + 900, tipAt + 4200); tipAt = at; setTimeout(() => toast(text, { label:'✓', fn() {} }), at - Date.now()); }   // a hint the first time something new shows up; hints queue up instead of covering each other
+function tip1(key, text) { if (store.lget('tip:' + key)) return; store.lset('tip:' + key, 1); const at = Math.max(Date.now() + 900, tipAt + 4200); tipAt = at; const go = () => toastBusy() ? setTimeout(go, 1000) : toast(text, { label:'✓', fn() {}, tip:true }); setTimeout(go, at - Date.now()); }   // a hint the first time something new shows up; hints queue up instead of covering each other, and wait for a notice the user can act on
 // ---------- a line to the agent, without drawing ----------
 async function sendReply(stop) {
   const el = $('#replyIn'), msg = el.value.trim(); if (!stop && !msg) { el.focus(); return; }
@@ -2706,7 +2708,7 @@ async function boot() {
   }
 }
 addEventListener('resize', resize);
-window.drawprompt = { get state() { return S; }, get draft() { return D; }, get cam() { return { ...cam }; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase, applyPush, setStamp, tourShow, openCanvas, enterSub, goUp, get maps() { return MAPS; } };
+window.drawprompt = { get state() { return S; }, get draft() { return D; }, get cam() { return { ...cam }; }, toMarkdown, submit, applySeed, applyOutline, setLang, saveNow, diff:diffBase, applyPush, setStamp, tourShow, tip1, openCanvas, enterSub, goUp, get maps() { return MAPS; } };
 boot();
 })();
 </script>

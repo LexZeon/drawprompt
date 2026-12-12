@@ -208,13 +208,24 @@ test('shared board: the agent updates a map the user is not looking at; it lands
     const nodes = () => page.eval('window.drawprompt.state.els.filter(e => e.type === "node").map(e => e.text)');
     for (let i = 0; i < 60 && !(await nodes()).includes('Checkout'); i++) await sleep(100);
     assert.equal(await page.eval('document.querySelector("#panel").classList.contains("hide")'), true, 'a live map in a 1000 px pane starts with the side panel folded');
+    for (const w of [330, 600, 820, 821, 836, 900, 1000, 1300]) for (const open of [false, true]) {   // the card at the top holds its reply row in every pane width, panel open or folded
+      await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: 650, deviceScaleFactor: 1, mobile: false });
+      const out = await page.eval(`(() => { const p = document.querySelector('#panel'); if (p.classList.contains('hide') === ${open}) document.querySelector(${open} ? '#openPanel' : '#bHide').click();
+        const c = document.querySelector('#ask').getBoundingClientRect(); return [...document.querySelectorAll('#reply input, #reply button')].filter(e => { const r = e.getBoundingClientRect(); return r.left < c.left || r.right > c.right || r.width < 28; }).map(e => e.id); })()`);
+      assert.deepEqual(out, [], `reply row inside its card at ${w} px, panel ${open ? 'open' : 'folded'}`);
+    }
+    await page.eval('document.querySelector("#bHide").click()');
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 650, deviceScaleFactor: 1, mobile: false }); await sleep(200);
     const homeId = await page.eval('window.drawprompt.draft.id');
     assert.equal((await dp(['--live', '--seed', path.join(sb.root, 'plan.json'), '--ask', 'Which first?'])).code, 0);
     for (let i = 0; i < 60 && !(await nodes()).includes('Plan'); i++) await sleep(100);
     const up = await dp(['--update', '-'], JSON.stringify({ map: 'home', state: { Checkout: 'done' }, add: { under: 'Search', mindmap: '[new] Filters' }, focus: 'Filters' }));
     assert.equal(up.code, 0, up.stderr); assert.match(up.stdout, /DRAWPROMPT_UPDATED sent on the home map: .* in the background/);
-    for (let i = 0; i < 40 && !(await page.eval('document.querySelector("#toast").classList.contains("show")')); i++) await sleep(100);
-    assert.match(await page.eval('document.querySelector("#toastMsg").textContent'), /"Shop"|Shop/, 'the notice names the map by its title, not the folder');
+    const notice = () => page.eval('document.querySelector("#toast").classList.contains("show") ? document.querySelector("#toastMsg").textContent : ""');
+    for (let i = 0; i < 60 && !/Shop/.test(await notice()); i++) await sleep(100);
+    assert.match(await notice(), /Shop/, 'the notice names the map by its title, not the folder');
+    await page.eval('window.drawprompt.tip1("test", "A first-time tip")'); await sleep(1800);
+    assert.match(await notice(), /Shop/, 'a first-time tip does not cover a notice that has a button');
     assert.ok((await nodes()).includes('Plan'), 'the user stays on the page they are looking at');
     const rd = await dp(['--read', 'home']);
     assert.equal(rd.code, 0, rd.stderr);
@@ -222,6 +233,9 @@ test('shared board: the agent updates a map the user is not looking at; it lands
     assert.match(rd.stdout, /Checkout \[done\]/); assert.match(rd.stdout, /Filters \[new\]/);
     const png = fs.readFileSync(rd.stdout.match(/^image: (.+)$/m)[1].trim()); assert.equal(png.subarray(1, 4).toString(), 'PNG');
     const st = await dp(['--status']); assert.doesNotMatch(st.stdout, /waiting until/, 'nothing is left waiting');
+    await page.eval('document.querySelector("#toast").classList.remove("show")');
+    for (let i = 0; i < 70 && !/first-time tip/.test(await notice()); i++) await sleep(100);
+    assert.match(await notice(), /first-time tip/, 'the tip comes once the notice is gone');
     await page.eval('location.hash = "#map/"');
     for (let i = 0; i < 40 && (await page.eval('window.drawprompt.draft.id')) !== homeId; i++) await sleep(100);
     assert.equal(await page.eval('window.drawprompt.draft.id'), homeId, 'the address #map/ opens the home map');
