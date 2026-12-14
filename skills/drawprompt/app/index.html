@@ -2649,7 +2649,7 @@ async function drain() {   // take what the agent queued for the canvas on scree
     } else applyPush(op.seed != null ? { add:op.seed } : op);
   }
   if (blank && S.els.length && !D.base) { D.base = makeBase('agent'); H.undo = []; H.redo = []; hudSig = ''; fitView(); setTool('select'); save(); liveB = makeBase('live'); }   // the agent filled an empty page: from here on the user's edits are reported against it
-  if (ops.length) { await saveNow(); await syncText(); renderCrumbs(); }
+  if (ops.length) { await saveNow(); await syncText(); renderCrumbs(); if (!BG) try { await store.api('POST', '/api/queue', { id:D.id, bg:true, done:true }); } catch {} }   // saved: the board may forget what it handed over (a hidden page says so when it finishes)
   return ops.length;
 }
 const linkSpot = e => { const b = bounds(e); return { x:b.x + 3, y:b.y + b.h + 1, r:8.5 }; };

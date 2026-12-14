@@ -523,7 +523,8 @@ async function runServer(o, mode) {
   const key = crypto.randomBytes(12).toString('hex'), clients = new Set(), snaps = new Map(), gone = new Map();
   // which canvas each open tab shows (by the tab's own id): a canvas nobody is looking at is brought up to date by a hidden helper page,
   // and while that page works on it (held), a tab that opens the canvas waits for the result instead of reading the old one
-  const views = new Map(), held = new Map();
+  const views = new Map(), held = new Map(), lent = new Map();   // lent: what a page took from a queue and has not saved yet; still counts as on its map until the page says it is saved (or 10 s)
+  const taking = id => { const l = lent.get(id); return !!(l && l.until > Date.now()); };   // a page is writing it right now: the map is there even though its draft is not on disk yet
   const viewing = id => [...views.values()].some(v => v.n > 0 && v.id === id);
   const tabId = s => String(s || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
   const PROJ = o.project || process.cwd();   // the project this board belongs to (the process itself may run elsewhere)
@@ -546,12 +547,12 @@ async function runServer(o, mode) {
   };
   const ensureHome = (dir, depth) => {   // visualization on: there is always one map
     let h = A.maps.find(m => m.path === '');
-    if (h && (dir || depth) && A.skeleton && !fs.existsSync(draftPath(h.id))) {   // still the automatic skeleton and nobody has opened it: draw it for the folder / depth that was asked for
+    if (h && (dir || depth) && A.skeleton && !fs.existsSync(draftPath(h.id)) && !taking(h.id)) {   // still the automatic skeleton and nobody has opened it: draw it for the folder / depth that was asked for
       const want = folderMap(dir && fs.existsSync(dir) ? dir : PROJ, depth || 2), q = A.queue[h.id] || [];
       if (!(q[0] && q[0].seed === want)) { A.queue[h.id] = [{ seed: want, map: true }, ...q.filter(x => !x.seed)]; keep(); }
       return h;
     }
-    if (h && (fs.existsSync(draftPath(h.id)) || (A.queue[h.id] || []).some(x => x.seed))) return h;
+    if (h && (fs.existsSync(draftPath(h.id)) || (A.queue[h.id] || []).some(x => x.seed) || taking(h.id))) return h;
     if (h) A.maps = A.maps.filter(m => m !== h);
     h = { path: '', id: newId(), title: '', at: Date.now() }; A.maps.unshift(h);
     const root = dir && fs.existsSync(dir) ? dir : PROJ;
@@ -566,7 +567,12 @@ async function runServer(o, mode) {
   const lineNode = l => { const m = /^(.*?)\s>>\s*(\S.*)$/.exec(l), strip = x => x.replace(/^\s*(?:[-*+•]|\d+[.)、])?\s*/, '').replace(/^(?:\[[^\]\n]{1,24}\]\s*)+/, '').replace(/\s@\S+$/, '').trim(); return m ? { text: strip(m[1]), to: normPath(m[2]) } : { text: strip(l), to: '' }; };
   const onMap = (id, test) => {   // a node on a map that passes test(text, the path it opens): on the saved canvas, or still waiting in its queue
     try { const f = draftPath(id); if (fs.existsSync(f) && fs.statSync(f).size < 2e7) for (const e of readJson(f, {}).els || []) if (e && e.type !== 'arrow' && test(String(e.text || '').trim(), normPath(e.sub))) return String(e.text || '').trim(); } catch {}
-    for (const op of A.queue[id] || []) for (const l of seedLines(op)) { const n = lineNode(l); if (n.text && test(n.text, n.to)) return n.text; }
+    const l0 = lent.get(id), taken = l0 && l0.until > Date.now() ? l0.ops : [];   // taken by a page that has not saved them yet
+    if (l0 && !taken.length) lent.delete(id);
+    for (const op of [...taken, ...(A.queue[id] || [])]) {
+      if (op && op._link && test(String(op._link.node || ''), normPath(op._link.to))) return String(op._link.node || '');
+      for (const l of seedLines(op)) { const n = lineNode(l); if (n.text && test(n.text, n.to)) return n.text; }
+    }
     return '';
   };
   const enqueue = (id, op) => { const q = A.queue[id] || (A.queue[id] = []); q.push(op); if (q.length > 200) { const i = q.findIndex(x => !x.seed); q.splice(i < 0 ? 0 : i, 1); } };   // the oldest update goes first; what the map was seeded with stays
@@ -662,9 +668,9 @@ async function runServer(o, mode) {
       if (live && m === 'GET' && p === '/api/maps') return send(res, 200, status());
       if (live && m === 'POST' && p === '/api/queue') {   // the page takes what the agent queued for the canvas it shows
         const b = await readBody(req), id = okId(b.id) ? b.id : '';
-        if (b.bg && (b.done || !id || viewing(id))) { if (b.done) held.delete(id); return send(res, 200, { ok: true, ops: [] }); }   // a hidden page never takes what belongs to a canvas a tab shows: that tab takes it
+        if (b.bg && (b.done || !id || viewing(id))) { if (b.done) { held.delete(id); lent.delete(id); } return send(res, 200, { ok: true, ops: [] }); }   // a hidden page never takes what belongs to a canvas a tab shows: that tab takes it
         const ops = id ? A.queue[id] || [] : [];
-        if (ops.length) { delete A.queue[id]; keep(); if (b.bg) held.set(id, Date.now() + 8000); }
+        if (ops.length) { delete A.queue[id]; lent.set(id, { ops: [...((lent.get(id) || {}).ops || []), ...ops], until: Date.now() + 10000 }); keep(); if (b.bg) held.set(id, Date.now() + 8000); }
         return send(res, 200, { ok: true, ops });
       }
       if (live && m === 'POST' && p === '/api/sync') {   // text of the canvas on screen, so the agent can read it at any time

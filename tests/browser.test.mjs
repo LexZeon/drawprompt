@@ -327,6 +327,29 @@ test('sub-maps: one opens from the node that already links to it, a missing one 
   } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
 });
 
+test('a map the page is still saving: the agent adds a sub-map, and the map is neither replaced nor given a second node', { skip }, async () => {
+  // a slow computer: the page has taken what the agent queued but its draft is not on disk yet (here every save waits 1.5 s)
+  const sb = sandbox('saving'), port = await freePort();
+  const dp = args => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, timeout: 30000 });
+  const home = path.join(sb.root, 'home.json'); fs.writeFileSync(home, JSON.stringify({ mindmap: 'Pet app\n  Stage >> 舞台\n  Voice' }));
+  let page;
+  try {
+    assert.equal((await dp(['--live', '--map', '--seed', home, '--ask', 'The app'])).code, 0);
+    page = await launch({ width: 1200, height: 760, port: await freePort() });
+    await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/drafts/*', requestStage: 'Request' }] });
+    page.on(m => { if (m.method === 'Fetch.requestPaused') { const r = m.params; setTimeout(() => page.send('Fetch.continueRequest', { requestId: r.requestId }).catch(() => {}), r.request.method === 'GET' ? 0 : 1500); } });
+    await page.goto(`http://127.0.0.1:${port}/`);
+    const texts = () => page.eval('window.drawprompt.state.els.filter(e => e.type === "node").map(e => e.text)');
+    for (let i = 0; i < 60 && !(await texts()).includes('Voice'); i++) await sleep(100);
+    const r = await dp(['--submap', '舞台', '--seed-text', '舞台\n  Lights']);
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /opens from the node "Stage" there, which already linked to it; nothing was added/);
+    await sleep(2500);
+    assert.deepEqual((await texts()).filter(t => /Stage|舞台/.test(t)), ['Stage'], 'no second node');
+    const h = await dp(['--read', 'home']); assert.match(h.stdout, /Voice/, 'the home map is still the one the agent drew, not a new folder outline');
+  } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
+});
+
 // ---------- no work is lost ----------
 const nodeTexts = p => p.eval('window.drawprompt.state.els.filter(e => e.type === "node").map(e => e.text)');
 const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; ;) { const r = await f(); if (r || Date.now() > end) return r; await sleep(100); } };
