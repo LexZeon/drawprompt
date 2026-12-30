@@ -296,7 +296,10 @@ node skills/drawprompt/scripts/drawprompt.mjs --serve
 | `Tab` `Enter` | 选中节点时：加子项 / 加同级 |
 | 双击、`F2`、`Enter` | 改文字（方框、圆圈、箭头上也能写字） |
 | `1`–`6` | 换颜色 |
-| 空格拖动、`Ctrl`+滚轮 | 平移 / 缩放 |
+| `Shift+T` | 一键整理：按关系把整张图重新排好 |
+| `+` `-` `0`、滚轮 | 放大 / 缩小 / 原大（点底部的百分比，菜单里列着全部方式） |
+| `Shift+1` `Shift+2` | 看全部 / 看选中的 |
+| 空格拖动、右键拖动、`Shift`+滚轮 | 移动画布（触摸板用两指） |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | 撤销 / 重做 |
 | `Alt+↑` / `Alt+↓` | 回到上一层地图 / 进入选中节点的地图 |
 | `Ctrl+Enter` | 交给 Agent |

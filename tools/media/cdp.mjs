@@ -1,6 +1,6 @@
 // Minimal Chrome DevTools Protocol driver for a headless Edge/Chrome. No dependencies (Node 22+).
 // Used to make the README pictures and the promo video, and by the browser tests; the skill itself does not need it.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -121,7 +121,9 @@ export async function launch({ width = 1280, height = 720, scale = 1, port = 937
     async close() {
       try { await Promise.race([send('Browser.close'), sleep(2000)]); } catch {} try { ws.close(); } catch {}
       for (let i = 0; i < 20 && proc.exitCode === null; i++) await sleep(100);
-      try { proc.kill(); } catch {} await sleep(200);
+      // a busy computer closes it slowly: take the whole family, or its helper processes stay behind
+      if (proc.exitCode === null) { if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); try { proc.kill(); } catch {} }
+      proc.unref(); await sleep(200);
       try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
     },
   };

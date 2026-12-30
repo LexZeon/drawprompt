@@ -146,7 +146,8 @@ All are `--seed` fields (JSON; a plain Markdown outline file also works, `--seed
 
 - `mindmap`: indented outline (2 spaces per level) or a Markdown list. `layout`: `right` (mind map) or `down` (tree).
 - Structures mix: put `[tree]` or `[mindmap]` before a line and the branch under it grows that way, so a tree can hold a mind-map branch and a mind map a tree branch, at any depth (`"[tree] Product\n  Web\n  [mindmap] API\n    Users"`). The brief marks where a branch grows another way. `--update` with `"layout": {"API": "tree"}` switches a branch later (`"none"`: as the part above it).
-- `flow`: `[from, to, label]` triples, laid out automatically. `links`: extra connectors between existing nodes, by exact text.
+- You never give coordinates: the board lays things out by how they are connected, a map with many branches grows to both sides of its root, and what you add later pushes its neighbours aside. `--update` with `"tidy": true` lays the whole canvas out again (the user has a **Tidy up** button for it); use it when you redrew a lot, not after every update, because it moves what the user is looking at.
+- `flow`: `[from, to, label]` triples, laid out in the order of the arrows. In an `add`, a triple that names a box already there goes on from that box. `links`: extra connectors between existing nodes, by exact text.
 - Node text, in this order: `[done|doing|todo|new|changed] [tree|mindmap] Text @path/to/file >> Map/Path`. The state is drawn as a dot, the path ties the node to a file (it comes back in the brief), `>>` makes the node open that map.
 - A seed with `--ask` opens on its own page, so a plan or a set of options never overwrites the project map. Add `--map` to make it the home map.
 - For a large new project, seed what you know and leave obvious blanks, or ask the user to insert the built-in **Project brief** template.

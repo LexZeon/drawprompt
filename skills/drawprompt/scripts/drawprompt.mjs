@@ -58,6 +58,7 @@ Work alongside the user (none of these block)
                             "link":{"Node text":"Map/Name"},
                             "layout":{"Node text":"tree|mindmap|none"},
                             "remove":["Node text"],
+                            "tidy":true,    (lays the whole canvas out again, like the user's Tidy up button)
                             "replace":"<a whole new seed: redraws the canvas>",
                             "tour":[["Node text","explanation"]]}
                          Prints what the user stamped / wrote / added / handed over since last time

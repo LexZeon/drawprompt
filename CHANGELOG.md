@@ -20,16 +20,24 @@ The first release published on GitHub. Versions 0.1 to 0.2.1 below were developm
 - `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates, and a release workflow that publishes a release from this file when a version tag is pushed.
 - Structures mix: a tree can hold a mind-map branch and a mind map a tree branch, at any depth. Select a node and press **As tree** / **As mind map** to change only the branch under it. Agents write `[tree]` or `[mindmap]` before a line in a seed, or send `"layout": {"Node": "tree"}` in an update. The text the agent reads, and the typed outline, say where a branch grows another way.
 - `--read` pictures any map, not only the one on screen, and its reply says the picture is light whatever the theme, and that it can be sent to a user who follows from a phone.
+- **Tidy up** (the red button at the bottom right, `Shift+T`): lays the whole canvas out by what belongs together, not by where things happen to be. Flows run in the order of their arrows and no arrow runs through a box, trees and mind maps get room, nothing lies on anything else. What was placed on purpose stays as it is: things inside a box, captions, a time line, pen marks on a node, a box drawn around a branch. One undo brings the old layout back. Agents can ask for it with `"tidy": true` in an update.
+- A zoom menu: click the percentage to see every way to zoom with its shortcut. Plain `+` `-` `0` work now, holding the buttons keeps zooming, and dragging with the right mouse button moves the canvas.
+- The agent's card has a close button at its top left. Closed, it leaves a small button with a dot when there is news; it opens again by itself only when the agent waits for an answer.
 - Addresses `#map/<path>` and `#d/<id>` open that canvas, also when typed into the address bar of a page that is already open. `--submap` and `--read` print each map's address.
 - `--update` takes `"remove": [...]` (nodes with their branches) and `"replace": "<seed>"` (redraws the canvas; undoable when it is on screen); `--submap ... --replace` redraws a sub-map that exists.
 
 ### Changed
+- A mouse wheel zooms at the pointer; two fingers on a touchpad still move the canvas. The zoom menu switches the wheel back to moving.
+- The agent's card is about half as high: two lines, with the rest on a click. Fitting the drawing uses only the part of the window no panel covers, and follows when the window or a panel changes.
+- The bar over a selected node looks for a place where it hides no neighbour, and shrinks to icons when that helps.
+- A mind map that became a long strip grows to both sides of its root.
 - `install.mjs` installs to the shared folder `~/.agents/skills` first and gives a copy only to agents that need their own; it falls back to the project when the home folder is read-only (sandboxes), copies before it swaps, and exits with 1 when nothing was installed. `AGENTS.md` steps work the same in every shell.
 - Installing downloads about 0.6 MB instead of 13 MB: the README pictures and the promo video moved to the `media` branch.
 - Japanese, Korean and Spanish: about 120 fixes after a line-by-line review (grammar, one word per idea, the eraser and drafts no longer share a word in Spanish, placeholders that produced broken sentences). Still not reviewed by native speakers.
 - Narrow panes (down to 320 px): the rows at the top no longer overlap, the tools scroll, and the hand-over button stays in reach.
 
 ### Fixed
+- When an agent added branches, a tree could grow into its neighbours, and a flow with long names or a skipped step put boxes on top of each other. What grows now pushes its neighbours aside, boxes are as wide as their words, and a flow in an update goes on from the boxes that are already there.
 - In a sandbox that keeps the home folder read-only, saving failed and **Hand to agent** quietly fell back to downloading the picture while the agent kept waiting. Drafts now move to the project's `.drawprompt/home`, and a failed save never switches the hand-over off.
 - A broken element can no longer blank the whole board.
 - An agent's update to a map the user was not looking at waited until they opened that map, so `--read` showed the old map. While a browser has the board open, the update now lands at once, without changing what the user sees; they get a notice with an **Open** button that names the map by its title and stays while the pointer is on it.

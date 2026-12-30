@@ -163,7 +163,7 @@ test('dark mode: follows the system, the button cycles it, and the agent still g
   } finally { await b.close(); }
 });
 
-test('a big map (331 nodes) loads fast and pans smoothly', { skip }, async () => {
+test('a big map (331 nodes) loads fast, pans and zooms smoothly, and is laid out again at once', { skip }, async () => {
   const lines = ['Big project'];
   for (let i = 1; i <= 30; i++) { lines.push(`  Area ${i}`); for (let j = 1; j <= 10; j++) lines.push(`    Item ${i}.${j}`); }
   const sb0 = sandbox('seed'), seed = path.join(sb0.root, 'seed.json');
@@ -175,13 +175,15 @@ test('a big map (331 nodes) loads fast and pans smoothly', { skip }, async () =>
     const loadMs = Date.now() - t0;
     assert.equal(n, 331);
     await b.page.eval(`window.__frames = []; (function tick(t) { window.__frames.push(t); if (window.__frames.length < 400) requestAnimationFrame(tick); })(performance.now()); 1`);
-    for (let i = 0; i < 30; i++) { await b.page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 400, deltaX: 0, deltaY: i < 15 ? 60 : -60 }); await sleep(25); }
+    for (let i = 0; i < 30; i++) { await b.page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 400, deltaX: 0, deltaY: i < 15 ? 60 : -60, modifiers: i % 10 < 5 ? 8 : 0 }); await sleep(25); }   // with Shift it moves the canvas, without it zooms
     await sleep(300);
     const gaps = await b.page.eval('window.__frames.slice(1).map((t, i) => t - window.__frames[i])');
     const sorted = [...gaps].sort((x, y) => x - y), p95 = sorted[Math.floor(sorted.length * 0.95)];
-    console.log(`# big map: ${n} nodes on screen ${loadMs} ms after start; while panning ${gaps.length} frames, 95% within ${p95.toFixed(1)} ms, slowest ${sorted.at(-1).toFixed(1)} ms`);
+    console.log(`# big map: ${n} nodes on screen ${loadMs} ms after start; while moving and zooming ${gaps.length} frames, 95% within ${p95.toFixed(1)} ms, slowest ${sorted.at(-1).toFixed(1)} ms`);
     assert.ok(loadMs < 15000, `took ${loadMs} ms to show the map`);
-    assert.ok(p95 < 100, `panning is choppy: 95th percentile frame ${p95.toFixed(1)} ms`);
+    assert.ok(p95 < 100, `moving is choppy: 95th percentile frame ${p95.toFixed(1)} ms`);
+    const ms = await b.page.eval(`(() => { const d = window.drawprompt, t0 = performance.now(); d.applyPush({ add: { under: 'Area 7', mindmap: 'One\\nTwo\\nThree' } }); const t1 = performance.now(); d.tidyAll(); return [t1 - t0, performance.now() - t1].map(Math.round); })()`);
+    console.log(`# big map: an update takes ${ms[0]} ms, tidying up ${ms[1]} ms`); assert.ok(ms[0] < 1500 && ms[1] < 1500, 'layout is slow: ' + ms);
     await b.page.click('#send');
     const r = await handedOver(b.cli);
     assert.equal(r.code, 0); assert.match(r.stdout, /Item 30\.10/);
@@ -452,4 +454,108 @@ test('the page opened as a file: a second tab of the same browser does not wipe 
     assert.ok((await nodeTexts(page)).includes('Theirs too'), 'an idle tab follows');
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
+});
+
+// ---------- room to look at the drawing ----------
+const piles = p => p.eval('window.drawprompt.pileUps()');
+const crossed = p => p.eval(`(() => { const E = window.drawprompt.state.els, B = E.filter(e => e.type === 'rect' || e.type === 'ellipse'), out = []; for (const a of E.filter(e => e.type === 'arrow')) { const f = B.find(e => e.id === a.from), t = B.find(e => e.id === a.to); if (!f || !t) continue; const p = [f.x + f.w / 2, f.y + f.h / 2, t.x + t.w / 2, t.y + t.h / 2]; for (const b of B) if (b !== f && b !== t) for (let k = 0; k <= 100; k++) { const x = p[0] + (p[2] - p[0]) * k / 100, y = p[1] + (p[3] - p[1]) * k / 100; if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) { out.push(f.text + ' > ' + t.text + ' through ' + b.text); break; } } } return out; })()`);   // arrows that run through a box they have nothing to do with
+const centres = p => p.eval(`Object.fromEntries(window.drawprompt.state.els.filter(e => e.type !== 'arrow' && e.type !== 'stroke').map(e => [e.id, [e.x, e.y]]))`);
+
+test('tidy up: an agent\'s updates do not pile up, and one press puts a heap in order by what belongs together', { skip }, async () => {
+  const b = await board('tidy', { width: 1100, height: 760 }), p = b.page, push = op => p.eval(`window.drawprompt.applyPush(${JSON.stringify(op)})`);
+  try {
+    assert.equal(await p.eval('getComputedStyle(document.querySelector("#bTidy")).display'), 'none', 'an empty canvas has nothing to tidy');
+    // three trees that keep growing, and a flow with long names, a loop and a line that skips a step
+    await push({ add: { mindmap: 'Shop\n  Search\n    Filters\n  Checkout\nTeam\n  Design\nPlan\n  Week 1' } });
+    await push({ add: { flow: [['Open the recipe app', 'Pick a dinner for the whole family'], ['Pick a dinner for the whole family', 'Check what is missing in the kitchen'], ['Check what is missing in the kitchen', 'Shopping list'], ['Shopping list', 'Cook'], ['Open the recipe app', 'Cook'], ['Cook', 'Pick a dinner for the whole family']] } });
+    for (const under of ['Search', 'Checkout', 'Design', 'Week 1']) await push({ add: { under, mindmap: Array.from({ length: 6 }, (_, i) => `[new] ${under} item ${i + 1}`).join('\n') } });
+    assert.equal(await piles(p), 0, 'what grew pushed its neighbours aside'); assert.deepEqual(await crossed(p), [], 'no arrow runs through a box');
+    // an update that names a box already there goes on from that box
+    const cook = await p.eval('window.drawprompt.state.els.filter(e => e.text === "Cook").length'); await push({ add: { flow: [['Cook', 'Eat'], ['Cook', 'Freeze the rest']] } });
+    assert.equal(cook, 1); assert.equal(await p.eval('window.drawprompt.state.els.filter(e => e.text === "Cook").length'), 1, 'no second box of the same name'); assert.equal(await piles(p), 0);
+    // everything on one spot, as a program without coordinates would leave it
+    await p.eval('(() => { for (const e of window.drawprompt.state.els) if (e.type !== "arrow") { e.x = 400; e.y = 300; } window.drawprompt.fitView(); })()'); await push({ state: { Cook: 'doing' } });
+    assert.ok(await piles(p) > 10); const heap = await centres(p);
+    const btn = await p.rect('#bTidy'); assert.ok(btn && btn.w > 100 && btn.h >= 40, 'the button is on screen, and big'); await p.click('#bTidy');
+    assert.equal(await piles(p), 0, 'nothing lies on anything'); assert.deepEqual(await crossed(p), [], 'no arrow runs through a box'); assert.match(await said(p), /./);
+    const at = await p.eval('Object.fromEntries(window.drawprompt.state.els.filter(e => e.type !== "arrow").map(e => [e.text, [e.x, e.y]]))');
+    const flow = ['Open the recipe app', 'Pick a dinner for the whole family', 'Check what is missing in the kitchen', 'Shopping list', 'Cook', 'Eat'], xs = flow.map(k => at[k][0]), ys = flow.map(k => at[k][1]);
+    const rising = v => v.every((x, i) => !i || x > v[i - 1]); assert.ok(rising(xs) || rising(ys), 'the steps stand in the order of their arrows: ' + JSON.stringify({ xs, ys }));
+    assert.notDeepEqual(await centres(p), heap); const done = await centres(p);
+    // everything fits in the window, clear of the button
+    const v = await p.eval('(() => { const c = window.drawprompt.cam; return window.drawprompt.state.els.filter(e => e.type !== "arrow").every(e => { const x = e.x * c.z + c.x, y = e.y * c.z + c.y; return x > 0 && y > 0 && x < innerWidth && y < innerHeight; }); })()'); assert.ok(v, 'and all of it is in view');
+    // pressing again changes nothing; undo is one step; the shortcut does the same
+    assert.equal(await p.eval('window.drawprompt.tidyAll()'), false); assert.deepEqual(await centres(p), done);
+    await p.eval('document.querySelector("#bUndo").click()'); assert.deepEqual(await centres(p), heap, 'one undo brings the heap back');
+    await p.key('T', { code: 'KeyT', mods: 8 }); assert.equal(await piles(p), 0, 'Shift+T tidies too');
+    // flows that skip steps, go back and join again: drawn by an agent, and from a heap
+    for (const flow of [[['A', 'B'], ['B', 'C'], ['C', 'D'], ['A', 'D'], ['A', 'C']], [['Draft', 'Review'], ['Review', 'Fix'], ['Fix', 'Review'], ['Review', 'Publish'], ['Publish', 'Draft']], [['User', 'Web'], ['Web', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Worker'], ['Worker', 'DB'], ['Worker', 'Mail'], ['Web', 'CDN'], ['API', 'Cache'], ['Cache', 'DB']]]) {
+      await p.eval(`(() => { const d = window.drawprompt; d.state.els = []; d.applySeed(${JSON.stringify({ flow })}); })()`); assert.equal(await piles(p), 0); assert.deepEqual(await crossed(p), [], 'as drawn');
+      await p.eval('(() => { for (const e of window.drawprompt.state.els) if (e.type !== "arrow") { e.x = 400; e.y = 300; } window.drawprompt.tidyAll(); })()'); assert.equal(await piles(p), 0); assert.deepEqual(await crossed(p), [], 'from a heap'); assert.equal(await p.eval('window.drawprompt.tidyAll()'), false, 'a second press changes nothing');
+    }
+    // the agent can ask for it as well
+    await p.eval('(() => { for (const e of window.drawprompt.state.els) if (e.type !== "arrow") { e.x = 400; e.y = 300; } })()'); await push({ tidy: true }); assert.equal(await piles(p), 0);
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); }
+});
+
+test('tidy up keeps what was placed on purpose: every template, pen marks on a node, a box drawn around a branch', { skip }, async () => {
+  const b = await board('tidykeep'), p = b.page;
+  try {
+    for (const id of ['arch', 'journey', 'flow', 'wire', 'time', 'cmp', 'brief', 'tree', 'study']) {
+      await p.eval(`(() => { const s = window.drawprompt.state; s.els = []; document.querySelector('.tcard[data-id="${id}"]').click(); })()`); await sleep(60);
+      const a = await centres(p); assert.ok(Object.keys(a).length > 2, id); await p.eval('window.drawprompt.tidyAll()'); const z = await centres(p), [first] = Object.keys(a);
+      const bent = Math.max(...Object.keys(a).map(k => Math.hypot(z[k][0] - a[k][0] - z[first][0] + a[first][0], z[k][1] - a[k][1] - z[first][1] + a[first][1]))); assert.ok(bent < 6, `the template "${id}" keeps its shape (moved ${Math.round(bent)})`);
+      assert.equal(await p.eval('window.drawprompt.tidyAll()'), false, id + ': a second press changes nothing');
+    }
+    // a ring around one node and a box around a branch stay with them, when the agent grows the map and when it is tidied
+    await p.eval(`(() => { const d = window.drawprompt; d.state.els = []; d.applySeed({ mindmap: 'App\\n  Import\\n    Photo\\n  Cook\\n    Timer\\n    Voice\\n  Server\\n    Sign in\\n    Sync' }); const n = t => d.state.els.find(e => e.text === t), v = n('Voice'), s = n('Server'), a = n('Sign in'), z = n('Sync');
+      d.state.els.push({ id: 'ring', type: 'stroke', color: '#c8442f', size: 3, pts: Array.from({ length: 24 }, (_, i) => [v.x + 30 + Math.cos(i / 24 * 6.28) * 55, v.y + Math.sin(i / 24 * 6.28) * 28, .5]) });
+      d.state.els.push({ id: 'frame', type: 'rect', x: s.x - 24, y: Math.min(a.y, z.y) - 45, w: a.x + 120 - s.x, h: Math.abs(z.y - a.y) + 90, color: '#2f5d8a', size: 2, seed: 3, text: '', fs: 20 }); })()`);
+    const check = async when => {
+      const r = await p.eval(`(() => { const E = window.drawprompt.state.els, n = t => E.find(e => e.text === t), v = n('Voice'), f = E.find(e => e.id === 'frame'), pts = E.find(e => e.id === 'ring').pts, m = i => pts.reduce((s, q) => s + q[i], 0) / pts.length; const inside = t => { const e = n(t); return e.x > f.x && e.x < f.x + f.w && e.y > f.y && e.y < f.y + f.h; }; return { off: Math.hypot(m(0) - v.x - 30, m(1) - v.y), mine: ['Server', 'Sign in', 'Sync'].filter(inside), others: ['Import', 'Photo', 'Cook', 'Timer', 'Voice'].filter(inside) }; })()`);
+      assert.ok(r.off < 3, `${when}: the ring is still around its node (${r.off})`); assert.deepEqual(r.mine, ['Server', 'Sign in', 'Sync'], when); assert.deepEqual(r.others, [], when);
+    };
+    await check('at first'); await p.eval(`window.drawprompt.applyPush({ add: { mindmap: 'Cook\\n  Keep screen on\\n  Large type\\nImport\\n  History\\n  Fuzzy match' } })`); await check('after the agent added branches');
+    await p.eval('window.drawprompt.tidyAll()'); await check('after tidying'); assert.equal(await piles(p), 0);
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); }
+});
+
+test('the agent\'s card: closes at its top left, stays closed while the agent only reports, opens for a question it waits on', { skip }, async () => {
+  const sb = sandbox('card'), port = await freePort(), errors = [], dp = (args, input) => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, input, timeout: 30000 });
+  let page, asking;
+  try {
+    assert.equal((await dp(['--live', '--map', '--seed-text', 'Shop\n  Search\n  Checkout'])).code, 0);
+    page = await launch({ width: 1024, height: 768, port: await freePort() }); watch(page, errors); await page.goto(`http://127.0.0.1:${port}/`); await until(async () => (await nodeTexts(page)).includes('Checkout'));
+    const card = () => page.eval('(() => { const a = document.querySelector("#ask"), r = a.getBoundingClientRect(); return { shut: a.classList.contains("shut"), news: a.classList.contains("news"), h: Math.round(r.height), text: document.querySelector("#askq").textContent }; })()');
+    const long = 'Sign-in and sync are connected and I am working on the voice step now. After that I will run the whole cooking mode once, and then come back with the two places where I am not sure what you would like it to do.';
+    await dp(['--say', long]); await until(async () => (await card()).text === long); const open = await card(); assert.equal(open.shut, false); assert.ok(open.h < 130, 'a long report takes little room: ' + open.h);
+    const [c, x] = [await page.rect('#ask'), await page.rect('#askX')]; assert.ok(x.x - c.x < 20 && x.y - c.y < 20, 'the close button is at the top left');
+    await page.click('#askMore'); assert.ok((await card()).h > open.h, 'the whole text on request'); await page.click('#askX');
+    let s = await card(); assert.equal(s.shut, true); assert.ok(s.h < 50, 'only a small button is left: ' + s.h);
+    await dp(['--update', '-'], JSON.stringify({ say: 'Voice is done', tidy: true, state: { Search: 'done' } })); await until(async () => (await card()).text === 'Voice is done'); s = await card(); assert.equal(s.shut, true, 'a report does not open it again'); assert.equal(s.news, true, 'it shows that there is news');
+    await page.goto(`http://127.0.0.1:${port}/`); await until(async () => (await nodeTexts(page)).includes('Checkout')); assert.equal((await card()).shut, true, 'still closed after a reload');
+    await page.click('#askOpen'); s = await card(); assert.equal(s.shut, false); assert.equal(s.news, false); await page.click('#askX');
+    asking = start([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', '--ask', 'Which way should it go?'], { cwd: sb.proj, env: sb.env });
+    assert.ok(await until(async () => { const k = await card(); return k.text === 'Which way should it go?' && !k.shut; }, 9000), 'a question the agent waits on opens it');
+    assert.deepEqual(errors, []);
+  } finally { asking?.kill(); try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
+});
+
+test('zoom: plain keys, the wheel and a menu that shows every shortcut', { skip }, async () => {
+  const b = await board('zoom'), p = b.page, z = async () => (await p.eval('window.drawprompt.cam')).z, near = (a, c) => Math.abs(a - c) < .01;
+  try {
+    await p.eval('window.drawprompt.applyPush({ add: { mindmap: "Plan\\n  One\\n  Two" } })'); await p.eval('window.drawprompt.fitView()');
+    await p.key('0', { code: 'Digit0' }); assert.ok(near(await z(), 1), '0 is life size'); await p.key('+', { code: 'Equal', vk: 187, mods: 8 }); assert.ok(await z() > 1.1); await p.key('-', { code: 'Minus', vk: 189 }); assert.ok(near(await z(), 1), '- undoes +');
+    // one click of a mouse wheel zooms at the pointer; Ctrl does so too; the setting turns the wheel back into moving
+    const wheel = (dy, o = {}) => p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 500, y: 400, deltaX: 0, deltaY: dy, pointerType: 'mouse', ...o }).then(() => sleep(400)), settled = async ok => { await until(async () => ok(await z()), 4000); return z(); }, under = () => p.eval('(() => { const c = window.drawprompt.cam; return [(500 - c.x) / c.z, (400 - c.y) / c.z]; })()');
+    const spot = await under(); await wheel(-120); const up = await settled(v => v > 1.1); assert.ok(up > 1.1, 'the wheel zooms in'); const now = await under(); assert.ok(Math.hypot(now[0] - spot[0], now[1] - spot[1]) < 1, 'at the pointer'); await wheel(120); assert.ok(near(await settled(v => near(v, 1)), 1));
+    await p.eval(`document.elementFromPoint(500, 400).dispatchEvent(new WheelEvent('wheel', { deltaY: -33, wheelDeltaY: 99, clientX: 500, clientY: 400, bubbles: true, cancelable: true }))`); await sleep(350); assert.ok(near(await z(), 1), 'two fingers on a touchpad move the canvas'); await wheel(-33, { modifiers: 2 }); assert.ok(await settled(v => v > 1.05) > 1.05, 'pinching zooms');
+    await p.click('#zoomv'); const keys = await p.eval('[...document.querySelectorAll("#zoomm.show kbd")].map(k => k.textContent)'); for (const k of ['+', '−', '0', 'Shift 1']) assert.ok(keys.includes(k), k + ' in ' + keys);
+    await p.click('#zoomm [data-z="one"]'); assert.ok(near(await settled(v => near(v, 1)), 1)); await p.click('#zoomm [data-w="pan"]'); await p.key('Escape'); const c0 = await p.eval('window.drawprompt.cam'); await wheel(-120); const c1 = await p.eval('window.drawprompt.cam'); assert.ok(near(c1.z, 1) && Math.abs(c1.y - c0.y) > 50, 'now the wheel moves the canvas');
+    // typing + - 0 in a text field stays text
+    await p.click('#notes'); await p.type('10-2+3'); assert.ok(near(await z(), 1)); assert.equal(await p.eval('document.querySelector("#notes").value'), '10-2+3');
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); }
 });

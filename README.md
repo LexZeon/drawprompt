@@ -296,7 +296,10 @@ node skills/drawprompt/scripts/drawprompt.mjs --serve
 | `Tab` `Enter` | On a selected node: add child / add sibling |
 | Double-click, `F2`, `Enter` | Edit text (boxes, circles and arrows take text too) |
 | `1`–`6` | Colour |
-| Space-drag, `Ctrl`+wheel | Pan / zoom |
+| `Shift+T` | Tidy up: lay the whole canvas out by what belongs together |
+| `+` `-` `0`, wheel | Zoom in / out / life size (the % at the bottom opens a menu with all of these) |
+| `Shift+1` `Shift+2` | See everything / see what is selected |
+| Space-drag, right-drag, `Shift`+wheel | Move the canvas (two fingers on a touchpad do too) |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
 | `Alt+↑` / `Alt+↓` | Back to the parent map / into the selected node's map |
 | `Ctrl+Enter` | Hand to agent |
