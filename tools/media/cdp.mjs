@@ -46,7 +46,11 @@ export async function launch({ width = 1280, height = 720, scale = 1, port = 937
     if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); }
     else for (const l of listeners) l(m);
   };
-  const send = (method, params = {}) => new Promise((res, rej) => { const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
+  // a call the browser never answers fails after a while and says which one it was, instead of waiting for ever
+  const send = (method, params = {}) => new Promise((res, rej) => {
+    const id = ++seq, t = setTimeout(() => { pending.delete(id); rej(new Error(`the browser did not answer ${method} ${JSON.stringify(params).slice(0, 200)}`)); }, 90000); t.unref();
+    pending.set(id, { res: (v) => { clearTimeout(t); res(v); }, rej: (e) => { clearTimeout(t); rej(e); } }); ws.send(JSON.stringify({ id, method, params }));
+  });
   await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
 

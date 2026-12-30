@@ -10,7 +10,7 @@ import { findBrowser, launch } from '../tools/media/cdp.mjs';
 
 const why = typeof WebSocket === 'undefined' ? `Node ${process.versions.node} has no built-in WebSocket (Node 22+ does)` : !findBrowser() ? 'no Chrome or Edge found (set BROWSER_BIN)' : '';
 if (why && process.env.CI && NODE_MAJOR >= 22) throw new Error('browser tests cannot run on CI: ' + why);
-const skip = why || false;
+const opts = { skip: why || false, timeout: 300000 };
 
 // a one-shot board for this test, and a browser on it that records every page error
 async function board(t, { args = [], width = 1280, height = 800, env, beforeLoad } = {}) {
@@ -35,7 +35,7 @@ async function board(t, { args = [], width = 1280, height = 800, env, beforeLoad
 }
 const handedOver = async cli => { const r = await Promise.race([cli.done, sleep(10000).then(() => null)]); assert.ok(r, 'the agent did not receive the hand-over within 10 s'); return r; };
 
-test('draw a box, name it, hand it over: the agent gets the picture and the words', { skip }, async () => {
+test('draw a box, name it, hand it over: the agent gets the picture and the words', opts, async () => {
   const b = await board('draw', { args: ['--ask', 'Draw the login page'] });
   try {
     await b.box(400, 300, 640, 440, 'Login form');
@@ -53,7 +53,7 @@ test('draw a box, name it, hand it over: the agent gets the picture and the word
   } finally { await b.close(); }
 });
 
-test('saving a draft fails (a read-only sandbox): the hand-over still reaches the agent', { skip }, async () => {
+test('saving a draft fails (a read-only sandbox): the hand-over still reaches the agent', opts, async () => {
   let failed = 0, downloads = 0;
   const b = await board('savefail', {
     args: ['--ask', 'Sketch it'],
@@ -81,7 +81,7 @@ test('saving a draft fails (a read-only sandbox): the hand-over still reaches th
   } finally { await b.close(); }
 });
 
-test('a 320-pixel-wide browser pane: the panel opens and its hand-over button is on screen and works', { skip }, async () => {
+test('a 320-pixel-wide browser pane: the panel opens and its hand-over button is on screen and works', opts, async () => {
   const b = await board('narrow', { width: 320, height: 640, args: ['--ask', 'Sketch it'] });
   try {
     const reach = sel => b.page.eval(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
@@ -98,7 +98,7 @@ test('a 320-pixel-wide browser pane: the panel opens and its hand-over button is
   } finally { await b.close(); }
 });
 
-test('every language: the page switches without errors and the hand-over button has a label', { skip }, async () => {
+test('every language: the page switches without errors and the hand-over button has a label', opts, async () => {
   const b = await board('langs');
   try {
     const labels = {};
@@ -112,7 +112,7 @@ test('every language: the page switches without errors and the hand-over button 
   } finally { await b.close(); }
 });
 
-test('screen readers and keyboard: every control has a name in every language; Tab, Enter and the mouse all work', { skip }, async () => {
+test('screen readers and keyboard: every control has a name in every language; Tab, Enter and the mouse all work', opts, async () => {
   const b = await board('a11y');
   try {
     for (const lang of ['zh', 'en', 'ja', 'ko', 'es']) {
@@ -141,7 +141,7 @@ test('screen readers and keyboard: every control has a name in every language; T
   } finally { await b.close(); }
 });
 
-test('dark mode: follows the system, the button cycles it, and the agent still gets a light picture', { skip }, async () => {
+test('dark mode: follows the system, the button cycles it, and the agent still gets a light picture', opts, async () => {
   const b = await board('dark', { args: ['--ask', 'Sketch it'], beforeLoad: page => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }) });
   try {
     const theme = () => b.page.eval(`[document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.querySelector('#bTheme').dataset.tip]`);
@@ -163,7 +163,7 @@ test('dark mode: follows the system, the button cycles it, and the agent still g
   } finally { await b.close(); }
 });
 
-test('a big map (331 nodes) loads fast, pans and zooms smoothly, and is laid out again at once', { skip }, async () => {
+test('a big map (331 nodes) loads fast, pans and zooms smoothly, and is laid out again at once', opts, async () => {
   const lines = ['Big project'];
   for (let i = 1; i <= 30; i++) { lines.push(`  Area ${i}`); for (let j = 1; j <= 10; j++) lines.push(`    Item ${i}.${j}`); }
   const sb0 = sandbox('seed'), seed = path.join(sb0.root, 'seed.json');
@@ -191,7 +191,7 @@ test('a big map (331 nodes) loads fast, pans and zooms smoothly, and is laid out
   } finally { await b.close(); rmrf(sb0.root); }
 });
 
-test('shared board: the agent updates a map the user is not looking at; it lands at once, --read shows it, a link switches maps', { skip }, async () => {
+test('shared board: the agent updates a map the user is not looking at; it lands at once, --read shows it, a link switches maps', opts, async () => {
   const sb = sandbox('offscreen'), port = await freePort();
   const dp = (args, input) => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, input, timeout: 30000 });
   fs.writeFileSync(path.join(sb.root, 'map.json'), JSON.stringify({ mindmap: 'Shop\n  [doing] Checkout\n    Card form\n  [todo] Search', layout: 'right' }));
@@ -248,7 +248,7 @@ test('shared board: the agent updates a map the user is not looking at; it lands
   } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
 });
 
-test('structures mix: a tree carries a mind-map branch and the other way round; the user flips a branch; the text says where', { skip }, async () => {
+test('structures mix: a tree carries a mind-map branch and the other way round; the user flips a branch; the text says where', opts, async () => {
   const sb0 = sandbox('mixseed'), seed = path.join(sb0.root, 'seed.json');
   fs.writeFileSync(seed, JSON.stringify({ mindmap: '[tree] Product\n  Web\n    Login\n  [mindmap] API\n    Users\n    Orders\n  Ops\nPlan\n  Research\n  [tree] Build\n    Front\n    Back\n  Ship' }));
   const b = await board('mixed', { args: ['--seed', seed, '--ask', 'Mixed'] });
@@ -287,7 +287,7 @@ test('structures mix: a tree carries a mind-map branch and the other way round; 
   } finally { await b.close(); rmrf(sb0.root); }
 });
 
-test('sub-maps: one opens from the node that already links to it, a missing one says so; the agent removes and redraws; every map has its own address', { skip }, async () => {
+test('sub-maps: one opens from the node that already links to it, a missing one says so; the agent removes and redraws; every map has its own address', opts, async () => {
   const sb = sandbox('submaps'), port = await freePort();
   const dp = (args, input) => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, input, timeout: 30000 });
   const f = (name, obj) => { const p = path.join(sb.root, name); fs.writeFileSync(p, JSON.stringify(obj)); return p; };
@@ -329,7 +329,7 @@ test('sub-maps: one opens from the node that already links to it, a missing one 
   } finally { try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
 });
 
-test('a map the page is still saving: the agent adds a sub-map, and the map is neither replaced nor given a second node', { skip }, async () => {
+test('a map the page is still saving: the agent adds a sub-map, and the map is neither replaced nor given a second node', opts, async () => {
   // a slow computer: the page has taken what the agent queued but its draft is not on disk yet (here every save waits 1.5 s)
   const sb = sandbox('saving'), port = await freePort();
   const dp = args => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, timeout: 30000 });
@@ -358,7 +358,7 @@ const until = async (f, ms = 6000) => { for (const end = Date.now() + ms; ;) { c
 const said = p => p.eval('document.querySelector("#toast").classList.contains("show") ? document.querySelector("#toastMsg").textContent : ""');
 const watch = (page, errors) => page.on(m => { if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
 
-test('two browsers change one map at the same moment, and one of them while the board is away: nobody loses anything', { skip }, async () => {
+test('two browsers change one map at the same moment, and one of them while the board is away: nobody loses anything', opts, async () => {
   const sb = sandbox('both'), port = await freePort(), url = `http://127.0.0.1:${port}/`, errors = [];
   const dp = args => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, timeout: 30000 });
   let A, B;
@@ -400,7 +400,7 @@ test('two browsers change one map at the same moment, and one of them while the 
   } finally { try { await A?.close(); } catch {} try { await B?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
 });
 
-test('nothing can be written anywhere: the board says so, keeps the work, offers a copy that opens again, and saves once it can', { skip }, async () => {
+test('nothing can be written anywhere: the board says so, keeps the work, offers a copy that opens again, and saves once it can', opts, async () => {
   const b = await board('nowhere', { args: ['--ask', 'Sketch it'], width: 900, height: 700 }), p = b.page;
   try {
     await p.eval(`(() => { const set = Storage.prototype.setItem, f = window.fetch; window.__full = true; window.__saves = 0;
@@ -438,7 +438,7 @@ test('nothing can be written anywhere: the board says so, keeps the work, offers
   } finally { await b.close(); }
 });
 
-test('the page opened as a file: a second tab of the same browser does not wipe out the first', { skip }, async () => {
+test('the page opened as a file: a second tab of the same browser does not wipe out the first', opts, async () => {
   const page = await launch({ width: 1100, height: 700, port: await freePort() }), errors = []; watch(page, errors);
   try {
     await page.goto(pathToFileURL(path.join(SKILL, 'app', 'index.html')).href); await page.eval('window.drawprompt.setLang("en")');
@@ -461,7 +461,7 @@ const piles = p => p.eval('window.drawprompt.pileUps()');
 const crossed = p => p.eval(`(() => { const E = window.drawprompt.state.els, B = E.filter(e => e.type === 'rect' || e.type === 'ellipse'), out = []; for (const a of E.filter(e => e.type === 'arrow')) { const f = B.find(e => e.id === a.from), t = B.find(e => e.id === a.to); if (!f || !t) continue; const p = [f.x + f.w / 2, f.y + f.h / 2, t.x + t.w / 2, t.y + t.h / 2]; for (const b of B) if (b !== f && b !== t) for (let k = 0; k <= 100; k++) { const x = p[0] + (p[2] - p[0]) * k / 100, y = p[1] + (p[3] - p[1]) * k / 100; if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) { out.push(f.text + ' > ' + t.text + ' through ' + b.text); break; } } } return out; })()`);   // arrows that run through a box they have nothing to do with
 const centres = p => p.eval(`Object.fromEntries(window.drawprompt.state.els.filter(e => e.type !== 'arrow' && e.type !== 'stroke').map(e => [e.id, [e.x, e.y]]))`);
 
-test('tidy up: an agent\'s updates do not pile up, and one press puts a heap in order by what belongs together', { skip }, async () => {
+test('tidy up: an agent\'s updates do not pile up, and one press puts a heap in order by what belongs together', opts, async () => {
   const b = await board('tidy', { width: 1100, height: 760 }), p = b.page, push = op => p.eval(`window.drawprompt.applyPush(${JSON.stringify(op)})`);
   try {
     assert.equal(await p.eval('getComputedStyle(document.querySelector("#bTidy")).display'), 'none', 'an empty canvas has nothing to tidy');
@@ -499,7 +499,7 @@ test('tidy up: an agent\'s updates do not pile up, and one press puts a heap in 
   } finally { await b.close(); }
 });
 
-test('tidy up keeps what was placed on purpose: every template, pen marks on a node, a box drawn around a branch', { skip }, async () => {
+test('tidy up keeps what was placed on purpose: every template, pen marks on a node, a box drawn around a branch', opts, async () => {
   const b = await board('tidykeep'), p = b.page;
   try {
     for (const id of ['arch', 'journey', 'flow', 'wire', 'time', 'cmp', 'brief', 'tree', 'study']) {
@@ -522,7 +522,7 @@ test('tidy up keeps what was placed on purpose: every template, pen marks on a n
   } finally { await b.close(); }
 });
 
-test('the agent\'s card: closes at its top left, stays closed while the agent only reports, opens for a question it waits on', { skip }, async () => {
+test('the agent\'s card: closes at its top left, stays closed while the agent only reports, opens for a question it waits on', opts, async () => {
   const sb = sandbox('card'), port = await freePort(), errors = [], dp = (args, input) => run([BRIDGE, '--port', String(port), '--no-open', '--lang', 'en', ...args], { cwd: sb.proj, env: sb.env, input, timeout: 30000 });
   let page, asking;
   try {
@@ -543,15 +543,17 @@ test('the agent\'s card: closes at its top left, stays closed while the agent on
   } finally { asking?.kill(); try { await page?.close(); } catch {} await stopBoard(sb); rmrf(sb.root); }
 });
 
-test('zoom: plain keys, the wheel and a menu that shows every shortcut', { skip }, async () => {
+test('zoom: plain keys, the wheel and a menu that shows every shortcut', opts, async () => {
   const b = await board('zoom'), p = b.page, z = async () => (await p.eval('window.drawprompt.cam')).z, near = (a, c) => Math.abs(a - c) < .01;
   try {
     await p.eval('window.drawprompt.applyPush({ add: { mindmap: "Plan\\n  One\\n  Two" } })'); await p.eval('window.drawprompt.fitView()');
     await p.key('0', { code: 'Digit0' }); assert.ok(near(await z(), 1), '0 is life size'); await p.key('+', { code: 'Equal', vk: 187, mods: 8 }); assert.ok(await z() > 1.1); await p.key('-', { code: 'Minus', vk: 189 }); assert.ok(near(await z(), 1), '- undoes +');
     // one click of a mouse wheel zooms at the pointer; Ctrl does so too; the setting turns the wheel back into moving
     const wheel = (dy, o = {}) => p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 500, y: 400, deltaX: 0, deltaY: dy, pointerType: 'mouse', ...o }).then(() => sleep(400)), settled = async ok => { await until(async () => ok(await z()), 4000); return z(); }, under = () => p.eval('(() => { const c = window.drawprompt.cam; return [(500 - c.x) / c.z, (400 - c.y) / c.z]; })()');
+    // two fingers on a touchpad, and a pinch (it reaches the page as a wheel with Ctrl): made in the page. Sent from outside with Ctrl, this test once hung on GitHub's macOS machine; that it was this very call is a guess, not proven
+    const fingers = pinch => p.eval(`document.elementFromPoint(500, 400).dispatchEvent(new WheelEvent('wheel', { deltaY: -33, wheelDeltaY: 99, ctrlKey: ${pinch}, clientX: 500, clientY: 400, bubbles: true, cancelable: true })); 1`);
     const spot = await under(); await wheel(-120); const up = await settled(v => v > 1.1); assert.ok(up > 1.1, 'the wheel zooms in'); const now = await under(); assert.ok(Math.hypot(now[0] - spot[0], now[1] - spot[1]) < 1, 'at the pointer'); await wheel(120); assert.ok(near(await settled(v => near(v, 1)), 1));
-    await p.eval(`document.elementFromPoint(500, 400).dispatchEvent(new WheelEvent('wheel', { deltaY: -33, wheelDeltaY: 99, clientX: 500, clientY: 400, bubbles: true, cancelable: true }))`); await sleep(350); assert.ok(near(await z(), 1), 'two fingers on a touchpad move the canvas'); await wheel(-33, { modifiers: 2 }); assert.ok(await settled(v => v > 1.05) > 1.05, 'pinching zooms');
+    await fingers(false); await sleep(350); assert.ok(near(await z(), 1), 'two fingers on a touchpad move the canvas'); await fingers(true); assert.ok(await settled(v => v > 1.05) > 1.05, 'pinching zooms');
     await p.click('#zoomv'); const keys = await p.eval('[...document.querySelectorAll("#zoomm.show kbd")].map(k => k.textContent)'); for (const k of ['+', '−', '0', 'Shift 1']) assert.ok(keys.includes(k), k + ' in ' + keys);
     await p.click('#zoomm [data-z="one"]'); assert.ok(near(await settled(v => near(v, 1)), 1)); await p.click('#zoomm [data-w="pan"]'); await p.key('Escape'); const c0 = await p.eval('window.drawprompt.cam'); await wheel(-120); const c1 = await p.eval('window.drawprompt.cam'); assert.ok(near(c1.z, 1) && Math.abs(c1.y - c0.y) > 50, 'now the wheel moves the canvas');
     // typing + - 0 in a text field stays text
